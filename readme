@@ -4,7 +4,7 @@
 # install (only valid for myself, no other way to install)
 
 
-pip install git+ssh://git@code.ihep.ac.cn/wcda_yao/uwr.git
+pip install git+ssh://git@code.ihep.ac.cn/wcda_yao/uwr2.git
 
 
 # usage:

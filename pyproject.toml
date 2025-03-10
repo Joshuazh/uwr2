@@ -16,12 +16,19 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 
-[tool.setuptools]
-ext-modules = [
-{name = "uwr.util.c_util", sources = ["uwr/util/src/c_util.cc"]}
-]
-packages = ["uwr"]
 
-#[project.urls]
+
+[tool.setuptools.packages.find]
+# All the following settings are optional:
+where = ["uwr"]  # ["."] by default
+exclude = ["uwr.util.src*"]  # empty by default
+
+
+
+
+
+[project.urls]
 #Homepage = "https://code.ihep.ac.cn/wcda_yao/uwr"
 #Issues = "https://code.ihep.ac.cn/wcda_yao/uwr/-/issues"
+
+
