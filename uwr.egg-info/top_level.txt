@@ -1,4 +1,1 @@
-dist
-docs
-old
 uwr
