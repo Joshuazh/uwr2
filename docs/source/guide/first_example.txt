@@ -1,0 +1,128 @@
+First Example
+##################################
+
+
+
+
+Model definition
+************************
+
+Variable definition
+---------------------------
+
+:ref:`variable<variable>` is the parameter in models (example as :ref:`SED` and :ref:`space`), every :ref:`variable<variable>` have a unique name.
+
+.. _variable:
+.. autoclass:: uwr.variable
+    :no-index:
+
+
+
+Model refer to gamma source in astrophysical, and supply `+-*` between then. You can custom your model based on phycical nature, ususlly a combination of :ref:`SED` and :ref:`space` distribution. You can also write a user-defined function to describe you model, under the rule of uwr. See :ref:`model definition` for more.
+
+Here uwr provide some basic SED model and space model, you can use them directly.
+
+.. _SED:
+Predefined SED 
+-----------------------
+
+additional property: `unit`, `epiv`
+
+.. autoclass:: uwr.powerlaw 
+    :no-index:
+
+.. autoclass:: uwr.logparabola 
+    :no-index:
+
+.. autoclass:: uwr.powerecut
+    :no-index:
+
+
+.. _space:
+Predefined space distribution 
+----------------------------------
+
+all space distribution must be normalied to 1, parameter is in degree
+
+.. autoclass:: uwr.point 
+    :no-index:
+
+.. autoclass:: uwr.gaus 
+    :no-index:
+
+.. autoclass:: uwr.ellipse
+    :no-index:
+
+.. autoclass:: uwr.disk 
+    :no-index:
+
+
+
+Data operation 
+************************
+
+When you use function :ref:`uwr.load<uwr.load>` to load dataset, usually it returns a :ref:`dataset_hu<dataset_hu>` object. Then you could call its method `load` to load data from disk, which accpet a :ref:`dataset_hu.selector<dataset_hu.selector>` to select the region you want to use at the same time. After that, you could still call method `select_copy` to get a data with different region.
+
+
+
+.. _dataset_hu.selector:
+.. autoclass:: uwr.datasets.dataset_hu.selector
+    :members:
+    :exclude-members: argwhere,argwhere_region
+    :no-index:
+
+.. _dataset_hu:
+.. autoclass:: uwr.datasets.dataset_hu
+    :inherited-members:
+    :members:
+    :exclude-members: selector
+    :no-index:
+
+
+
+
+
+Interface to other package 
+************************************
+
+After model definition and data choosing, we create the cost function with :ref:`cost_likelihood` or :ref:`cost_chi2`. To minimize it, we can get the best parameters that model discribe data. You can use :ref:`uwr.fitter.get_minuit<get_minuit>` to get a minuit object for minimizing, which is a interface to iminuit. See `iminuit<https://scikit-hep.org/iminuit/>` for more information about `iminuit`. 
+
+
+.. You can use it to fit your model to data. uwr also
+.. provide some interface to other package( iminuit only up to now)
+
+
+.. _cost_likelihood:
+.. autoclass:: uwr.cost_likelihood
+    :no-index:
+    
+.. _cost_chi2:
+.. autoclass:: uwr.cost_chi2
+    :no-index:
+
+
+.. _get_minuit:
+.. autofunction:: uwr.fitter.get_minuit 
+    :no-index:
+    
+
+.. _fitter_f0:
+.. autoclass:: uwr.fitter_f0
+    :no-index:
+    :members: fit_f0 
+
+    
+
+
+
+General function 
+************************
+
+
+.. _uwr.load:
+.. autofunction:: uwr.load 
+    
+
+.. _uwr.save:
+.. autofunction:: uwr.save 
+    :no-index:

@@ -1,0 +1,950 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>source definition (Not finished) &mdash; uwr  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            uwr
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../beginner/index.html">For Beginners</a></li>
+<li class="toctree-l1"><a class="reference internal" href="index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">modules</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">uwr</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">source definition (Not finished)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/guide/source_definition.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="source-definition-(Not-finished)">
+<h1>source definition (Not finished)<a class="headerlink" href="#source-definition-(Not-finished)" title="Link to this heading"></a></h1>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># %% [markdown]</span>
+<span class="c1"># # source definition</span>
+
+<span class="c1"># %%</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;/home/normal/codes/gamma_source/uwr_2.1&quot;</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">uwr</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">IPython</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">IPython</span>
+
+<span class="n">display</span><span class="o">=</span><span class="n">IPython</span><span class="o">.</span><span class="n">display</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">uwr</span>
+
+
+<span class="c1"># %%</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">gaus_custom</span><span class="p">(</span><span class="n">uwr</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">space</span><span class="o">.</span><span class="n">base</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">flux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">ras</span><span class="p">,</span><span class="n">decs</span><span class="p">,</span><span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+
+        <span class="n">ra0</span><span class="p">,</span><span class="n">dec0</span><span class="p">,</span><span class="n">sigma</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parameters</span>
+
+        <span class="n">ra0</span><span class="p">,</span><span class="n">dec0</span><span class="p">,</span><span class="n">sigma</span><span class="o">=</span><span class="nb">map</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">,[</span><span class="n">ra0</span><span class="p">,</span><span class="n">dec0</span><span class="p">,</span><span class="n">sigma</span><span class="p">])</span>
+
+        <span class="n">drs</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">umath</span><span class="o">.</span><span class="n">distance</span><span class="p">(</span><span class="n">ras</span><span class="p">,</span><span class="n">decs</span><span class="p">,</span><span class="n">ra0</span><span class="p">,</span><span class="n">dec0</span><span class="p">)</span>
+        <span class="n">factor_normal</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="n">sigma</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="c1">#</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">drs</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">sigma</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span><span class="o">*</span><span class="n">factor_normal</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">powerlaw_custom</span><span class="p">(</span><span class="n">uwr</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">sed</span><span class="o">.</span><span class="n">base</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">flux</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="n">tevs</span><span class="p">,</span><span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+        <span class="n">f0</span><span class="p">,</span><span class="n">alpha</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parameters</span>
+
+        <span class="n">epiv</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">epiv</span>
+        <span class="n">unit</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">unit</span>
+
+        <span class="k">return</span> <span class="p">(</span><span class="n">f0</span><span class="o">*</span><span class="n">unit</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">tevs</span><span class="o">/</span><span class="n">epiv</span><span class="p">)</span><span class="o">**</span><span class="p">(</span><span class="o">-</span><span class="n">alpha</span><span class="p">)</span>
+
+
+
+<span class="n">ra0</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">variable</span><span class="p">(</span><span class="s2">&quot;ra0&quot;</span><span class="p">,</span><span class="mi">83</span><span class="p">,)</span>
+<span class="n">dec0</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">variable</span><span class="p">(</span><span class="s2">&quot;dec0&quot;</span><span class="p">,</span><span class="mi">22</span><span class="p">)</span>
+<span class="n">sigma1</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">variable</span><span class="p">(</span><span class="s2">&quot;sigma1&quot;</span><span class="p">,</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">sigma2</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">variable</span><span class="p">(</span><span class="s2">&quot;sigma2&quot;</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ratio</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">variable</span><span class="p">(</span><span class="s2">&quot;ratio&quot;</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">variable_custom</span><span class="p">(</span><span class="n">uwr</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">variable_expr</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asanyarray</span><span class="p">([</span><span class="mi">1</span><span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">_elements</span><span class="p">[</span><span class="mi">0</span><span class="p">]()])</span>
+
+<span class="n">ratio2</span><span class="o">=</span><span class="n">variable_custom</span><span class="p">(</span><span class="n">ratio</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">add2</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span><span class="o">+</span><span class="mi">2</span>
+
+<span class="n">ra1</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">variable_func</span><span class="p">(</span><span class="n">ra0</span><span class="p">,</span><span class="n">func</span><span class="o">=</span><span class="n">add2</span><span class="p">)</span>
+
+
+<span class="n">model_space</span><span class="o">=</span><span class="n">ratio</span><span class="o">*</span><span class="n">gaus_custom</span><span class="p">(</span><span class="n">ra0</span><span class="p">,</span><span class="n">dec0</span><span class="p">,</span><span class="n">sigma1</span><span class="p">)</span><span class="o">+</span><span class="n">ratio2</span><span class="o">*</span><span class="n">gaus_custom</span><span class="p">(</span><span class="n">ra1</span><span class="p">,</span><span class="n">dec0</span><span class="p">,</span><span class="n">sigma2</span><span class="p">)</span>
+
+
+<span class="n">f0</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">variable</span><span class="p">(</span><span class="s2">&quot;f0&quot;</span><span class="p">,</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">alpha</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">variable</span><span class="p">(</span><span class="s2">&quot;alpha&quot;</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="n">model_sed</span><span class="o">=</span><span class="n">powerlaw_custom</span><span class="p">(</span><span class="n">f0</span><span class="p">,</span><span class="n">alpha</span><span class="p">)</span>
+
+<span class="n">model</span><span class="o">=</span><span class="n">model_space</span><span class="o">*</span><span class="n">model_sed</span>
+
+<span class="n">uwr</span><span class="o">.</span><span class="n">display</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">)</span>
+
+<span class="c1"># %%</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">flux</span><span class="p">(</span><span class="n">tevs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">ras</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="n">decs</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+<br/><br/><br/><br/></pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;mul(ratio)&gt;
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">AttributeError</span>                            Traceback (most recent call last)
+Cell <span class="ansi-green-fg">In[1], line 76</span>
+<span class="ansi-green-intense-fg ansi-bold">     73</span> model<span style="color: rgb(98,98,98)">=</span>model_space<span style="color: rgb(98,98,98)">*</span>model_sed
+<span class="ansi-green-intense-fg ansi-bold">     75</span> uwr<span style="color: rgb(98,98,98)">.</span>display(model)
+<span class="ansi-green-fg">---&gt; 76</span> <span style="color: rgb(0,135,0)">print</span>(<span class="ansi-yellow-bg">model</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">parameters</span>)
+<span class="ansi-green-intense-fg ansi-bold">     78</span> <span style="color: rgb(95,135,135)"># %%</span>
+<span class="ansi-green-intense-fg ansi-bold">     79</span> <span style="color: rgb(0,135,0)">print</span>(model<span style="color: rgb(98,98,98)">.</span>flux(tevs<span style="color: rgb(98,98,98)">=</span><span style="color: rgb(98,98,98)">1</span>,ras<span style="color: rgb(98,98,98)">=</span><span style="color: rgb(98,98,98)">2</span>,decs<span style="color: rgb(98,98,98)">=</span><span style="color: rgb(98,98,98)">3</span>))
+
+<span class="ansi-red-fg">AttributeError</span>: &#39;variable_mul&#39; object has no attribute &#39;parameters&#39;
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># load dataset provided by uwr</span>
+<span class="n">data_wcda</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;wcda_mk_20210305_20220930&quot;</span><span class="p">)</span>
+<span class="c1"># set a name, which is useful for print and plot</span>
+<span class="n">data_wcda</span><span class="o">.</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;wcda&quot;</span>
+
+<span class="c1"># load data with a circle selection</span>
+<span class="n">data_wcda</span><span class="o">.</span><span class="n">load</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mf">83.63</span><span class="p">),</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mf">22.02</span><span class="p">),</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">4</span><span class="p">)])</span>
+
+
+<span class="c1"># an extra nhit selection</span>
+<span class="n">select</span><span class="o">=</span><span class="n">data_wcda</span><span class="o">.</span><span class="n">selector</span><span class="p">(</span><span class="n">iergest_sel</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data_wcda</span><span class="o">.</span><span class="n">config_edge_ergest</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">:])</span>
+
+<span class="n">data_wcda</span><span class="o">=</span><span class="n">data_wcda</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">select</span><span class="p">)</span>
+<span class="n">data_wcda</span>
+<br/></pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;dataset_hu wcda&gt;
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">c</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">cost_likelihood</span><span class="p">(</span><span class="n">model</span><span class="p">,</span><span class="n">data_wcda</span><span class="p">)</span>
+<span class="n">m</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">fitter</span><span class="o">.</span><span class="n">get_minuit</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+<span class="n">m</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<table>
+    <tr>
+        <td></td>
+        <th title="Variable name"> Name </th>
+        <th title="Value of parameter"> Value </th>
+        <th title="Hesse error"> Hesse Error </th>
+        <th title="Minos lower error"> Minos Error- </th>
+        <th title="Minos upper error"> Minos Error+ </th>
+        <th title="Lower limit of the parameter"> Limit- </th>
+        <th title="Upper limit of the parameter"> Limit+ </th>
+        <th title="Is the parameter fixed in the fit"> Fixed </th>
+    </tr>
+    <tr>
+        <th> 0 </th>
+        <td> ra0 </td>
+        <td> 83.0 </td>
+        <td> 0.8 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 1 </th>
+        <td> dec0 </td>
+        <td> 22.00 </td>
+        <td> 0.22 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 2 </th>
+        <td> sigma1 </td>
+        <td> 0.500 </td>
+        <td> 0.005 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 3 </th>
+        <td> ratio </td>
+        <td> 1.00 </td>
+        <td> 0.01 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 4 </th>
+        <td> sigma2 </td>
+        <td> 1.00 </td>
+        <td> 0.01 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 5 </th>
+        <td> f0 </td>
+        <td> 10.0 </td>
+        <td> 0.1 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 6 </th>
+        <td> alpha </td>
+        <td> 2.00 </td>
+        <td> 0.02 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+</table></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;sigma1&quot;</span><span class="p">]</span><span class="o">=</span><span class="mf">0.4</span>
+<span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;ratio&quot;</span><span class="p">]</span><span class="o">=</span><span class="mf">0.8</span>
+
+<span class="n">m</span><span class="o">.</span><span class="n">limits</span><span class="p">[</span><span class="s2">&quot;alpha&quot;</span><span class="p">]</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="n">m</span><span class="o">.</span><span class="n">migrad</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<table>
+    <tr>
+        <th colspan="2" style="text-align:center" title="Minimizer"> Migrad </th>
+    </tr>
+    <tr>
+        <td style="text-align:left" title="Minimum value of function"> FCN = 1.928e+05 </td>
+        <td style="text-align:center" title="Total number of function and (optional) gradient evaluations"> Nfcn = 1516 </td>
+    </tr>
+    <tr>
+        <td style="text-align:left" title="Estimated distance to minimum and goal"> EDM = 0.00519 (Goal: 0.0002) </td>
+        <td style="text-align:center" title="Total run time of algorithms"> time = 80.1 sec </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;background-color:#c15ef7;color:black"> INVALID Minimum </td>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Below EDM threshold (goal x 10) </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> No parameters at limit </td>
+        <td style="text-align:center;background-color:#c15ef7;color:black"> ABOVE call limit </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;background-color:#FFF79A;color:black"> Hesse ok </td>
+        <td style="text-align:center;background-color:#FFF79A;color:black"> Covariance APPROXIMATE </td>
+    </tr>
+</table><table>
+    <tr>
+        <td></td>
+        <th title="Variable name"> Name </th>
+        <th title="Value of parameter"> Value </th>
+        <th title="Hesse error"> Hesse Error </th>
+        <th title="Minos lower error"> Minos Error- </th>
+        <th title="Minos upper error"> Minos Error+ </th>
+        <th title="Lower limit of the parameter"> Limit- </th>
+        <th title="Upper limit of the parameter"> Limit+ </th>
+        <th title="Is the parameter fixed in the fit"> Fixed </th>
+    </tr>
+    <tr>
+        <th> 0 </th>
+        <td> ra0 </td>
+        <td> 83.6151 </td>
+        <td> 0.0034 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 1 </th>
+        <td> dec0 </td>
+        <td> 22.0095 </td>
+        <td> 0.0023 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 2 </th>
+        <td> sigma1 </td>
+        <td> -0.0280 </td>
+        <td> 0.0024 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 3 </th>
+        <td> ratio </td>
+        <td> 0.8 </td>
+        <td> 1.4 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 4 </th>
+        <td> sigma2 </td>
+        <td> 1.0 </td>
+        <td> 1.4 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 5 </th>
+        <td> f0 </td>
+        <td> 5.9 </td>
+        <td> 1.8 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 6 </th>
+        <td> alpha </td>
+        <td> 2.631 </td>
+        <td> 0.007 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> 1 </td>
+        <td> 5 </td>
+        <td>  </td>
+    </tr>
+</table><table>
+    <tr>
+        <td></td>
+        <th> ra0 </th>
+        <th> dec0 </th>
+        <th> sigma1 </th>
+        <th> ratio </th>
+        <th> sigma2 </th>
+        <th> f0 </th>
+        <th> alpha </th>
+    </tr>
+    <tr>
+        <th> ra0 </th>
+        <td> 1.15e-05 </td>
+        <td style="background-color:rgb(250,171,171);color:black"> 4e-6 <strong>(0.528)</strong> </td>
+        <td style="background-color:rgb(149,149,250);color:black"> -6e-6 <strong>(-0.780)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(139,139,250);color:black"> -5.250e-3 <strong>(-0.852)</strong> </td>
+        <td style="background-color:rgb(250,235,235);color:black"> 0.003e-3 <strong>(0.101)</strong> </td>
+    </tr>
+    <tr>
+        <th> dec0 </th>
+        <td style="background-color:rgb(250,171,171);color:black"> 4e-6 <strong>(0.528)</strong> </td>
+        <td> 5.16e-06 </td>
+        <td style="background-color:rgb(161,161,250);color:black"> -4e-6 <strong>(-0.685)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(151,151,250);color:black"> -3.132e-3 <strong>(-0.758)</strong> </td>
+        <td style="background-color:rgb(250,227,227);color:black"> 3e-6 <strong>(0.150)</strong> </td>
+    </tr>
+    <tr>
+        <th> sigma1 </th>
+        <td style="background-color:rgb(149,149,250);color:black"> -6e-6 <strong>(-0.780)</strong> </td>
+        <td style="background-color:rgb(161,161,250);color:black"> -4e-6 <strong>(-0.685)</strong> </td>
+        <td> 5.99e-06 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,103,103);color:black"> 4.376e-3 <strong>(0.983)</strong> </td>
+        <td style="background-color:rgb(224,224,250);color:black"> -4e-6 <strong>(-0.196)</strong> </td>
+    </tr>
+    <tr>
+        <th> ratio </th>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td> 2 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+    </tr>
+    <tr>
+        <th> sigma2 </th>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td> 2 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+    </tr>
+    <tr>
+        <th> f0 </th>
+        <td style="background-color:rgb(139,139,250);color:black"> -5.250e-3 <strong>(-0.852)</strong> </td>
+        <td style="background-color:rgb(151,151,250);color:black"> -3.132e-3 <strong>(-0.758)</strong> </td>
+        <td style="background-color:rgb(250,103,103);color:black"> 4.376e-3 <strong>(0.983)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0 </td>
+        <td> 3.31 </td>
+        <td style="background-color:rgb(223,223,250);color:black"> -2.80e-3 <strong>(-0.210)</strong> </td>
+    </tr>
+    <tr>
+        <th> alpha </th>
+        <td style="background-color:rgb(250,235,235);color:black"> 0.003e-3 <strong>(0.101)</strong> </td>
+        <td style="background-color:rgb(250,227,227);color:black"> 3e-6 <strong>(0.150)</strong> </td>
+        <td style="background-color:rgb(224,224,250);color:black"> -4e-6 <strong>(-0.196)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(223,223,250);color:black"> -2.80e-3 <strong>(-0.210)</strong> </td>
+        <td> 5.4e-05 </td>
+    </tr>
+</table></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;sigma1&quot;</span><span class="p">]</span><span class="o">=</span><span class="mf">0.2</span>
+<span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;sigma2&quot;</span><span class="p">]</span><span class="o">=</span><span class="mf">0.3</span>
+<span class="n">m</span><span class="o">.</span><span class="n">fixed</span><span class="p">[</span><span class="s2">&quot;sigma1&quot;</span><span class="p">,</span><span class="s2">&quot;sigma2&quot;</span><span class="p">]</span><span class="o">=</span><span class="kc">True</span>
+<span class="n">m</span><span class="o">.</span><span class="n">migrad</span><span class="p">(</span><span class="n">ncall</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<table>
+    <tr>
+        <th colspan="2" style="text-align:center" title="Minimizer"> Migrad </th>
+    </tr>
+    <tr>
+        <td style="text-align:left" title="Minimum value of function"> FCN = 1.963e+05 </td>
+        <td style="text-align:center" title="Total number of function and (optional) gradient evaluations"> Nfcn = 1979 </td>
+    </tr>
+    <tr>
+        <td style="text-align:left" title="Estimated distance to minimum and goal"> EDM = 2.27e-05 (Goal: 0.0002) </td>
+        <td style="text-align:center" title="Total run time of algorithms"> time = 65.9 sec </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Valid Minimum </td>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Below EDM threshold (goal x 10) </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> No parameters at limit </td>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Below call limit </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Hesse ok </td>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Covariance accurate </td>
+    </tr>
+</table><table>
+    <tr>
+        <td></td>
+        <th title="Variable name"> Name </th>
+        <th title="Value of parameter"> Value </th>
+        <th title="Hesse error"> Hesse Error </th>
+        <th title="Minos lower error"> Minos Error- </th>
+        <th title="Minos upper error"> Minos Error+ </th>
+        <th title="Lower limit of the parameter"> Limit- </th>
+        <th title="Upper limit of the parameter"> Limit+ </th>
+        <th title="Is the parameter fixed in the fit"> Fixed </th>
+    </tr>
+    <tr>
+        <th> 0 </th>
+        <td> ra0 </td>
+        <td> 83.6261 </td>
+        <td> 0.0030 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 1 </th>
+        <td> dec0 </td>
+        <td> 22.0172 </td>
+        <td> 0.0028 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 2 </th>
+        <td> sigma1 </td>
+        <td> 2e-1 </td>
+        <td> 0e-1 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td> yes </td>
+    </tr>
+    <tr>
+        <th> 3 </th>
+        <td> ratio </td>
+        <td> 0.8 </td>
+        <td> 1.4 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 4 </th>
+        <td> sigma2 </td>
+        <td> 3e-1 </td>
+        <td> 0e-1 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td> yes </td>
+    </tr>
+    <tr>
+        <th> 5 </th>
+        <td> f0 </td>
+        <td> 3.314 </td>
+        <td> 0.034 </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 6 </th>
+        <td> alpha </td>
+        <td> 2.604 </td>
+        <td> 0.008 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> 1 </td>
+        <td> 5 </td>
+        <td>  </td>
+    </tr>
+</table><table>
+    <tr>
+        <td></td>
+        <th> ra0 </th>
+        <th> dec0 </th>
+        <th> sigma1 </th>
+        <th> ratio </th>
+        <th> sigma2 </th>
+        <th> f0 </th>
+        <th> alpha </th>
+    </tr>
+    <tr>
+        <th> ra0 </th>
+        <td> 8.77e-06 </td>
+        <td style="background-color:rgb(250,234,234);color:black"> 1e-6 <strong>(0.106)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 <strong>(0.003)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> -0e-6 <strong>(-0.002)</strong> </td>
+    </tr>
+    <tr>
+        <th> dec0 </th>
+        <td style="background-color:rgb(250,234,234);color:black"> 1e-6 <strong>(0.106)</strong> </td>
+        <td> 8.14e-06 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,249,249);color:black"> 0e-6 <strong>(0.005)</strong> </td>
+        <td style="background-color:rgb(249,249,250);color:black"> -0e-6 <strong>(-0.007)</strong> </td>
+    </tr>
+    <tr>
+        <th> sigma1 </th>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0000 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+    </tr>
+    <tr>
+        <th> ratio </th>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td> 2 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0000 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+    </tr>
+    <tr>
+        <th> sigma2 </th>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0000 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+    </tr>
+    <tr>
+        <th> f0 </th>
+        <td style="background-color:rgb(250,250,250);color:black"> 0e-6 <strong>(0.003)</strong> </td>
+        <td style="background-color:rgb(250,249,249);color:black"> 0e-6 <strong>(0.005)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0000 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0000 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0.0000 </td>
+        <td> 0.00113 </td>
+        <td style="background-color:rgb(141,141,250);color:black"> -0.21e-3 <strong>(-0.841)</strong> </td>
+    </tr>
+    <tr>
+        <th> alpha </th>
+        <td style="background-color:rgb(250,250,250);color:black"> -0e-6 <strong>(-0.002)</strong> </td>
+        <td style="background-color:rgb(249,249,250);color:black"> -0e-6 <strong>(-0.007)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 </td>
+        <td style="background-color:rgb(141,141,250);color:black"> -0.21e-3 <strong>(-0.841)</strong> </td>
+        <td> 5.68e-05 </td>
+    </tr>
+</table></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">uwr</span><span class="o">.</span><span class="n">vas_transfer</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="n">model</span><span class="p">)</span>
+<span class="n">uwr</span><span class="o">.</span><span class="n">display</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<script type="application/vnd.jupyter.widget-view+json">{"model_id": "e5a74b12c5be444195680284112c2583", "version_major": 2, "version_minor": 0}</script></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;function __main__.b(f0, alpha)&gt;
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">add2</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">a</span><span class="o">+</span><span class="mi">2</span>
+
+<span class="n">b</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">base_variable</span><span class="o">.</span><span class="n">variable_func</span><span class="p">(</span><span class="n">f0</span><span class="p">,</span><span class="n">func</span><span class="o">=</span><span class="n">add2</span><span class="p">)</span>
+<span class="n">b</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;func(f0)&gt;
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">b</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+array(12)
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[21]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">create_va</span><span class="p">(</span><span class="n">f0</span><span class="p">,</span><span class="n">alpha</span><span class="p">)(</span><span class="n">add</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">UnboundLocalError</span>                         Traceback (most recent call last)
+Cell <span class="ansi-green-fg">In[21], line 1</span>
+<span class="ansi-green-fg">----&gt; 1</span> <span class="ansi-yellow-bg">create_va</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">f0</span><span class="ansi-yellow-bg">,</span><span class="ansi-yellow-bg">alpha</span><span class="ansi-yellow-bg">)</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">add</span><span class="ansi-yellow-bg">)</span>
+
+Cell <span class="ansi-green-fg">In[17], line 37</span>, in <span class="ansi-cyan-fg">create_va.&lt;locals&gt;.decorate</span><span class="ansi-blue-fg">(func)</span>
+<span class="ansi-green-intense-fg ansi-bold">     34</span>         vas<span style="color: rgb(98,98,98)">=</span>[variable(name) <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> name <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> names]
+<span class="ansi-green-intense-fg ansi-bold">     36</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> variable_func(<span style="color: rgb(98,98,98)">*</span>vas,func<span style="color: rgb(98,98,98)">=</span>func)
+<span class="ansi-green-fg">---&gt; 37</span> <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> <span class="ansi-yellow-bg">wraper</span><span class="ansi-yellow-bg">(</span><span class="ansi-yellow-bg">)</span>
+
+Cell <span class="ansi-green-fg">In[17], line 29</span>, in <span class="ansi-cyan-fg">create_va.&lt;locals&gt;.decorate.&lt;locals&gt;.wraper</span><span class="ansi-blue-fg">()</span>
+<span class="ansi-green-intense-fg ansi-bold">     27</span> <span style="color: rgb(175,0,255)">@functools</span><span style="color: rgb(98,98,98)">.</span>wraps(func)
+<span class="ansi-green-intense-fg ansi-bold">     28</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span> <span style="color: rgb(0,0,255)">wraper</span>():
+<span class="ansi-green-fg">---&gt; 29</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">len</span>(<span class="ansi-yellow-bg">vas</span>)<span style="color: rgb(98,98,98)">==</span><span style="color: rgb(98,98,98)">0</span>:
+<span class="ansi-green-intense-fg ansi-bold">     30</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">any</span>([<span class="ansi-bold" style="color: rgb(175,0,255)">not</span> <span style="color: rgb(0,135,0)">isinstance</span>(item,variable_base) <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> item <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> vas]):
+<span class="ansi-green-intense-fg ansi-bold">     31</span>             <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">NotImplementedError</span>(<span style="color: rgb(175,0,0)">f</span><span style="color: rgb(175,0,0)">&#34;</span><span style="color: rgb(175,0,0)">only variable_base is supported, input is </span><span class="ansi-bold" style="color: rgb(175,95,135)">{</span>vas<span class="ansi-bold" style="color: rgb(175,95,135)">}</span><span style="color: rgb(175,0,0)">&#34;</span>)
+
+<span class="ansi-red-fg">UnboundLocalError</span>: cannot access local variable &#39;vas&#39; where it is not associated with a value
+</pre></div></div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">data</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;wcda_mk_20210305_20230930&quot;</span><span class="p">)</span>
+<br/></pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># %%</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">flux</span><span class="p">(</span><span class="n">tevs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">ras</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="n">decs</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">flux</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">AttributeError</span>                            Traceback (most recent call last)
+Cell <span class="ansi-green-fg">In[5], line 1</span>
+<span class="ansi-green-fg">----&gt; 1</span> <span class="ansi-yellow-bg">model</span><span class="ansi-yellow-bg" style="color: rgb(98,98,98)">.</span><span class="ansi-yellow-bg">flux</span>(<span style="color: rgb(98,98,98)">1</span>,<span style="color: rgb(98,98,98)">2</span>,<span style="color: rgb(98,98,98)">3</span>)
+
+<span class="ansi-red-fg">AttributeError</span>: &#39;variable_mul&#39; object has no attribute &#39;flux&#39;
+</pre></div></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">uwr</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">dat</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;module &#39;uwr.datasets&#39; from &#39;/home/normal/codes/gamma_source/uwr_2.1/uwr/datasets/__init__.py&#39;&gt;
+</pre></div></div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[ ]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span>
+</pre></div>
+</div>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Y. Huang.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

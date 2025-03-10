@@ -1,0 +1,10 @@
+{
+    "C_Cpp.intelliSenseEngineFallback": "disabled",
+    "C_Cpp.default.compilerPath": "/usr/bin/gcc",
+    "python.testing.pytestArgs": [
+        "--rootdir",
+        "./uwr"
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true
+}

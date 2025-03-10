@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uwr"
+version = "2.0.0"
+authors = [
+  { name="Joshua", email="Joshua.zh@qq.com" },
+]
+description = "uwr, source analysis"
+readme = "README.md"
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+
+[tool.setuptools]
+ext-modules = [
+{name = "uwr.util.c_util", sources = ["uwr/util/src/c_util.cc"]}
+]
+packages = ["uwr"]
+
+#[project.urls]
+#Homepage = "https://code.ihep.ac.cn/wcda_yao/uwr"
+#Issues = "https://code.ihep.ac.cn/wcda_yao/uwr/-/issues"

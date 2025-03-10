@@ -1,0 +1,513 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Beginners &mdash; uwr  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="User Guide" href="../guide/index.html" />
+    <link rel="prev" title="Welcome to uwr’s documentation!" href="../index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            uwr
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">For Beginners</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#About-UWR">About UWR</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#Quick-Start">Quick Start</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../guide/index.html">User Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">modules</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">uwr</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">For Beginners</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/beginner/index.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="For-Beginners">
+<h1>For Beginners<a class="headerlink" href="#For-Beginners" title="Link to this heading"></a></h1>
+<section id="About-UWR">
+<h2>About UWR<a class="headerlink" href="#About-UWR" title="Link to this heading"></a></h2>
+<p>UWR (Universal Wiser, or Universe Wiser) is a powerful software framework designed for gamma-ray astrophysics using LHAASO-WCDA and LHAASO-KM2A data. With UWR, you can easily and flexibly define, load, and save your physical models. The framework allows you to mask data freely, accelerate the analysis process through GPU support, and integrate seamlessly with other Python packages.</p>
+</section>
+<section id="Installation">
+<h2>Installation<a class="headerlink" href="#Installation" title="Link to this heading"></a></h2>
+<p>In IHEP cluster:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>~lasimu/env/uwr
+</pre></div>
+</div>
+<p>Note: it may conflict with other environments ( environment envf.sh, for example) in some occasions.</p>
+</section>
+<section id="Quick-Start">
+<h2>Quick Start<a class="headerlink" href="#Quick-Start" title="Link to this heading"></a></h2>
+<p>*** Tips: some visualization only be valid after you run the scripts in jupyter notebook.***</p>
+<p>import the required libraries</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;/home/normal/code/uwr&quot;</span><span class="p">)</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">uwr</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">IPython</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">IPython</span>
+<span class="n">display</span><span class="o">=</span><span class="n">IPython</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">display</span>
+</pre></div>
+</div>
+</div>
+<p>load WCDA data</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># load dataset provided by uwr</span>
+<span class="n">data_wcda</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">&quot;wcda_mk_20210305_20220930&quot;</span><span class="p">)</span>
+<span class="c1"># set a name, which is useful for print and plot</span>
+<span class="n">data_wcda</span><span class="o">.</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;wcda&quot;</span>
+
+<span class="c1"># load data with a circle selection</span>
+<span class="n">circle</span><span class="o">=</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mf">83.63</span><span class="p">),</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mf">22.02</span><span class="p">),</span><span class="n">np</span><span class="o">.</span><span class="n">deg2rad</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
+<span class="n">data_wcda</span><span class="o">.</span><span class="n">add_circle_sel</span><span class="p">(</span><span class="o">*</span><span class="n">circle</span><span class="p">)</span>
+
+<span class="c1"># an extra nhit selection</span>
+<span class="n">iergest_sel</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">data_wcda</span><span class="o">.</span><span class="n">config_nergest</span><span class="p">)[</span><span class="mi">1</span><span class="p">:]</span>
+<span class="n">data_wcda</span><span class="o">.</span><span class="n">set_iergest</span><span class="p">(</span><span class="n">iergest_sel</span><span class="p">)</span>
+
+<span class="n">data_wcda</span>
+<br/></pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;data_hu wcda&gt;
+</pre></div></div>
+</div>
+<p>model definition</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><br/><span></span><span class="n">model_crab</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">logparabola</span><span class="p">()</span><span class="o">*</span><span class="n">uwr</span><span class="o">.</span><span class="n">gaus</span><span class="p">()</span>
+<span class="n">model_crab</span><span class="o">.</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;crab&quot;</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;unit:&quot;</span><span class="p">,</span><span class="n">model_crab</span><span class="o">.</span><span class="n">unit</span><span class="p">,</span><span class="s2">&quot;1/(TeV cm^2 s)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;epiv:&quot;</span><span class="p">,</span><span class="n">model_crab</span><span class="o">.</span><span class="n">epiv</span><span class="p">,</span><span class="s2">&quot;TeV&quot;</span><span class="p">)</span>
+<span class="n">model_crab</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+unit: 1e-14 1/(TeV cm^2 s)
+epiv: 10 TeV
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+&lt;crab (&lt;expr(f0,alpha,beta,ra0,dec0,sigma)&gt;)&gt;
+</pre></div></div>
+</div>
+<p>generate cost function</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">c</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">cost_likelihood</span><span class="p">(</span><span class="n">model_crab</span><span class="p">,</span><span class="n">data_wcda</span><span class="p">)</span>
+<br/></pre></div>
+</div>
+</div>
+<p>optimize with iminuit</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># generate a minuit object  from cost function</span>
+<span class="n">m</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">fitter</span><span class="o">.</span><span class="n">get_minuit</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+<span class="n">m</span>
+<br/></pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<table>
+    <tr>
+        <td></td>
+        <th title="Variable name"> Name </th>
+        <th title="Value of parameter"> Value </th>
+        <th title="Hesse error"> Hesse Error </th>
+        <th title="Minos lower error"> Minos Error- </th>
+        <th title="Minos upper error"> Minos Error+ </th>
+        <th title="Lower limit of the parameter"> Limit- </th>
+        <th title="Upper limit of the parameter"> Limit+ </th>
+        <th title="Is the parameter fixed in the fit"> Fixed </th>
+    </tr>
+    <tr>
+        <th> 0 </th>
+        <td> f0 </td>
+        <td> 100 </td>
+        <td> 1 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> 0 </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 1 </th>
+        <td> alpha </td>
+        <td> 2.500 </td>
+        <td> 0.025 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> 0 </td>
+        <td> 5 </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 2 </th>
+        <td> beta </td>
+        <td> 0.100 </td>
+        <td> 0.001 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> 0 </td>
+        <td> 1 </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 3 </th>
+        <td> ra0 </td>
+        <td> 83.6 </td>
+        <td> 0.8 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> -180 </td>
+        <td> 360 </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 4 </th>
+        <td> dec0 </td>
+        <td> 22.02 </td>
+        <td> 0.22 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> -40 </td>
+        <td> 90 </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 5 </th>
+        <td> sigma </td>
+        <td> 1.00 </td>
+        <td> 0.01 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> -10 </td>
+        <td> 10 </td>
+        <td>  </td>
+    </tr>
+</table></div>
+</div>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># initial value is important</span>
+<span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;f0&quot;</span><span class="p">]</span><span class="o">=</span><span class="mi">82</span>
+<span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;alpha&quot;</span><span class="p">]</span><span class="o">=</span><span class="mf">1.5</span>
+<span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;beta&quot;</span><span class="p">]</span><span class="o">=</span><span class="mf">0.07</span>
+<span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;ra0&quot;</span><span class="p">]</span><span class="o">=</span><span class="mf">85.6</span>
+<span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;dec0&quot;</span><span class="p">]</span><span class="o">=</span><span class="mf">23.18</span>
+<span class="n">m</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">&quot;sigma&quot;</span><span class="p">]</span><span class="o">=</span><span class="mf">0.2</span>
+
+<span class="c1"># optimize the cost function</span>
+<span class="n">m</span><span class="o">.</span><span class="n">migrad</span><span class="p">(</span><span class="n">ncall</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<table>
+    <tr>
+        <th colspan="2" style="text-align:center" title="Minimizer"> Migrad </th>
+    </tr>
+    <tr>
+        <td style="text-align:left" title="Minimum value of function"> FCN = 3.61e+04 (χ²/ndof = 1.0) </td>
+        <td style="text-align:center" title="Total number of function and (optional) gradient evaluations"> Nfcn = 11391, Ngrad = 25 </td>
+    </tr>
+    <tr>
+        <td style="text-align:left" title="Estimated distance to minimum and goal"> EDM = 0.00137 (Goal: 0.0002) </td>
+        <td style="text-align:center" title="Total run time of algorithms"> time = 117.2 sec </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Valid Minimum </td>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Below EDM threshold (goal x 10) </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> No parameters at limit </td>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Below call limit </td>
+    </tr>
+    <tr>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Hesse ok </td>
+        <td style="text-align:center;background-color:#92CCA6;color:black"> Covariance accurate </td>
+    </tr>
+</table><table>
+    <tr>
+        <td></td>
+        <th title="Variable name"> Name </th>
+        <th title="Value of parameter"> Value </th>
+        <th title="Hesse error"> Hesse Error </th>
+        <th title="Minos lower error"> Minos Error- </th>
+        <th title="Minos upper error"> Minos Error+ </th>
+        <th title="Lower limit of the parameter"> Limit- </th>
+        <th title="Upper limit of the parameter"> Limit+ </th>
+        <th title="Is the parameter fixed in the fit"> Fixed </th>
+    </tr>
+    <tr>
+        <th> 0 </th>
+        <td> f0 </td>
+        <td> 8.1 </td>
+        <td> 1.3 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> 0 </td>
+        <td>  </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 1 </th>
+        <td> alpha </td>
+        <td> 3.0 </td>
+        <td> 0.4 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> 0 </td>
+        <td> 5 </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 2 </th>
+        <td> beta </td>
+        <td> 0.13 </td>
+        <td> 0.14 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> 0 </td>
+        <td> 1 </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 3 </th>
+        <td> ra0 </td>
+        <td> 83.6238 </td>
+        <td> 0.0017 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> -180 </td>
+        <td> 360 </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 4 </th>
+        <td> dec0 </td>
+        <td> 22.0109 </td>
+        <td> 0.0015 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> -40 </td>
+        <td> 90 </td>
+        <td>  </td>
+    </tr>
+    <tr>
+        <th> 5 </th>
+        <td> sigma </td>
+        <td> 0.0749 </td>
+        <td> 0.0012 </td>
+        <td>  </td>
+        <td>  </td>
+        <td> -10 </td>
+        <td> 10 </td>
+        <td>  </td>
+    </tr>
+</table><table>
+    <tr>
+        <td></td>
+        <th> f0 </th>
+        <th> alpha </th>
+        <th> beta </th>
+        <th> ra0 </th>
+        <th> dec0 </th>
+        <th> sigma </th>
+    </tr>
+    <tr>
+        <th> f0 </th>
+        <td> 1.69 </td>
+        <td style="background-color:rgb(120,120,250);color:black"> -0.53 <strong>(-0.998)</strong> </td>
+        <td style="background-color:rgb(120,120,250);color:black"> -0.194 <strong>(-0.996)</strong> </td>
+        <td style="background-color:rgb(250,246,246);color:black"> 59.6e-6 <strong>(0.028)</strong> </td>
+        <td style="background-color:rgb(250,232,232);color:black"> 240.7e-6 <strong>(0.119)</strong> </td>
+        <td style="background-color:rgb(250,233,233);color:black"> 173.0e-6 <strong>(0.112)</strong> </td>
+    </tr>
+    <tr>
+        <th> alpha </th>
+        <td style="background-color:rgb(120,120,250);color:black"> -0.53 <strong>(-0.998)</strong> </td>
+        <td> 0.164 </td>
+        <td style="background-color:rgb(250,100,100);color:black"> 0.061 <strong>(1.000)</strong> </td>
+        <td style="background-color:rgb(246,246,250);color:black"> -18.3e-6 <strong>(-0.027)</strong> </td>
+        <td style="background-color:rgb(235,235,250);color:black"> -74.6e-6 <strong>(-0.119)</strong> </td>
+        <td style="background-color:rgb(236,236,250);color:black"> -51.5e-6 <strong>(-0.107)</strong> </td>
+    </tr>
+    <tr>
+        <th> beta </th>
+        <td style="background-color:rgb(120,120,250);color:black"> -0.194 <strong>(-0.996)</strong> </td>
+        <td style="background-color:rgb(250,100,100);color:black"> 0.061 <strong>(1.000)</strong> </td>
+        <td> 0.0224 </td>
+        <td style="background-color:rgb(246,246,250);color:black"> -6.8e-6 <strong>(-0.027)</strong> </td>
+        <td style="background-color:rgb(235,235,250);color:black"> -27.6e-6 <strong>(-0.119)</strong> </td>
+        <td style="background-color:rgb(236,236,250);color:black"> -19.0e-6 <strong>(-0.107)</strong> </td>
+    </tr>
+    <tr>
+        <th> ra0 </th>
+        <td style="background-color:rgb(250,246,246);color:black"> 59.6e-6 <strong>(0.028)</strong> </td>
+        <td style="background-color:rgb(246,246,250);color:black"> -18.3e-6 <strong>(-0.027)</strong> </td>
+        <td style="background-color:rgb(246,246,250);color:black"> -6.8e-6 <strong>(-0.027)</strong> </td>
+        <td> 2.72e-06 </td>
+        <td style="background-color:rgb(250,248,248);color:black"> 0 <strong>(0.016)</strong> </td>
+        <td style="background-color:rgb(250,241,241);color:black"> 0.1e-6 <strong>(0.062)</strong> </td>
+    </tr>
+    <tr>
+        <th> dec0 </th>
+        <td style="background-color:rgb(250,232,232);color:black"> 240.7e-6 <strong>(0.119)</strong> </td>
+        <td style="background-color:rgb(235,235,250);color:black"> -74.6e-6 <strong>(-0.119)</strong> </td>
+        <td style="background-color:rgb(235,235,250);color:black"> -27.6e-6 <strong>(-0.119)</strong> </td>
+        <td style="background-color:rgb(250,248,248);color:black"> 0 <strong>(0.016)</strong> </td>
+        <td> 2.41e-06 </td>
+        <td style="background-color:rgb(250,233,233);color:black"> 0.2e-6 <strong>(0.115)</strong> </td>
+    </tr>
+    <tr>
+        <th> sigma </th>
+        <td style="background-color:rgb(250,233,233);color:black"> 173.0e-6 <strong>(0.112)</strong> </td>
+        <td style="background-color:rgb(236,236,250);color:black"> -51.5e-6 <strong>(-0.107)</strong> </td>
+        <td style="background-color:rgb(236,236,250);color:black"> -19.0e-6 <strong>(-0.107)</strong> </td>
+        <td style="background-color:rgb(250,241,241);color:black"> 0.1e-6 <strong>(0.062)</strong> </td>
+        <td style="background-color:rgb(250,233,233);color:black"> 0.2e-6 <strong>(0.115)</strong> </td>
+        <td> 1.42e-06 </td>
+    </tr>
+</table></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../index.html" class="btn btn-neutral float-left" title="Welcome to uwr’s documentation!" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../guide/index.html" class="btn btn-neutral float-right" title="User Guide" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Y. Huang.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

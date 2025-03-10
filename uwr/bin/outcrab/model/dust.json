@@ -1,0 +1,58 @@
+{
+    "header": "model",
+    "info": {
+        "__class__.__name__": "sed_space",
+        "name": "dust",
+        "elements": [
+            {
+                "__class__.__name__": "logparabola",
+                "name": "logparabola",
+                "vas": {
+                    "__class__.__name__": "variable_expr",
+                    "elements": [
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "dust_F0",
+                            "value": 55.25571,
+                            "error": 0.5525571,
+                            "low": 0.0,
+                            "up": 500.0
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "dust_alpha",
+                            "value": 2.75706,
+                            "error": 0.0275706,
+                            "low": 2.0,
+                            "up": 4.0
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "dust_beta",
+                            "value": 0.00561,
+                            "error": 5.610000000000001e-05,
+                            "low": 0.0,
+                            "up": 2.0
+                        }
+                    ]
+                },
+                "_kw": {
+                    "unit": 1e-14,
+                    "epiv": 10
+                }
+            },
+            {
+                "__class__.__name__": "template",
+                "name": null,
+                "vas": {
+                    "__class__.__name__": "variable_expr",
+                    "elements": []
+                },
+                "_kw": {
+                    "infile": "/home/normal/codes/gamma_source/uwr_2.1/uwr/models/template_lib/gll_dust_process_Eqm.root",
+                    "treename": "hTemp_ana"
+                }
+            }
+        ]
+    }
+}

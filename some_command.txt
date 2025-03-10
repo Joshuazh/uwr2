@@ -1,0 +1,7 @@
+build:
+
+python3 -m build
+
+install:
+
+pip install git+https://code.ihep.ac.cn/wcda_yao/lhaasotool.git

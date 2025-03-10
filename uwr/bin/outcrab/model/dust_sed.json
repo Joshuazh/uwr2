@@ -1,0 +1,40 @@
+{
+    "header": "model",
+    "info": {
+        "__class__.__name__": "logparabola",
+        "name": "dust_sed",
+        "vas": {
+            "__class__.__name__": "variable_expr",
+            "elements": [
+                {
+                    "__class__.__name__": "variable",
+                    "name": "dust_F0",
+                    "value": 55.25571,
+                    "error": 0.5525571,
+                    "low": 0.0,
+                    "up": 500.0
+                },
+                {
+                    "__class__.__name__": "variable",
+                    "name": "dust_alpha",
+                    "value": 2.75706,
+                    "error": 0.0275706,
+                    "low": 2.0,
+                    "up": 4.0
+                },
+                {
+                    "__class__.__name__": "variable",
+                    "name": "dust_beta",
+                    "value": 0.00561,
+                    "error": 5.610000000000001e-05,
+                    "low": 0.0,
+                    "up": 2.0
+                }
+            ]
+        },
+        "_kw": {
+            "unit": 1e-14,
+            "epiv": 10
+        }
+    }
+}

@@ -1,0 +1,238 @@
+
+import numpy as np 
+import functools
+import torchquad 
+from autoray import numpy as anp
+import logging
+import math 
+import torch
+logger = logging.getLogger(__name__)
+# def integrate_4d(flux,tevs,ras,decs,secs,width_tevs,width_spaces,width_secs):
+#     #width_tev=width_log10tevs*np.log(10)*tevs    
+#     return flux(tevs,ras,decs,secs)*(width_spaces**2*width_tevs*width_secs)
+ 
+ 
+class integrator_less_memory_not_test(object):
+    @staticmethod
+    def integrate(flux,*edges_x,npoint=1001):
+        simp=torchquad.Simpson()
+        
+
+        dim=len(edges_x)
+        
+        vs=anp.empty(len(edges_x[0]))
+        N=int(npoint**(1/dim))
+        if N%2==0:
+            N+=1
+        for i,domain in enumerate(zip(*edges_x)):
+            domain=anp.asanyarray(domain)
+            vs[i]=simp.integrate(flux,dim=dim,integration_domain=domain,N=N)
+        return vs
+
+    @staticmethod
+    def integrate_grid(flux,edge_tev=None,edge_ra=None,edge_dec=None,edge_sec=None,npoint=1001):
+        simp=torchquad.Simpson()
+        axis=list(filter(lambda x:x is not None,[edge_tev,edge_ra,edge_dec,edge_sec]))
+        dim=len(axis)
+        shape=tuple(map(lambda item:len(item)-1,axis))
+        vs=np.empty(shape,dtype=edge_tev.dtype)
+        N=int(npoint**(1/dim))
+        if N%2==0:
+            N+=1
+        
+        edges=list(map(lambda item:list(zip(item[:-1],item[1:])),axis))
+        if dim==4:
+            for i,d0 in enumerate(edges[0]):
+                for j,d1 in enumerate(edges[1]):
+                    for k,d2 in enumerate(edges[2]):
+                        for l,d3 in enumerate(edges[3]):
+                            
+                            vs[i,j,k,l]=simp.integrate(flux,dim=dim,integration_domain=[d0,d1,d2,d3],N=N)
+
+        elif dim==3:
+            for i,d0 in enumerate(edges[0]):
+                for j,d1 in enumerate(edges[1]):
+                    for k,d2 in enumerate(edges[2]):
+                        vs[i,j,k]=simp.integrate(flux,dim=dim,integration_domain=[d0,d1,d2],N=N)
+
+        elif dim==2:
+            for i,d0 in enumerate(edges[0]):
+                for j,d1 in enumerate(edges[1]):
+                    vs[i,j]=simp.integrate(flux,dim=dim,integration_domain=[d0,d1],N=N)
+        
+        elif dim==1:
+            for i,d0 in enumerate(edges[0]):
+                vs[i]=simp.integrate(flux,dim=dim,integration_domain=[d0],N=N)
+                
+        return vs
+
+
+    @staticmethod
+    def integrate_sed(flux,epivs,width_log10tev):
+        k_scake=10**width_log10tev
+        fun=functools.partial(flux,epiv=epivs)
+        simp=torchquad.Simpson()
+        return simp.integrate(fun,dim=1,integration_domain=[[1,k_scake]],N=1001)
+
+
+class integrator(object):
+    @staticmethod
+    def _integrate(flux,axis,ks):
+        '''
+        axis: naxis * nsample * 2
+        ks: naxis, must be odd integer
+        '''
+        
+
+        dim=len(axis)
+
+        xs=[]
+        for i in range(dim):
+            import autoray 
+            backend=autoray.infer_backend(axis[i])
+            if backend=="torch":
+                # only support one ergest, ras_s, decs_s bin
+                import torch 
+                x=torch.linspace(axis[i][...,0].item(),axis[i][...,1].item(),ks[i],device=axis[i].device)
+            else:
+                x=anp.linspace(axis[i][...,0],axis[i][...,1],ks[i],endpoint=True,axis=-1)#shape: (nsample, ks[i])
+            xs.append(x)
+
+        shapes=(xs[i].shape[:-1]+(1,)*i+(ks[i],)+(1,)*(dim-1-i) for i in range(dim))
+        xs=[anp.reshape(x,shape) for x,shape in zip(xs,shapes)]
+        
+        fs=flux(*xs)#shape: (nsample,ks[0],ks[1],...)
+        logger.debug(f"fs shape: {fs.shape} -> {math.prod(fs.shape)}")
+        
+        widths=[(axis[i][...,1]-axis[i][...,0])/(ks[i]-1) for i in range(dim)]
+        factor=[widths[i]/3 for i in range(dim)]
+        factor=math.prod(factor).flatten()
+        
+        for cur_dim in range(dim):
+            fs = (
+                (
+                    fs[..., 0:-2][..., ::2]
+                    + 4 * fs[..., 1:-1][..., ::2]
+                    + fs[..., 2:][..., ::2]
+                )
+            )
+            fs = anp.sum(fs, axis=len(fs.shape) - 1)
+
+        fs*=factor
+        
+        return fs # shape: (nsample,)
+
+    @staticmethod
+    def integrate(flux,*edges_x,npoint=None,ks=None):
+
+        r'''
+        
+        args and kw are passed to flux
+        def flux((x,y,z),*args,**kw): 
+            pass
+        
+        edge1: (npoint+1,2), edge2: (npoint+1,2), ...
+        if ks is set, npoint is ignored
+        '''
+
+        dim=len(edges_x)
+        shape_sample=np.broadcast_shapes(*[a.shape for a in edges_x])
+        nsample=math.prod(shape_sample)//2
+        #nsample=edges_x[0].shape[0]
+        if npoint is None:
+            npoint=10**dim*nsample
+            if npoint>10000000:
+                npoint=10000000
+
+        if ks is None:
+            k=int((npoint/nsample)**(1/dim))
+            if k%2==0:
+                k-=1
+            if k<3:
+                k=3
+            ks=[k]*dim
+        else:
+            if len(ks)<dim:
+                ks=list(ks)+[None]*(dim-len(ks))
+            ks_set=[i for i in ks if i is not None]
+            dim_set=len(ks_set)
+            
+            if dim>dim_set:
+                k=int(((npoint/(nsample*math.prod(ks_set))))**(1/(dim-dim_set)))
+                for i in range(dim):
+                    if ks[i] is None:
+                        ks[i]=k
+
+            for i in range(dim):
+                if ks[i]%2==0:
+                    ks[i]-=1
+                if ks[i]<3:
+                    ks[i]=3
+                    
+        
+        logger.debug(f"npoint: {nsample*math.prod(ks)}, sample: {shape_sample}, ks: {ks}")
+        return integrator._integrate(flux,edges_x,ks)
+
+
+    
+
+    @staticmethod
+    def integrate_grid(flux,nbins,domain,npoint=3,backend=None):# simpson method
+        r'''
+        args and kw are passed to flux
+        def flux(*axis): 
+            pass
+        '''
+        if backend is None:
+            backend="cupy"
+
+        dim=len(domain)
+        if isinstance(nbins,int):
+            nbins=[nbins]*dim
+
+        nbin=math.prod(nbins)
+
+        if npoint is None:
+            npoint=10**dim*nbin
+            if npoint>100000:
+                npoint=100000
+        
+        
+        k=(npoint/nbin)**(1/dim)
+        if k%2==0:
+            k+=1
+        if k<3:
+            k=3
+        
+            
+        xs=[]
+        for i in range(dim):
+            x=anp.linspace(domain[i][0],domain[i][1],nbins[i]+1,endpoint=True)
+            x=anp.linspace(x[:-1],x[1:],k,endpoint=True,axis=-1)
+            xs.append(x)
+
+        xs=anp.meshgrid(*xs,indexing="ij",sparse=True)
+        fs=flux(*xs)#shape: (ns_per_dim[0],ns_per_dim[1],ns_per_dim[2],ns_per_dim[3], ...)
+        shape_new=[]
+        for i in range(dim):
+            shape_new.append(nbins[i])
+            shape_new.append(k)
+        fs=anp.reshape(fs,tuple(shape_new))
+        
+        source=list(range(1,2*dim,2))
+        dest=list(range(dim,2*dim,1))
+        fs=anp.moveaxis(fs,source,dest)
+
+        widths=[(domain[i][1]-domain[i][0])/((k-1)*nbins[i]) for i in range(dim)]
+        for cur_dim in range(dim):
+            fs = (
+                widths[cur_dim]
+                / 3.0
+                * (
+                    fs[..., 0:-2][..., ::2]
+                    + 4 * fs[..., 1:-1][..., ::2]
+                    + fs[..., 2:][..., ::2]
+                )
+            )
+            fs = anp.sum(fs, axis=len(fs.shape) - 1)
+        return fs

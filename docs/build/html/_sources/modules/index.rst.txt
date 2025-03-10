@@ -1,0 +1,14 @@
+modules
+###################
+
+.. toctree::
+
+    models
+
+    datasets
+    
+    fitters
+    
+    visuals
+
+    others

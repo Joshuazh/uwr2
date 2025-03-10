@@ -1,0 +1,40 @@
+{
+    "header": "model",
+    "info": {
+        "__class__.__name__": "logparabola",
+        "name": "Crab_sed",
+        "vas": {
+            "__class__.__name__": "variable_expr",
+            "elements": [
+                {
+                    "__class__.__name__": "variable",
+                    "name": "Crab_F0",
+                    "value": 8.2221,
+                    "error": 0.08222099999999999,
+                    "low": 0.0,
+                    "up": 500.0
+                },
+                {
+                    "__class__.__name__": "variable",
+                    "name": "Crab_alpha",
+                    "value": 2.88048,
+                    "error": 0.0288048,
+                    "low": 2.0,
+                    "up": 4.0
+                },
+                {
+                    "__class__.__name__": "variable",
+                    "name": "Crab_beta",
+                    "value": 0.07959,
+                    "error": 0.0007959,
+                    "low": 0.0,
+                    "up": 1.0
+                }
+            ]
+        },
+        "_kw": {
+            "unit": 1e-14,
+            "epiv": 10
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "header": "model",
+    "info": {
+        "__class__.__name__": "template",
+        "name": "dust_space",
+        "vas": {
+            "__class__.__name__": "variable_expr",
+            "elements": []
+        },
+        "_kw": {
+            "infile": "/home/normal/codes/gamma_source/uwr_2.1/uwr/models/template_lib/gll_dust_process_Eqm.root",
+            "treename": "hTemp_ana"
+        }
+    }
+}

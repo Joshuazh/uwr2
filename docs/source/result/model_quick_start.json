@@ -1,0 +1,145 @@
+{
+    "header": "model",
+    "data": {
+        "__class__.__name__": "model_sum",
+        "name": "model_sum_crab_halo",
+        "elements": [
+            {
+                "__class__.__name__": "model_mul",
+                "name": "crab",
+                "elements": [
+                    {
+                        "__class__.__name__": "logparabola",
+                        "name": "logparabola",
+                        "vas": [
+                            {
+                                "name": "f0_crab",
+                                "value": 8.209188169402493,
+                                "low": 0,
+                                "up": Infinity,
+                                "error": 0.0838666198309781
+                            },
+                            {
+                                "name": "alpha_crab",
+                                "value": 2.881171355323077,
+                                "low": -Infinity,
+                                "up": Infinity,
+                                "error": 0.0069820471735263685
+                            },
+                            {
+                                "name": "beta_crab",
+                                "value": 0.07910357500916203,
+                                "low": -1,
+                                "up": 1,
+                                "error": 0.0042017933096465815
+                            }
+                        ],
+                        "config": {
+                            "unit": 1e-14,
+                            "epiv": 10
+                        }
+                    },
+                    {
+                        "__class__.__name__": "gaus",
+                        "name": "gaus",
+                        "vas": [
+                            {
+                                "name": "ra0_crab",
+                                "value": 83.62235930235482,
+                                "low": -Infinity,
+                                "up": Infinity,
+                                "error": 0.0015412875105680875
+                            },
+                            {
+                                "name": "dec0_crab",
+                                "value": 22.012784882421062,
+                                "low": -Infinity,
+                                "up": Infinity,
+                                "error": 0.0014366356872809558
+                            },
+                            {
+                                "name": "sigma_crab",
+                                "value": -1.5395593735833377e-05,
+                                "low": -Infinity,
+                                "up": Infinity,
+                                "error": 0.009971100993435848
+                            }
+                        ],
+                        "config": {
+                            "unit": 1e-14,
+                            "epiv": 10
+                        }
+                    }
+                ]
+            },
+            {
+                "__class__.__name__": "model_mul",
+                "name": "halo",
+                "elements": [
+                    {
+                        "__class__.__name__": "powerecut",
+                        "name": "powerecut",
+                        "vas": [
+                            {
+                                "name": "f0",
+                                "value": 2.8898313736985974,
+                                "low": 0,
+                                "up": Infinity,
+                                "error": 0.29862550886063954
+                            },
+                            {
+                                "name": "alpha",
+                                "value": 1.5293631247791895,
+                                "low": 1,
+                                "up": 5,
+                                "error": 0.13364285589398206
+                            },
+                            {
+                                "name": "ecut",
+                                "value": 28.37374054561237,
+                                "low": 0.1,
+                                "up": Infinity,
+                                "error": 3.723326466911912
+                            }
+                        ],
+                        "config": {
+                            "unit": 1e-14,
+                            "epiv": 10
+                        }
+                    },
+                    {
+                        "__class__.__name__": "gaus",
+                        "name": "gaus",
+                        "vas": [
+                            {
+                                "name": "ra0",
+                                "value": 85.69070403778514,
+                                "low": -180,
+                                "up": 360,
+                                "error": 0.06943149962468453
+                            },
+                            {
+                                "name": "dec0",
+                                "value": 23.183613168550394,
+                                "low": -40,
+                                "up": 90,
+                                "error": 0.05845302744797465
+                            },
+                            {
+                                "name": "sigma",
+                                "value": 0.9953320073772597,
+                                "low": -10,
+                                "up": 10,
+                                "error": 0.05210728214666821
+                            }
+                        ],
+                        "config": {
+                            "unit": 1e-14,
+                            "epiv": 10
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

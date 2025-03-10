@@ -1,0 +1,429 @@
+from abc import ABC,abstractmethod
+
+import numpy as np
+import scipy 
+import math 
+from autoray import numpy as anp 
+import uproot 
+
+import copy 
+
+from .. import util 
+
+
+from .  import _core_model as _core_model
+from . import base_variable
+import logging 
+logger=logging.getLogger(__name__)
+
+
+base=_core_model.base_space
+
+class const_space(base):
+    def flux(self,ras,decs,**kw):
+        return util.xptool.get_array_module(ras).ones_like(ras,shape=np.broadcast_shapes(np.shape(ras),np.shape(decs)))
+    
+
+class base_special(base):
+    pass 
+
+
+
+class point(base_special):
+    is_instanced=False 
+    def __init__(self,ra0=None,dec0=None, *args, **kw) -> None:
+        '''
+        ra0,dec0,sigma, unit: deg
+        sigma: only consider abs(sigma)
+        '''
+        if ra0 is None:
+            ra0=base_variable.variable("ra0",0,None,-180,180)
+        if dec0 is None:
+            dec0=base_variable.variable("dec0",0,None,-90,90)
+
+        super().__init__(ra0,dec0,*args, **kw)
+
+        self._name="point"
+
+        if not point.is_instanced:
+            logger.info("point souce is represented by a flat distribution in a space bin")
+        point.is_instanced=True
+
+        # if not self.enable_psf:
+        #     logger.warning("point source without psf is permited, auto set enable_psf=True")
+        #     self.enable_psf=True 
+
+    def get_center(self):
+        ra0,dec0=self._vas.get_output()
+        if not isinstance(ra0,(int,float)):
+            ra0=ra0.item()
+            dec0=dec0.item()
+        ra0=ra0/180*math.pi
+        dec0=dec0/180*math.pi
+        #ra0,dec0=map(np.deg2rad,[ra0,dec0])       
+        return ra0,dec0 
+    
+    def flux(self,*,ras,decs,**kw):
+        r'''
+        a flat distribution along a space bin
+        '''
+        ra0,dec0=self._vas.get_output()
+        ra0=ra0/180*math.pi
+        dec0=dec0/180*math.pi       
+        #ra0,dec0=map(np.deg2rad,[ra0,dec0])
+        
+        volume=math.cos(dec0)*(np.deg2rad(0.1).item())**2
+        v=1/volume
+        shape=np.broadcast_shapes(np.shape(ras),np.shape(decs))
+        out=anp.zeros(shape=shape,like=ras)
+        sel=(anp.abs(ras-ra0)<np.deg2rad(0.05))&(anp.abs(decs-dec0)<np.deg2rad(0.05))
+        out[sel]=v 
+        return out
+
+        # xp=util.xptool.get_array_module(ras)
+        # out=xp.zeros_like(ras)
+        # sel=(ras==ra0)&(decs==dec0)
+        # out[sel]=np.inf
+        # return out 
+    
+        # #sigma=np.abs(psf)
+            
+        # drs=util.math.distance(ras,decs,ra0,dec0)
+
+        # value_int=util.math.integrate_gaus(sigma)
+
+        # return np.exp(-0.5*drs**2/sigma**2)/value_int
+
+
+
+
+class gaus(base_special):
+    def __init__(self,ra0=None,dec0=None,sigma=None,*args, **kw) -> None:
+        '''
+        ra0,dec0,sigma, unit: deg
+        sigma: only consider abs(sigma)
+        '''
+        if ra0 is None:
+            ra0=base_variable.variable("ra0",83.63,None,-180,360)
+        if dec0 is None:
+            dec0=base_variable.variable("dec0",22.02,None,-40,90)
+        if sigma is None:
+            sigma=base_variable.variable("sigma",1,None,-10,10)
+
+
+        super().__init__(ra0,dec0,sigma,*args, **kw)
+
+        self._name="gaus"
+    
+
+    def get_center(self):
+        ra0,dec0,sigma=self._vas.get_output()
+        if not isinstance(ra0,(int,float)):
+            ra0=ra0.item()
+            dec0=dec0.item()
+        
+        ra0,dec0=map(np.deg2rad,[ra0,dec0])    
+        return ra0,dec0 
+    
+        
+    # def is_source_region(self,ras,decs):
+    #     '''
+    #     return np.ndarray or bool 
+    #     '''
+    #     ra0,dec0,sigma=self._vas.get_output() 
+    #     ra0,dec0,sigma=map(np.deg2rad,[ra0,dec0,sigma])
+    #     sigma=np.abs(sigma)
+
+    #     drs=util.math.distance(ras,decs,ra0,dec0)
+    #     return drs<3*sigma 
+    
+
+    def flux(self,ras,decs,**kw):
+        ra0,dec0,sigma=self._vas.get_output() 
+        
+        ra0=ra0/180*math.pi
+        dec0=dec0/180*math.pi
+        sigma=sigma/180*math.pi
+
+        #ra0,dec0,sigma=map(np.deg2rad,[ra0,dec0,sigma])
+        sigma2=sigma*sigma
+
+        #sigma=np.sqrt(sigma**2+psf**2)
+
+        drs=util.umath.distance(ras,decs,ra0,dec0)
+        vs=anp.exp(-0.5*drs**2/sigma2)
+        value_int=util.umath.integrate_gaus(sigma)
+
+        # import torch 
+        # temp=torch.linspace(-5,5,101,device=ras.device)
+        # temp=(temp[:-1]+temp[1:])/2
+        # temp=temp/180*math.pi
+        # ratemp=temp+ra0 
+        # dectemp=temp+dec0
+        # drstemp=util.umath.distance(ratemp[:,None],dectemp[None,:],ra0,dec0)
+        # value_int_numeric=(anp.exp(-0.5*drstemp**2/sigma2)*anp.cos(temp[None,:])).sum()*(0.1/180*math.pi)**2
+        # print(f"value_int, sigma, formula, numeric: {sigma.item()/math.pi*180:.3f} {value_int}  {value_int_numeric}  {value_int_numeric/value_int-1}")
+
+        return  vs/value_int
+        #cause serious wrong in some cases
+        
+        #vs=np.exp(-0.5*drs**2/sigma**2)/value_int
+        #logger.info(f"sum {np.sum(vs)*np.cos(dec0)*np.deg2rad(0.1)**2}")
+        # if sigma!=0:
+            
+        #     vs=np.exp(-0.5/sigma/sigma*drs*drs)
+        #     value_int=util.math.integrate_gaus(sigma)
+        #     #values_int=np.sum(vs)
+        #     if np.isinf(value_int) or value_int==0:
+        #         vs=np.zeros_like(drs)
+        #         index=np.argmin(drs)
+        #         vs.reshape(-1)[index]=1
+        #     else:
+        #         vs=vs/value_int
+
+        #         # values_int_formula=util.math.integrate_gaus(sigma)
+        #         # if values_int<values_int_formula*0.9:
+        #         #     vs=vs/values_int_formula
+        #         # else:
+                    
+        #         #index=index[0]# assumping only one
+        #         #if drs.reshape(-1)[index]<np.deg2rad(0.1):
+        #         # vs=np.zeros_like(drs)
+        #         # vs.reshape(-1)[np.argmin(drs)]=1
+                
+        #     #elif values_int!=0:
+        #     #    vs=vs/values_int
+            
+        # else:
+        #     vs=np.zeros_like(drs)
+        #     index=np.argmin(drs)
+        #     #index=index[0]# assumping only one
+        #     if drs.reshape(-1)[index]<np.deg2rad(0.1):
+        #         vs.reshape(-1)[index]=1
+
+        # return vs
+
+class ellipse(base_special):
+
+    def __init__(self,ra0=None,dec0=None,sigmax=None,sigmay=None,theta=None,*args, **kw) -> None:
+        '''
+        ra0,dec0,sigma, unit: deg
+        sigma: only consider abs(sigma)
+        '''
+        if ra0 is None:
+            ra0=base_variable.variable("ra0",83.63,None,-180,360)
+        if dec0 is None:
+            dec0=base_variable.variable("dec0",22.02,None,-40,90)
+
+        if sigmax is None:
+            sigmax=base_variable.variable("sigmax",0.2)
+        if sigmay is None:
+            sigmay=base_variable.variable("sigmay",0.2)
+        if theta is None:
+            theta=base_variable.variable("theta",0,None,-180,360)
+
+
+        super().__init__(ra0,dec0,sigmax,sigmay,theta,*args, **kw)
+
+        self._name="ellipse"
+    
+
+    def get_center(self):
+        ra0,dec0,_,_,_=self._vas.get_output()
+        if not isinstance(ra0,(int,float)):
+            ra0=ra0.item()
+            dec0=dec0.item()
+            sigma=sigma.item()    
+        ra0,dec0=map(np.deg2rad,[ra0,dec0])    
+        return ra0,dec0 
+    
+    def flux(self,ras,decs,**kw):
+        ra0,dec0,sigma1,sigma2,theta=self._vas.get_output()
+        ra0,dec0,sigma1,sigma2,theta=map(lambda item:item/180*math.pi,[ra0,dec0,sigma1,sigma2,theta])
+        #ra0,dec0,sigma1,sigma2,theta=map(np.deg2rad,[ra0,dec0,sigma1,sigma2,theta])
+
+        sigma1_square=sigma1*sigma1
+        sigma2_square=sigma2*sigma2
+
+        #rotate map
+        ras_old=ras
+        decs_old=decs
+
+        v2=-np.cos(decs_old)*np.sin(ra0-ras_old)
+        v3=-np.cos(decs_old)*np.cos(ra0-ras_old)*np.sin(dec0)+np.cos(dec0)*np.sin(decs_old)
+        #v2=cp.cos(-dec_rad)*cp.cos(decs_old)*cp.cos(ras_old)*cp.sin(-ra_rad)-cp.sin(-dec_rad)*cp.sin(decs_old)*cp.sin(-ra_rad)+cp.cos(decs_old)*cp.cos(-ra_rad)*cp.sin(ras_old)
+        #v3=cp.cos(decs_old)*cp.cos(ras_old)*cp.sin(-dec_rad)+cp.cos(-dec_rad)*cp.sin(decs_old)
+        decs_rad_new=np.arcsin(v3)
+        ras_rad_new=np.arcsin(v2/np.cos(decs_rad_new))
+
+        xs=ras_rad_new*np.cos(theta)+np.sin(theta)*decs_rad_new
+        ys=ras_rad_new*np.sin(-theta)+np.cos(theta)*decs_rad_new 
+        factor=1/(2*math.pi*np.sqrt(sigma1*sigma2))
+        vs=factor*np.exp(-0.5/sigma1_square*xs*xs-0.5/sigma2_square*ys*ys)   
+        return vs 
+        
+
+class disk(base_special):
+    def __init__(self, ra0=None,dec0=None,dr=None,*args, **kw) -> None:
+        '''
+        ra0,dec0,sigma, unit: deg
+        dr: only consider abs(dr)
+        '''
+        if ra0 is None:
+            ra0=base_variable.variable("ra0",83.63,None,-180,360)
+        if dec0 is None:
+            dec0=base_variable.variable("dec0",22.02,None,-40,90)
+        if dr is None:
+            dr=base_variable.variable("dr",0.5,None,-10,10)
+
+
+        super().__init__(ra0,dec0,dr,*args, **kw)
+
+        self._name="disk",
+    
+    def get_center(self):
+        ra0,dec0,dr=self._vas.get_output()  
+        if not isinstance(ra0,(int,float)):
+            ra0=ra0.item()
+            dec0=dec0.item()
+
+        ra0,dec0=map(np.deg2rad,[ra0,dec0])   
+        return ra0,dec0
+
+        
+    def is_source_region(self,ras,decs):
+        '''
+        return np.ndarray or bool 
+        '''
+        ra0,dec0,dr=self._vas.get_output() 
+        ra0,dec0,dr=map(np.deg2rad,[ra0,dec0,dr])
+        dr=np.abs(dr)
+
+
+        drs=util.umath.distance(ras,decs,ra0,dec0)
+        return drs<dr
+    
+    def flux(self,ras=None,decs=None,**kw):
+        ra0,dec0,dr=self._vas.get_output()        
+        ra0,dec0,dr=map(np.deg2rad,[ra0,dec0,dr])
+        dr=np.abs(dr)
+
+        drs=util.umath.distance(ras,decs,ra0,dec0)
+        
+        #ddr=min(np.deg2rad(0.05),dr/4)
+        # ddr2=min(np.deg2rad(0.03),dr/6)**2
+        # threshold=util.xptool.get_array_module(ras).array([np.sqrt(dr**2-ddr2),dr,np.sqrt(dr**2+ddr2)])
+        
+        xp=util.xptool.get_array_module(ras)
+        result=xp.empty_like(ras)
+        rout=dr+np.deg2rad(0.05)
+        rin=dr-np.deg2rad(0.05)
+
+        rout=dr+np.deg2rad(0.1)
+        rin=dr-np.deg2rad(0.1)
+
+        sel_in=drs<rin
+        sel_out=drs>rout
+        sel_mid=~(sel_in | sel_out)
+
+        h=1/(1/3*math.pi*(rout**2-rin**2))
+        k=h/(rout-rin)
+        result[sel_in]=h
+        result[sel_out]=0
+        result[sel_mid]=(drs[sel_mid]-rin)*k
+
+        # ddr=min(np.deg2rad(0.03),dr/6)
+        # threshold=util.xptool.get_array_module(ras).array([dr-ddr,dr,np.sqrt(2*dr**2-(dr-ddr)**2)])
+
+        # result=(drs[:,None]<threshold[None,:]).astype(np.float64).mean(axis=-1)*(1/(math.pi*dr**2))
+
+        return result 
+
+
+class template(base):
+    def __init__(self,*args,**kw) -> None:
+        self.infile=None 
+        self.treename=None 
+
+        super().__init__(*args,**kw) 
+
+
+    def _load(self):
+        if hasattr(self,"_fun") and self._fun is not None:
+            return 
+        
+        with uproot.open(self.infile) as fin:
+            h2d=fin[self.treename].values()
+            edge_ra=fin[self.treename].axis(0).edges()
+            edge_dec=fin[self.treename].axis(1).edges()
+            edge_ra=np.deg2rad(edge_ra)
+            edge_dec=np.deg2rad(edge_dec)
+
+        slice_ra,slice_dec=util.umath.nonzero_slice(h2d)
+        h2d=copy.deepcopy(h2d[slice_ra,slice_dec])
+        i0_ra,i1_ra=slice_ra.start,slice_ra.stop
+        i0_dec,i1_dec=slice_dec.start,slice_dec.stop
+        edge_ra=copy.deepcopy(edge_ra[i0_ra:i1_ra+1])
+        edge_dec=copy.deepcopy(edge_dec[i0_dec:i1_dec+1])
+
+        
+        width_ra=anp.diff(edge_ra)
+        width_dec=anp.diff(edge_dec)
+        decs=(edge_dec[:-1]+edge_dec[1:])/2
+        
+        value_int=(h2d*width_ra[:,None]*width_dec[None,:]*anp.cos(decs[None,:])).sum()
+        h2d=h2d/value_int
+        self._fun=util.fun2d(h2d,edge_ra,edge_dec)
+        # sel=np.sum(h2d,axis=0)>0
+        # h2d=h2d[:,sel]
+        # temp=np.nonzero(sel)[0]
+        # index0,index1=temp[0],temp[-1]
+        # edge_dec=edge_dec[index0:index1+2]
+
+        # sel=np.sum(h2d,axis=1)>0
+        # h2d=h2d[sel,:]
+        # temp=np.nonzero(sel)[0]
+        # index0,index1=temp[0],temp[-1]
+        # edge_ra=edge_ra[index0:index1+2]
+
+        # edge_ra=np.concatenate([np.array([-np.inf]),edge_ra,np.array([np.inf])])
+        # edge_ra=np.concatenate([np.array([-np.inf]),edge_dec,np.array([np.inf])])
+        # h2d=np.concatenate([np.zeros((1,h2d.shape[1])),h2d,np.zeros((1,h2d.shape[1]))],axis=0)
+        # h2d=np.concatenate([np.zeros((h2d.shape[0],1)),h2d,np.zeros((h2d.shape[0],1))],axis=1)
+
+        # self._edge_ra=edge_ra
+        # self._edge_dec=edge_dec
+
+        # self._h2d=h2d/np.sum(h2d)
+
+    def flux(self,ras,decs):
+        
+        self._load()
+        return self._fun(ras,decs)
+        # ras=util.geo.angle_wrap_at(ras,2*math.pi)
+        # index_ra=np.searchsorted(self._edge_ra,ras)
+        # index_dec=np.searchsorted(self._edge_dec,decs)
+        # return self._h2d[index_ra,index_dec]
+
+
+class symmety(base_special):
+    def get_center(self):
+        raise NotImplemented
+    
+    def flux(self,ras,decs):
+        ra0,dec0=self.get_center()
+        if not isinstance(ra0,(int,float)):
+            ra0=ra0.item()
+            dec0=dec0.item()
+            
+        drs=util.umath.distance(ras,decs,ra0,dec0)
+        return self.flux_dr(self,drs)
+    
+    def flux_dr(self,drs):
+        return NotImplemented
+    
+
+
+__all__=["point","gaus","ellipse","disk","template"]
+
+
