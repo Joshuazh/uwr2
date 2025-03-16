@@ -6,4 +6,4 @@ model_task:
   script:
     - cd uwr/test
     - conda activate uwr2
-    - pytest .
+    - pytest ./models/
