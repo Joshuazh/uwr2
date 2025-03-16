@@ -14,6 +14,8 @@ Welcome to uwr's documentation!
    
    guide/index
 
+   example/index
+
    modules/index
 
 

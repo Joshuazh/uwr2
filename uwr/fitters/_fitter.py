@@ -55,12 +55,9 @@ class cost(cost_base):
 
         self._kw=kw 
 
+        
         if r_class is None:
-            for resp in responses.get_responses():
-                logger.debug(f"response test: {resp}")
-                if resp.is_feasible(model,data):
-                    r_class=resp    
-                    break
+            r_class=responses.get_response(model,data)
                 
         assert r_class is not None,f"No response class is found for the pair: {model} {data} "
     
@@ -69,16 +66,8 @@ class cost(cost_base):
         self.r=r_class(model,data,**kw)
 
         if model_bk is not None:
-            r_class_bk=r_class
-            if not r_class_bk.is_feasible(model_bk,data):
-                r_class_bk=None
-                for resp in responses.get_responses():
-                    logger.debug(f"response test: {resp}")
-                    if resp.is_feasible(model,data):
-                        r_class=resp    
-                        break 
-        
-            assert r_class is not None,f"No response class is found for the pair: {model} {data} "
+            r_class_bk=responses.get_response(model_bk,data)        
+            assert r_class_bk is not None,f"No response class is found for the pair: {model} {data} "
             r=r_class_bk(model_bk,data,**kw)
             self.hnd_bk_from_model=r.resp()
         else:
@@ -549,6 +538,81 @@ class fitter(fitter_base):
 #             self.m.fixed[para]=self.c.vas[para].fixed
 
 #         return self.m
+
+
+class fitter_f0(object):
+    @staticmethod
+    def get_minuits(model,data,c_class=None,epivs=None,**kw):
+        '''
+        fit model with other parameters fixed, except for name
+
+        data: data_hu
+        c_class: cost_likelihood or cost_chi2
+        epivs: if None, not reset epiv for model
+        kw: passed to cost
+        '''
+        if c_class is None:
+            c_class=cost_likelihood
+
+        
+        r_class=kw.pop("r_class",None)
+        if r_class is None:
+            r_class=responses.get_response(model,data)
+
+
+        ms=[]
+        nergest=data.hnd_on.shape[0]
+        for i in range(nergest):
+            data_item=data[i]
+            model_item=copy.deepcopy(model)
+            model_item.epiv=epivs[i]
+            c=c_class(model_item,data_item,r_class=r_class,**kw)
+        
+            m=fitter.get_minuit(c)
+            ms.append(m)
+
+        return ms 
+
+    @staticmethod
+    def get_flux(model,data,name,c_class=None,**kw):
+        '''
+        fit model with other parameters fixed, except for name
+
+        dta: data_hu
+        name: parameter name which represent flux
+        c: cost_likelihood or cost_chi2
+        kw: passed to cost
+        '''
+        
+        if c_class is None:
+            c_class=cost_likelihood
+        
+        r_class=kw.pop("r_class",None)
+        if r_class is None:
+            r_class=responses.get_response(model,data)
+
+        r=r_class(model,data,**kw)
+        epivs=r.tev_percent(0.5)
+
+        ms=fitter_f0.get_minuits(model,data,c_class,r_class=r_class,epivs=epivs,**kw)
+        vs=[]
+        errs=[]
+        for m in ms:
+            for key in m.parameters:
+                m.fixed[key]=True
+            m.fixed[name]=False
+            m.migrad()
+            vs.append(m.values[name])
+            errs.append(m.errors[name])
+        
+        epivs=np.array(epivs)
+        vs=np.array(vs)
+        errs=np.array(errs)
+        return epivs,vs,errs
+
+            
+
+
 
 
 

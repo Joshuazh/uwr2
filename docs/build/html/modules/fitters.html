@@ -47,7 +47,9 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="../beginner/index.html">For Beginners</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/index.html">User Guide</a></li>
-<li class="toctree-l1 current"><a class="reference internal" href="index.html">modules</a><ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../example/index.html">Examples</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Modules</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="others.html">others</a></li>
 <li class="toctree-l2"><a class="reference internal" href="models.html">models</a></li>
 <li class="toctree-l2"><a class="reference internal" href="datasets.html">datasets</a></li>
 <li class="toctree-l2 current"><a class="current reference internal" href="#">fitters</a><ul>
@@ -125,10 +127,15 @@
 <li class="toctree-l4"><a class="reference internal" href="#uwr.fitters._fitter.fitter_base.__dict__"><code class="docutils literal notranslate"><span class="pre">fitter_base.__dict__</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="#uwr.fitters._fitter.fitter_f0"><code class="docutils literal notranslate"><span class="pre">fitter_f0</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#uwr.fitters._fitter.fitter_f0.__dict__"><code class="docutils literal notranslate"><span class="pre">fitter_f0.__dict__</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#uwr.fitters._fitter.fitter_f0.get_flux"><code class="docutils literal notranslate"><span class="pre">fitter_f0.get_flux()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#uwr.fitters._fitter.fitter_f0.get_minuits"><code class="docutils literal notranslate"><span class="pre">fitter_f0.get_minuits()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="visuals.html">visuals</a></li>
-<li class="toctree-l2"><a class="reference internal" href="others.html">others</a></li>
 </ul>
 </li>
 </ul>
@@ -147,7 +154,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="index.html">modules</a></li>
+          <li class="breadcrumb-item"><a href="index.html">Modules</a></li>
       <li class="breadcrumb-item active">fitters</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/modules/fitters.rst.txt" rel="nofollow"> View page source</a>
@@ -466,6 +473,37 @@ free name_f0, fix other parameters, sum result over all dimention</p>
 <dt class="sig sig-object py" id="uwr.fitters._fitter.fitter_base.__dict__">
 <span class="sig-name descname"><span class="pre">__dict__</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">mappingproxy({'__module__':</span> <span class="pre">'uwr.fitters._fitter',</span> <span class="pre">'__dict__':</span> <span class="pre">&lt;attribute</span> <span class="pre">'__dict__'</span> <span class="pre">of</span> <span class="pre">'fitter_base'</span> <span class="pre">objects&gt;,</span> <span class="pre">'__weakref__':</span> <span class="pre">&lt;attribute</span> <span class="pre">'__weakref__'</span> <span class="pre">of</span> <span class="pre">'fitter_base'</span> <span class="pre">objects&gt;,</span> <span class="pre">'__doc__':</span> <span class="pre">None,</span> <span class="pre">'__annotations__':</span> <span class="pre">{}})</span></em><a class="headerlink" href="#uwr.fitters._fitter.fitter_base.__dict__" title="Link to this definition"></a></dt>
 <dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="uwr.fitters._fitter.fitter_f0">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">uwr.fitters._fitter.</span></span><span class="sig-name descname"><span class="pre">fitter_f0</span></span><a class="headerlink" href="#uwr.fitters._fitter.fitter_f0" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="uwr.fitters._fitter.fitter_f0.__dict__">
+<span class="sig-name descname"><span class="pre">__dict__</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">mappingproxy({'__module__':</span> <span class="pre">'uwr.fitters._fitter',</span> <span class="pre">'get_minuits':</span> <span class="pre">&lt;staticmethod(&lt;function</span> <span class="pre">fitter_f0.get_minuits&gt;)&gt;,</span> <span class="pre">'get_flux':</span> <span class="pre">&lt;staticmethod(&lt;function</span> <span class="pre">fitter_f0.get_flux&gt;)&gt;,</span> <span class="pre">'__dict__':</span> <span class="pre">&lt;attribute</span> <span class="pre">'__dict__'</span> <span class="pre">of</span> <span class="pre">'fitter_f0'</span> <span class="pre">objects&gt;,</span> <span class="pre">'__weakref__':</span> <span class="pre">&lt;attribute</span> <span class="pre">'__weakref__'</span> <span class="pre">of</span> <span class="pre">'fitter_f0'</span> <span class="pre">objects&gt;,</span> <span class="pre">'__doc__':</span> <span class="pre">None,</span> <span class="pre">'__annotations__':</span> <span class="pre">{}})</span></em><a class="headerlink" href="#uwr.fitters._fitter.fitter_f0.__dict__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="uwr.fitters._fitter.fitter_f0.get_flux">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_flux</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_class</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#uwr.fitters._fitter.fitter_f0.get_flux" title="Link to this definition"></a></dt>
+<dd><p>fit model with other parameters fixed, except for name</p>
+<p>dta: data_hu
+name: parameter name which represent flux
+c: cost_likelihood or cost_chi2
+kw: passed to cost</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="uwr.fitters._fitter.fitter_f0.get_minuits">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_minuits</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_class</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">epivs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kw</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#uwr.fitters._fitter.fitter_f0.get_minuits" title="Link to this definition"></a></dt>
+<dd><p>fit model with other parameters fixed, except for name</p>
+<p>data: data_hu
+c_class: cost_likelihood or cost_chi2
+epivs: if None, not reset epiv for model
+kw: passed to cost</p>
+</dd></dl>
 
 </dd></dl>
 

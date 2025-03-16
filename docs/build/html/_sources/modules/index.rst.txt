@@ -1,8 +1,10 @@
-modules
+Modules
 ###################
 
 .. toctree::
 
+    others
+    
     models
 
     datasets
@@ -11,4 +13,4 @@ modules
     
     visuals
 
-    others
+    

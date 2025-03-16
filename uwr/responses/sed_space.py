@@ -140,7 +140,90 @@ class sed_space(base):
         
         return result 
     
-    def tev_percent(self,percent):# same like m3d
+    def tev_percent_not_finish(self):
+        self._ini_fit()
+
+        iergests=self._resp_iergests[...,None]
+        ras=self._resp_ras[...,None]
+        decs=self._resp_decs[...,None]
+
+        if self.data._detector=="wcda":
+            edge_log10tev=anp.linspace(-2,3,int(50*self.ksed)+1,like=ras)
+        elif self.data._detector=="km2a":
+            edge_log10tev=anp.linspace(0,4,int(40*self.ksed)+1,like=ras)
+        else:
+            raise ValueError(f"only wcda and km2a supported, detector {self.data._detector} not support")
+        
+        if self.data._backend=="torch":
+            edge_log10tev=edge_log10tev.to(self.data._device)
+
+        log10tevs=((edge_log10tev[:-1]+edge_log10tev[1:])/2)[None,None,None,:]
+
+
+        
+        #edges_log10tev=self._resp_edges_log10tev
+        
+        #ksed=self._resp_ksed
+        
+        if isinstance(self.model,models._core_model.model_sum):
+            ms=self.model._elements
+        else:
+            ms=[self.model]
+
+        shape_energy=np.broadcast(iergests.shape,log10tevs.shape)
+        if self.data._backend=="torch":
+            import torch 
+            result_sed=torch.zeros(size=shape_energy,device=self.data._device)
+            result_space=torch.zeros(size=self._resp_result_space_shape,device=self.data._device)
+        else:
+            result_sed=anp.zeros(shape=shape_energy,like=ras)
+            result=anp.zeros(shape=self._resp_result_shape,like=ras)
+        
+        for m in ms:
+            if self.data._backend=="torch":
+                import torch 
+                result_sed=torch.empty(size=self._resp_result_iergest_shape,device=self.data._device)
+                result_space=torch.empty(size=self._resp_result_space_shape,device=self.data._device)
+            else:
+                result_sed=anp.empty(shape=self._resp_result_iergest_shape,like=self.data._backend)
+                result_space=anp.empty(shape=self._resp_result_space_shape,like=self.data._backend)
+
+            for i in range(len(iergests)):
+
+                fun_integrate=functools.partial(self._fun_integrate_along_log10tev,m.m_sed.flux,iergests[i:i+1,...])                    
+                edges_log10tev=self._resp_list_edges_log10tev[i]
+                ksed=self._resp_list_ksed[i]
+                result_sed[i]=util.integrate.integrator.integrate(fun_integrate,edges_log10tev,ks=[ksed])[0,...]   
+                
+
+            if self.enable_psf:
+                # edges_dra=self._resp_edges_dra
+                # edges_ddec=self._resp_edges_ddec
+                # kra=self._resp_kra
+                # kdec=self._resp_kdec
+                for i in range(len(iergests)):
+                    paras=[iergests[i:i+1,...],ras,decs]
+                    shape_para=[item.shape+(1,1) for item in paras]
+                    paras=[item.reshape(shape) for item,shape in zip(paras,shape_para)]
+
+                    edges_dra=self._resp_list_edges_dra[i]
+                    edges_ddec=self._resp_list_edges_ddec[i]
+                    kra=self._resp_list_kra[i]
+                    kdec=self._resp_list_kdec[i]
+
+                    fun_integrate=functools.partial(self._fun_integrate_along_space,m.m_space.flux,*paras)
+                    result_space[i]=util.integrate.integrator.integrate(fun_integrate,edges_dra,edges_ddec,ks=[kra,kdec])[0,...]
+    
+            else:
+                result_space=m.m_space.flux(ras,decs)
+
+            result_item=result_sed*result_space
+            result+=result_item
+        
+        return result 
+    
+
+    def tev_percent_not_use(self,percent):# same like m3d
         '''
         return shape: (nergest,)+percent.shape
         '''
@@ -158,7 +241,13 @@ class sed_space(base):
         else:
             raise ValueError(f"only wcda and km2a supported, detector {self.data._detector} not support")
         
+        if self.data._backend=="torch":
+            edge_log10tev=edge_log10tev.to(self.data._device)
+
         log10tevs=((edge_log10tev[:-1]+edge_log10tev[1:])/2)[None,None,None,:]
+
+
+
 
         shape_obs=np.broadcast_shapes(iergests.shape,ras.shape,decs.shape,log10tevs.shape)
         result=anp.zeros(shape=shape_obs,like=ras)#(nergest,nra,ndec,nlog10tev)
@@ -170,6 +259,7 @@ class sed_space(base):
                 shape_para=[item.shape+(1,1,1) for item in paras]
                 paras=[item.reshape(shape) for item,shape in zip(paras,shape_para)]
             
+
                 fun_integrate=functools.partial(self._fun_integrate_along_space,*paras)
                 edges_dra=self._resp_list_edges_dra[i]
                 edges_ddec=self._resp_list_edges_ddec[i]

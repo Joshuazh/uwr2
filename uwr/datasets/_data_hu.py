@@ -400,6 +400,7 @@ class data_hu(_core.base_data_binned):
         self._is_include_changed=False
 
     def add_circle_sel(self,ra0,dec0,dr):
+        '''in radian'''
         self._is_selected=False
         self._is_include_changed=True
         self._selectors["circle_sel"].append([ra0,dec0,dr])

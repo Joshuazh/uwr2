@@ -90,7 +90,13 @@ class base_data_binned(base_data):
         device: cpu, cuda
         '''
 
-        backend=self._backend
+        if device=="cpu" and self._backend=="cupy":
+            backend="numpy"
+        elif device=="cuda" and self._backend=="numpy":
+            backend="cupy"
+        else:
+            backend=self._backend
+
         self._to_backend_and_device(backend,device)
 
         
@@ -100,7 +106,12 @@ class base_data_binned(base_data):
     
     @backend.setter
     def backend(self,backend):
-        device=self._device
+        if backend=="numpy" and self._device=="cuda":
+            device="cpu"
+        elif backend=="cupy" and self._device=="cpu":
+            device="cuda"
+        else:
+            device=self._device
         self._to_backend_and_device(backend,device)
     
     def _to_backend_and_device(self,backend,device):
@@ -113,11 +124,10 @@ class base_data_binned(base_data):
         if backend==self._backend and device==self._device:
             return self
         
-    
-        if backend=="numpy":
-            device="cpu"
-        elif backend=="cupy":
-            device="cuda"
+        # if backend=="numpy":
+        #     device="cpu"
+        # elif backend=="cupy":
+        #     device="cuda"
             
         if device not in ["cpu","cuda"]:
             raise ValueError(f"only supported cpu and cuda, input device: {device}")

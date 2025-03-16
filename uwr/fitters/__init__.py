@@ -7,8 +7,9 @@ from ._fitter import cost_likelihood
 #from ._fitter import cost_empty
 
 from ._fitter import fitter
+from ._fitter import fitter_f0 
 #from ._fitter import fitter_f0
-from ._fitter import fit_f0
+#from ._fitter import fit_f0
 from .. import models
 from iminuit import Minuit
 
@@ -21,6 +22,13 @@ logger=logging.getLogger(__name__)
 def get_minuit(cost):
     return fitter.get_minuit(cost)
 
+def get_minuits(model,data,c_class=None,epivs=None,**kw):
+    return fitter_f0.get_minuits(model,data,c_class=c_class,epivs=epivs,**kw)
+
+def get_flux(model,data,name,c_class=None,**kw):
+    return fitter_f0.get_flux(model,data,name,c_class=c_class,**kw)
+
+
 def vas_transfer(obj1,obj2):    
     if isinstance(obj1,Minuit) and isinstance(obj2,models._core_model.base_model):
         return fitter.optimizer2model(obj1,obj2)
@@ -29,6 +37,7 @@ def vas_transfer(obj1,obj2):
     
     else:
         logger.error(f"input is wrong, {obj1} -> {obj2}")
+
 
 
 

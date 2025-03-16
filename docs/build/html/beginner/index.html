@@ -55,7 +55,8 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../guide/index.html">User Guide</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../example/index.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules/index.html">Modules</a></li>
 </ul>
 
         </div>
@@ -91,7 +92,7 @@
 <section id="Installation">
 <h2>Installation<a class="headerlink" href="#Installation" title="Link to this heading"></a></h2>
 <p>In IHEP cluster:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>~lasimu/env/uwr
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>~lasimu/env/uwr2
 </pre></div>
 </div>
 <p>Note: it may conflict with other environments ( environment envf.sh, for example) in some occasions.</p>
@@ -101,13 +102,12 @@
 <p>*** Tips: some visualization only be valid after you run the scripts in jupyter notebook.***</p>
 <p>import the required libraries</p>
 <div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
-<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;/home/normal/code/uwr&quot;</span><span class="p">)</span>
-
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;/home/normal/code/uwr2&quot;</span><span class="p">)</span> <span class="c1"># not needed if you use uwr in ihep cluster</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">uwr</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -120,7 +120,7 @@
 </div>
 <p>load WCDA data</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># load dataset provided by uwr</span>
@@ -141,7 +141,7 @@
 </div>
 </div>
 <div class="nboutput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
 </pre></div>
 </div>
 <div class="output_area docutils container">
@@ -151,7 +151,7 @@
 </div>
 <p>model definition</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><br/><span></span><span class="n">model_crab</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">logparabola</span><span class="p">()</span><span class="o">*</span><span class="n">uwr</span><span class="o">.</span><span class="n">gaus</span><span class="p">()</span>
@@ -173,7 +173,7 @@ epiv: 10 TeV
 </pre></div></div>
 </div>
 <div class="nboutput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
 </pre></div>
 </div>
 <div class="output_area docutils container">
@@ -183,7 +183,7 @@ epiv: 10 TeV
 </div>
 <p>generate cost function</p>
 <div class="nbinput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">c</span><span class="o">=</span><span class="n">uwr</span><span class="o">.</span><span class="n">cost_likelihood</span><span class="p">(</span><span class="n">model_crab</span><span class="p">,</span><span class="n">data_wcda</span><span class="p">)</span>
@@ -192,7 +192,7 @@ epiv: 10 TeV
 </div>
 <p>optimize with iminuit</p>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># generate a minuit object  from cost function</span>
@@ -202,7 +202,7 @@ epiv: 10 TeV
 </div>
 </div>
 <div class="nboutput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
 </div>
 <div class="output_area rendered_html docutils container">
@@ -287,7 +287,7 @@ epiv: 10 TeV
 </table></div>
 </div>
 <div class="nbinput docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
 </pre></div>
 </div>
 <div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># initial value is important</span>
@@ -304,7 +304,7 @@ epiv: 10 TeV
 </div>
 </div>
 <div class="nboutput nblast docutils container">
-<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
 </pre></div>
 </div>
 <div class="output_area rendered_html docutils container">
@@ -313,12 +313,12 @@ epiv: 10 TeV
         <th colspan="2" style="text-align:center" title="Minimizer"> Migrad </th>
     </tr>
     <tr>
-        <td style="text-align:left" title="Minimum value of function"> FCN = 3.61e+04 (χ²/ndof = 1.0) </td>
-        <td style="text-align:center" title="Total number of function and (optional) gradient evaluations"> Nfcn = 11391, Ngrad = 25 </td>
+        <td style="text-align:left" title="Minimum value of function"> FCN = 2.863e+04 (χ²/ndof = 1.1) </td>
+        <td style="text-align:center" title="Total number of function and (optional) gradient evaluations"> Nfcn = 164, Ngrad = 28 </td>
     </tr>
     <tr>
-        <td style="text-align:left" title="Estimated distance to minimum and goal"> EDM = 0.00137 (Goal: 0.0002) </td>
-        <td style="text-align:center" title="Total run time of algorithms"> time = 117.2 sec </td>
+        <td style="text-align:left" title="Estimated distance to minimum and goal"> EDM = 7.15e-05 (Goal: 0.0002) </td>
+        <td style="text-align:center" title="Total run time of algorithms"> time = 2.8 sec </td>
     </tr>
     <tr>
         <td style="text-align:center;background-color:#92CCA6;color:black"> Valid Minimum </td>
@@ -348,7 +348,7 @@ epiv: 10 TeV
         <th> 0 </th>
         <td> f0 </td>
         <td> 8.1 </td>
-        <td> 1.3 </td>
+        <td> 0.1 </td>
         <td>  </td>
         <td>  </td>
         <td> 0 </td>
@@ -358,8 +358,8 @@ epiv: 10 TeV
     <tr>
         <th> 1 </th>
         <td> alpha </td>
-        <td> 3.0 </td>
-        <td> 0.4 </td>
+        <td> 2.978 </td>
+        <td> 0.026 </td>
         <td>  </td>
         <td>  </td>
         <td> 0 </td>
@@ -369,8 +369,8 @@ epiv: 10 TeV
     <tr>
         <th> 2 </th>
         <td> beta </td>
-        <td> 0.13 </td>
-        <td> 0.14 </td>
+        <td> 0.129 </td>
+        <td> 0.011 </td>
         <td>  </td>
         <td>  </td>
         <td> 0 </td>
@@ -381,7 +381,7 @@ epiv: 10 TeV
         <th> 3 </th>
         <td> ra0 </td>
         <td> 83.6238 </td>
-        <td> 0.0017 </td>
+        <td> 0.0016 </td>
         <td>  </td>
         <td>  </td>
         <td> -180 </td>
@@ -402,7 +402,7 @@ epiv: 10 TeV
     <tr>
         <th> 5 </th>
         <td> sigma </td>
-        <td> 0.0749 </td>
+        <td> -0.0749 </td>
         <td> 0.0012 </td>
         <td>  </td>
         <td>  </td>
@@ -422,57 +422,57 @@ epiv: 10 TeV
     </tr>
     <tr>
         <th> f0 </th>
-        <td> 1.69 </td>
-        <td style="background-color:rgb(120,120,250);color:black"> -0.53 <strong>(-0.998)</strong> </td>
-        <td style="background-color:rgb(120,120,250);color:black"> -0.194 <strong>(-0.996)</strong> </td>
-        <td style="background-color:rgb(250,246,246);color:black"> 59.6e-6 <strong>(0.028)</strong> </td>
-        <td style="background-color:rgb(250,232,232);color:black"> 240.7e-6 <strong>(0.119)</strong> </td>
-        <td style="background-color:rgb(250,233,233);color:black"> 173.0e-6 <strong>(0.112)</strong> </td>
+        <td> 0.0103 </td>
+        <td style="background-color:rgb(176,176,250);color:black"> -1.5e-3 <strong>(-0.567)</strong> </td>
+        <td style="background-color:rgb(212,212,250);color:black"> -0.32e-3 <strong>(-0.294)</strong> </td>
+        <td style="background-color:rgb(250,245,245);color:black"> 5.3e-6 <strong>(0.032)</strong> </td>
+        <td style="background-color:rgb(249,249,250);color:black"> -1.5e-6 <strong>(-0.010)</strong> </td>
+        <td style="background-color:rgb(245,245,250);color:black"> -4.7e-6 <strong>(-0.038)</strong> </td>
     </tr>
     <tr>
         <th> alpha </th>
-        <td style="background-color:rgb(120,120,250);color:black"> -0.53 <strong>(-0.998)</strong> </td>
-        <td> 0.164 </td>
-        <td style="background-color:rgb(250,100,100);color:black"> 0.061 <strong>(1.000)</strong> </td>
-        <td style="background-color:rgb(246,246,250);color:black"> -18.3e-6 <strong>(-0.027)</strong> </td>
-        <td style="background-color:rgb(235,235,250);color:black"> -74.6e-6 <strong>(-0.119)</strong> </td>
-        <td style="background-color:rgb(236,236,250);color:black"> -51.5e-6 <strong>(-0.107)</strong> </td>
+        <td style="background-color:rgb(176,176,250);color:black"> -1.5e-3 <strong>(-0.567)</strong> </td>
+        <td> 0.000651 </td>
+        <td style="background-color:rgb(250,109,109);color:black"> 0.26e-3 <strong>(0.941)</strong> </td>
+        <td style="background-color:rgb(249,249,250);color:black"> -0.3e-6 <strong>(-0.008)</strong> </td>
+        <td style="background-color:rgb(250,249,249);color:black"> 0.4e-6 <strong>(0.010)</strong> </td>
+        <td style="background-color:rgb(249,249,250);color:black"> -0.2e-6 <strong>(-0.008)</strong> </td>
     </tr>
     <tr>
         <th> beta </th>
-        <td style="background-color:rgb(120,120,250);color:black"> -0.194 <strong>(-0.996)</strong> </td>
-        <td style="background-color:rgb(250,100,100);color:black"> 0.061 <strong>(1.000)</strong> </td>
-        <td> 0.0224 </td>
-        <td style="background-color:rgb(246,246,250);color:black"> -6.8e-6 <strong>(-0.027)</strong> </td>
-        <td style="background-color:rgb(235,235,250);color:black"> -27.6e-6 <strong>(-0.119)</strong> </td>
-        <td style="background-color:rgb(236,236,250);color:black"> -19.0e-6 <strong>(-0.107)</strong> </td>
+        <td style="background-color:rgb(212,212,250);color:black"> -0.32e-3 <strong>(-0.294)</strong> </td>
+        <td style="background-color:rgb(250,109,109);color:black"> 0.26e-3 <strong>(0.941)</strong> </td>
+        <td> 0.000118 </td>
+        <td style="background-color:rgb(250,249,249);color:black"> 0.1e-6 <strong>(0.005)</strong> </td>
+        <td style="background-color:rgb(250,249,249);color:black"> 0.1e-6 <strong>(0.006)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 <strong>(0.003)</strong> </td>
     </tr>
     <tr>
         <th> ra0 </th>
-        <td style="background-color:rgb(250,246,246);color:black"> 59.6e-6 <strong>(0.028)</strong> </td>
-        <td style="background-color:rgb(246,246,250);color:black"> -18.3e-6 <strong>(-0.027)</strong> </td>
-        <td style="background-color:rgb(246,246,250);color:black"> -6.8e-6 <strong>(-0.027)</strong> </td>
-        <td> 2.72e-06 </td>
-        <td style="background-color:rgb(250,248,248);color:black"> 0 <strong>(0.016)</strong> </td>
-        <td style="background-color:rgb(250,241,241);color:black"> 0.1e-6 <strong>(0.062)</strong> </td>
+        <td style="background-color:rgb(250,245,245);color:black"> 5.3e-6 <strong>(0.032)</strong> </td>
+        <td style="background-color:rgb(249,249,250);color:black"> -0.3e-6 <strong>(-0.008)</strong> </td>
+        <td style="background-color:rgb(250,249,249);color:black"> 0.1e-6 <strong>(0.005)</strong> </td>
+        <td> 2.67e-06 </td>
+        <td style="background-color:rgb(246,246,250);color:black"> -0.1e-6 <strong>(-0.033)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 <strong>(0.002)</strong> </td>
     </tr>
     <tr>
         <th> dec0 </th>
-        <td style="background-color:rgb(250,232,232);color:black"> 240.7e-6 <strong>(0.119)</strong> </td>
-        <td style="background-color:rgb(235,235,250);color:black"> -74.6e-6 <strong>(-0.119)</strong> </td>
-        <td style="background-color:rgb(235,235,250);color:black"> -27.6e-6 <strong>(-0.119)</strong> </td>
-        <td style="background-color:rgb(250,248,248);color:black"> 0 <strong>(0.016)</strong> </td>
-        <td> 2.41e-06 </td>
-        <td style="background-color:rgb(250,233,233);color:black"> 0.2e-6 <strong>(0.115)</strong> </td>
+        <td style="background-color:rgb(249,249,250);color:black"> -1.5e-6 <strong>(-0.010)</strong> </td>
+        <td style="background-color:rgb(250,249,249);color:black"> 0.4e-6 <strong>(0.010)</strong> </td>
+        <td style="background-color:rgb(250,249,249);color:black"> 0.1e-6 <strong>(0.006)</strong> </td>
+        <td style="background-color:rgb(246,246,250);color:black"> -0.1e-6 <strong>(-0.033)</strong> </td>
+        <td> 2.29e-06 </td>
+        <td style="background-color:rgb(237,237,250);color:black"> -0.2e-6 <strong>(-0.099)</strong> </td>
     </tr>
     <tr>
         <th> sigma </th>
-        <td style="background-color:rgb(250,233,233);color:black"> 173.0e-6 <strong>(0.112)</strong> </td>
-        <td style="background-color:rgb(236,236,250);color:black"> -51.5e-6 <strong>(-0.107)</strong> </td>
-        <td style="background-color:rgb(236,236,250);color:black"> -19.0e-6 <strong>(-0.107)</strong> </td>
-        <td style="background-color:rgb(250,241,241);color:black"> 0.1e-6 <strong>(0.062)</strong> </td>
-        <td style="background-color:rgb(250,233,233);color:black"> 0.2e-6 <strong>(0.115)</strong> </td>
-        <td> 1.42e-06 </td>
+        <td style="background-color:rgb(245,245,250);color:black"> -4.7e-6 <strong>(-0.038)</strong> </td>
+        <td style="background-color:rgb(249,249,250);color:black"> -0.2e-6 <strong>(-0.008)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 <strong>(0.003)</strong> </td>
+        <td style="background-color:rgb(250,250,250);color:black"> 0 <strong>(0.002)</strong> </td>
+        <td style="background-color:rgb(237,237,250);color:black"> -0.2e-6 <strong>(-0.099)</strong> </td>
+        <td> 1.48e-06 </td>
     </tr>
 </table></div>
 </div>

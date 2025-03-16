@@ -1,5 +1,7 @@
 #from . import mc
 #from . import _core
+import logging
+logger=logging.getLogger(__file__)
 
 from .m3d import m3d
 from .sed_space import sed_space
@@ -20,7 +22,20 @@ def get_responses():
     return [ sed_space,m3d]
     #return [ sed.sed, space.space, sed_space.sed_space,grb.grb,m3d.m3d]
 
+def get_response(model,data):
+    r_class=None
+    rs=get_responses()
+    for resp in rs:    
+        if resp.is_feasible(model,data):
+            r_class=resp    
+            break
+        else:
+            logger.debug(f"response {resp} test failed: {model} {data}")
 
+    if r_class is None:
+        logger.debug(f"response class found: {model} {data}")
+    return r_class
+    
 
 # def get_responses():
 #     return [ sed.sed, space.space, m3d.m3d,grb.grb]

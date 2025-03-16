@@ -1,12 +1,16 @@
 from abc import ABC,abstractmethod
 
 import numpy as np
-import scipy 
+#import scipy 
 import math 
+
+import autoray 
 from autoray import numpy as anp 
 import uproot 
 
 import copy 
+import os 
+
 
 from .. import util 
 
@@ -249,17 +253,17 @@ class ellipse(base_special):
         ras_old=ras
         decs_old=decs
 
-        v2=-np.cos(decs_old)*np.sin(ra0-ras_old)
-        v3=-np.cos(decs_old)*np.cos(ra0-ras_old)*np.sin(dec0)+np.cos(dec0)*np.sin(decs_old)
+        v2=-anp.cos(decs_old)*anp.sin(ra0-ras_old)
+        v3=-anp.cos(decs_old)*anp.cos(ra0-ras_old)*anp.sin(dec0)+anp.cos(dec0)*anp.sin(decs_old)
         #v2=cp.cos(-dec_rad)*cp.cos(decs_old)*cp.cos(ras_old)*cp.sin(-ra_rad)-cp.sin(-dec_rad)*cp.sin(decs_old)*cp.sin(-ra_rad)+cp.cos(decs_old)*cp.cos(-ra_rad)*cp.sin(ras_old)
         #v3=cp.cos(decs_old)*cp.cos(ras_old)*cp.sin(-dec_rad)+cp.cos(-dec_rad)*cp.sin(decs_old)
-        decs_rad_new=np.arcsin(v3)
-        ras_rad_new=np.arcsin(v2/np.cos(decs_rad_new))
+        decs_rad_new=anp.arcsin(v3)
+        ras_rad_new=anp.arcsin(v2/anp.cos(decs_rad_new))
 
-        xs=ras_rad_new*np.cos(theta)+np.sin(theta)*decs_rad_new
-        ys=ras_rad_new*np.sin(-theta)+np.cos(theta)*decs_rad_new 
-        factor=1/(2*math.pi*np.sqrt(sigma1*sigma2))
-        vs=factor*np.exp(-0.5/sigma1_square*xs*xs-0.5/sigma2_square*ys*ys)   
+        xs=ras_rad_new*anp.cos(theta)+anp.sin(theta)*decs_rad_new
+        ys=ras_rad_new*anp.sin(-theta)+anp.cos(theta)*decs_rad_new 
+        factor=1/(2*math.pi*anp.sqrt(sigma1*sigma2))
+        vs=factor*anp.exp(-0.5/sigma1_square*xs*xs-0.5/sigma2_square*ys*ys)   
         return vs 
         
 
@@ -296,7 +300,11 @@ class disk(base_special):
         return np.ndarray or bool 
         '''
         ra0,dec0,dr=self._vas.get_output() 
-        ra0,dec0,dr=map(np.deg2rad,[ra0,dec0,dr])
+        ra0=ra0/180*math.pi 
+        dec0=dec0/180*math.pi 
+        dr=dr/180*math.pi 
+
+        #ra0,dec0,dr=map(np.deg2rad,[ra0,dec0,dr])
         dr=np.abs(dr)
 
 
@@ -304,9 +312,13 @@ class disk(base_special):
         return drs<dr
     
     def flux(self,ras=None,decs=None,**kw):
-        ra0,dec0,dr=self._vas.get_output()        
-        ra0,dec0,dr=map(np.deg2rad,[ra0,dec0,dr])
-        dr=np.abs(dr)
+        ra0,dec0,dr=self._vas.get_output()    
+        ra0=ra0/180*math.pi 
+        dec0=dec0/180*math.pi 
+        dr=dr/180*math.pi     
+
+        #ra0,dec0,dr=map(np.deg2rad,[ra0,dec0,dr])
+        dr=anp.abs(dr)
 
         drs=util.umath.distance(ras,decs,ra0,dec0)
         
@@ -314,37 +326,50 @@ class disk(base_special):
         # ddr2=min(np.deg2rad(0.03),dr/6)**2
         # threshold=util.xptool.get_array_module(ras).array([np.sqrt(dr**2-ddr2),dr,np.sqrt(dr**2+ddr2)])
         
-        xp=util.xptool.get_array_module(ras)
-        result=xp.empty_like(ras)
-        rout=dr+np.deg2rad(0.05)
-        rin=dr-np.deg2rad(0.05)
+        
+        if autoray.infer_backend(ras)=="torch":
+            import torch 
+            result=torch.empty_like(ras)
+        else:
+            result=anp.empty_like(ras)
+        sel=drs<dr 
+        result[sel]=torch.tensor(1/(math.pi*dr**2))
+        return result
 
-        rout=dr+np.deg2rad(0.1)
-        rin=dr-np.deg2rad(0.1)
 
-        sel_in=drs<rin
-        sel_out=drs>rout
-        sel_mid=~(sel_in | sel_out)
+        # xp=util.xptool.get_array_module(ras)
+        
+        # result=anp.empty_like(ras)
+        # rout=dr+np.deg2rad(0.05)
+        # rin=dr-np.deg2rad(0.05)
 
-        h=1/(1/3*math.pi*(rout**2-rin**2))
-        k=h/(rout-rin)
-        result[sel_in]=h
-        result[sel_out]=0
-        result[sel_mid]=(drs[sel_mid]-rin)*k
+        # rout=dr+np.deg2rad(0.1)
+        # rin=dr-np.deg2rad(0.1)
 
-        # ddr=min(np.deg2rad(0.03),dr/6)
-        # threshold=util.xptool.get_array_module(ras).array([dr-ddr,dr,np.sqrt(2*dr**2-(dr-ddr)**2)])
+        # sel_in=drs<rin
+        # sel_out=drs>rout
+        # sel_mid=~(sel_in | sel_out)
 
-        # result=(drs[:,None]<threshold[None,:]).astype(np.float64).mean(axis=-1)*(1/(math.pi*dr**2))
+        # h=1/(1/3*math.pi*(rout**2-rin**2))
+        # k=h/(rout-rin)
+        # result[sel_in]=h
+        # result[sel_out]=0
+        # result[sel_mid]=(drs[sel_mid]-rin)*k
 
-        return result 
+        # # ddr=min(np.deg2rad(0.03),dr/6)
+        # # threshold=util.xptool.get_array_module(ras).array([dr-ddr,dr,np.sqrt(2*dr**2-(dr-ddr)**2)])
+
+        # # result=(drs[:,None]<threshold[None,:]).astype(np.float64).mean(axis=-1)*(1/(math.pi*dr**2))
+
+        # return result 
 
 
 class template(base):
     def __init__(self,*args,**kw) -> None:
-        self.infile=None 
-        self.treename=None 
-
+        r'''
+        test.root:hTemp_ana  
+        '''
+        self.infile=kw.pop("infile",None)
         super().__init__(*args,**kw) 
 
 
@@ -352,12 +377,19 @@ class template(base):
         if hasattr(self,"_fun") and self._fun is not None:
             return 
         
-        with uproot.open(self.infile) as fin:
-            h2d=fin[self.treename].values()
-            edge_ra=fin[self.treename].axis(0).edges()
-            edge_dec=fin[self.treename].axis(1).edges()
-            edge_ra=np.deg2rad(edge_ra)
-            edge_dec=np.deg2rad(edge_dec)
+        obj=uproot.open(self.infile)
+        h2d=obj.values()
+        edge_ra=obj.axis(0).edges()
+        edge_dec=obj.axis(1).edges()
+        edge_ra=np.deg2rad(edge_ra)
+        edge_dec=np.deg2rad(edge_dec)
+
+        # with uproot.open(self.infile) as fin:
+        #     h2d=fin[self.name].values()
+        #     edge_ra=fin[self.name].axis(0).edges()
+        #     edge_dec=fin[self.name].axis(1).edges()
+        #     edge_ra=np.deg2rad(edge_ra)
+        #     edge_dec=np.deg2rad(edge_dec)
 
         slice_ra,slice_dec=util.umath.nonzero_slice(h2d)
         h2d=copy.deepcopy(h2d[slice_ra,slice_dec])
@@ -374,36 +406,18 @@ class template(base):
         value_int=(h2d*width_ra[:,None]*width_dec[None,:]*anp.cos(decs[None,:])).sum()
         h2d=h2d/value_int
         self._fun=util.fun2d(h2d,edge_ra,edge_dec)
-        # sel=np.sum(h2d,axis=0)>0
-        # h2d=h2d[:,sel]
-        # temp=np.nonzero(sel)[0]
-        # index0,index1=temp[0],temp[-1]
-        # edge_dec=edge_dec[index0:index1+2]
-
-        # sel=np.sum(h2d,axis=1)>0
-        # h2d=h2d[sel,:]
-        # temp=np.nonzero(sel)[0]
-        # index0,index1=temp[0],temp[-1]
-        # edge_ra=edge_ra[index0:index1+2]
-
-        # edge_ra=np.concatenate([np.array([-np.inf]),edge_ra,np.array([np.inf])])
-        # edge_ra=np.concatenate([np.array([-np.inf]),edge_dec,np.array([np.inf])])
-        # h2d=np.concatenate([np.zeros((1,h2d.shape[1])),h2d,np.zeros((1,h2d.shape[1]))],axis=0)
-        # h2d=np.concatenate([np.zeros((h2d.shape[0],1)),h2d,np.zeros((h2d.shape[0],1))],axis=1)
-
-        # self._edge_ra=edge_ra
-        # self._edge_dec=edge_dec
-
-        # self._h2d=h2d/np.sum(h2d)
-
-    def flux(self,ras,decs):
         
+    def flux(self,ras,decs):
         self._load()
         return self._fun(ras,decs)
-        # ras=util.geo.angle_wrap_at(ras,2*math.pi)
-        # index_ra=np.searchsorted(self._edge_ra,ras)
-        # index_dec=np.searchsorted(self._edge_dec,decs)
-        # return self._h2d[index_ra,index_dec]
+
+
+
+class dust(template):
+    def __init__(self):
+        infile=os.path.join(os.path.dirname(__file__), "template_lib/gll_dust_process_Eqm.root:hTemp_ana")
+        super.__init__(infile=infile)
+        
 
 
 class symmety(base_special):

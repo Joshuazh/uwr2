@@ -16,24 +16,24 @@
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "f0_crab",
-                                    "value": 8.035589566446136,
-                                    "error": 0.0624207285604883,
+                                    "value": 8.111252875391072,
+                                    "error": 0.07311543120467956,
                                     "low": 0.0,
                                     "up": Infinity
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "alpha_crab",
-                                    "value": 2.9212274636162667,
-                                    "error": 0.006170791007641836,
+                                    "value": 2.917254787063248,
+                                    "error": 0.0065175936269212306,
                                     "low": -Infinity,
                                     "up": Infinity
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "beta_crab",
-                                    "value": 0.05935998428867632,
-                                    "error": 0.004931746907721836,
+                                    "value": 0.06105290998664539,
+                                    "error": 0.006101446629337912,
                                     "low": -1.0,
                                     "up": 1.0
                                 }
@@ -53,24 +53,24 @@
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "ra0_crab",
-                                    "value": 83.62950127121027,
-                                    "error": 0.0014391462697927442,
+                                    "value": 83.63036904505364,
+                                    "error": 0.0014306623196523563,
                                     "low": -Infinity,
                                     "up": Infinity
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "dec0_crab",
-                                    "value": 22.008147430796427,
-                                    "error": 0.001332037774160304,
+                                    "value": 22.00870090475219,
+                                    "error": 0.0013543302299614704,
                                     "low": -Infinity,
                                     "up": Infinity
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "sigma_crab",
-                                    "value": 0.07620064931543902,
-                                    "error": 0.0009346240689085717,
+                                    "value": 0.0765938693774968,
+                                    "error": 0.0009313253000951629,
                                     "low": -Infinity,
                                     "up": Infinity
                                 }
@@ -93,24 +93,24 @@
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "f0",
-                                    "value": 2.6612600254283127,
-                                    "error": 0.4090367847199179,
+                                    "value": 6.281724846910188,
+                                    "error": 3.9192625685747977,
                                     "low": 0.0,
                                     "up": Infinity
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "alpha",
-                                    "value": 1.4646583799359902,
-                                    "error": 0.324035600488335,
+                                    "value": 1.723659462898321,
+                                    "error": 0.013371868042100665,
                                     "low": 1.0,
                                     "up": 5.0
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "ecut",
-                                    "value": 27.914373154734736,
-                                    "error": 10.625015784795252,
+                                    "value": 0.6903364584713998,
+                                    "error": 0.0116869073504276,
                                     "low": 0.1,
                                     "up": Infinity
                                 }
@@ -130,24 +130,24 @@
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "ra0",
-                                    "value": 85.77080612242618,
-                                    "error": 0.0598486141305159,
+                                    "value": 82.99548932159013,
+                                    "error": 0.037619653017365806,
                                     "low": -180.0,
                                     "up": 360.0
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "dec0",
-                                    "value": 23.266158890490853,
-                                    "error": 0.049133340497586886,
+                                    "value": 22.09235696303318,
+                                    "error": 0.007203768026075252,
                                     "low": -40.0,
                                     "up": 90.0
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "sigma",
-                                    "value": 1.0139916913906375,
-                                    "error": 0.042464796274897354,
+                                    "value": 0.012189421533416636,
+                                    "error": 0.007848201744548904,
                                     "low": -10.0,
                                     "up": 10.0
                                 }
