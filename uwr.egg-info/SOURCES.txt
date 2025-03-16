@@ -32,6 +32,7 @@ uwr/bin/test.py
 uwr/datasets/__init__.py
 uwr/datasets/_core.py
 uwr/datasets/_data_hu.py
+uwr/datasets/_data_sed.py
 uwr/experimental/routine.py
 uwr/experimental/task.py
 uwr/fitters/__init__.py
@@ -46,7 +47,9 @@ uwr/models/space.py
 uwr/responses/__init__.py
 uwr/responses/_core.py
 uwr/responses/m3d.py
+uwr/responses/sed_not_finish.py
 uwr/responses/sed_space.py
+uwr/test/models/test_ellipse.py
 uwr/test/responses/test_m3d_compare_with_hu.py
 uwr/test/responses/test_m3d_powelaw_gaus.py
 uwr/test/responses/test_m3d_powelaw_point.py

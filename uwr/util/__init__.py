@@ -9,7 +9,7 @@ from . import umath
 from . import integrate 
 from . import fun
 #from . import integrate_sed
-from . import c_util 
+#from . import c_util 
 #from . import convolution_space 
 
 
