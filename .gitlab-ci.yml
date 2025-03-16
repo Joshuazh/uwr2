@@ -1,0 +1,8 @@
+stages:
+  - test
+
+test_task:
+  stage: test
+  script:
+    - cd uwr/test
+    - pytest .
