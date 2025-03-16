@@ -6,6 +6,8 @@ from abc import ABC,abstractmethod
 #import sys 
 import os 
 import json 
+import torch 
+
 
 import copy 
 
@@ -35,13 +37,14 @@ class base_data_binned(base_data):
         # list of ibin for each axis
         self._ibins=None 
 
-        self._backend="torch"
-        self._device="cuda" # cpu, cuda
+        # self._backend="torch"
+        # self._device="cuda" if torch.cuda.is_available() else "cpu"
+        #self._device="cuda" # cpu, cuda
         
         try:
             import torch
             self._backend="torch"
-            self._device="cuda"
+            self._device="cuda" if torch.cuda.is_available() else "cpu"
         except ImportError:
             self._backend="numpy"
             self._device="cpu"
