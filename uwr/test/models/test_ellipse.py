@@ -31,14 +31,12 @@ def test_m3d():
     data_km2a=uwr.load("km2a_20210720_20220930")
     data_km2a.add_circle_sel(*circle)
     data_km2a.set_iergest([5,6,7,8,9,10,11,12,12])
-    data_km2a.backend="torch"
-    data_km2a.device="cuda"
+
 
     data_wcda=uwr.load("wcda_mk_20210305_20220930")
     data_wcda.add_circle_sel(*circle)
     data_wcda.set_iergest([1,2,3,4,5])
-    data_wcda.backend="torch"
-    data_wcda.device="cuda"
+
 
 
     # %%
