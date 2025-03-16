@@ -1,8 +1,9 @@
 stages:
-  - test
+  - syntax_test
 
-test_task:
-  stage: test
+model_task:
+  stage: syntax_test
   script:
     - cd uwr/test
+    - conda activate uwr2
     - pytest .
