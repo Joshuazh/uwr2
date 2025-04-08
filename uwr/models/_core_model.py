@@ -489,7 +489,11 @@ class model_sum(model_expr):
 
         super().__init__(*ms)
 
-
+    def __setattr__(self, __name, __value):
+        if __name =="epiv":
+            logger.warning(f"epiv is not bypass to its elements, carefully!")
+        return super().__setattr__(__name, __value)
+    
     def flux(self,**kw):
         re=self._elements[0].flux(**kw)
         # logger.debug(f"nan  {np.isnan(re).any()} {self._elements[0]} ")

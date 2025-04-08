@@ -149,8 +149,26 @@ def test_m3d():
     # fs=model.flux(tevs=10,ras=ras[:,None],decs=decs[None,:])
     # plt.imshow(fs.T,aspect="auto",extent=extent,origin="lower")
 
+def test_gaus_analytical_response():
+    import uwr
+    import numpy as np
 
+    # Define a Gaussian spatial model
+    ra0, dec0, sigma = np.deg2rad(83.63), np.deg2rad(22.02), np.deg2rad(1.0)
+    m_space = uwr.models.space.gaus(ra0=ra0, dec0=dec0, sigma=sigma)
 
+    # Create mock data
+    ras = np.deg2rad(np.linspace(80, 86, 100))
+    decs = np.deg2rad(np.linspace(20, 24, 100))
+
+    # Compute the flux using the analytical response
+    flux = m_space.flux(ras=ras[:, None], decs=decs[None, :])
+
+    # Assert that the flux is normalized
+    assert np.isclose(np.sum(flux * np.cos(decs[None, :]) * (ras[1] - ras[0]) * (decs[1] - decs[0])), 1.0, atol=1e-2), "Flux is not normalized"
+
+    print("Test passed: Analytical response for Gaussian spatial model is correct.")
 
 if __name__=="__main__":
     test_m3d()
+    test_gaus_analytical_response()

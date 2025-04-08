@@ -12,7 +12,7 @@ from .models import variable,variable_expr,variable_func
 
 v=variable
 
-from .models import point,gaus,ellipse,disk 
+from .models import point,gaus,ellipse,disk,template,dust
 from .models import powerlaw,logparabola,powerecut
 
 from .fitters import fitter,cost_likelihood,cost_chi2 

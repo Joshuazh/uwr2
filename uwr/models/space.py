@@ -10,10 +10,10 @@ import uproot
 
 import copy 
 import os 
-
+import autoray
+import torch 
 
 from .. import util 
-
 
 from .  import _core_model as _core_model
 from . import base_variable
@@ -365,12 +365,16 @@ class disk(base_special):
 
 
 class template(base):
-    def __init__(self,*args,**kw) -> None:
+    def __init__(self,**kw) -> None:
         r'''
         test.root:hTemp_ana  
         '''
-        self.infile=kw.pop("infile",None)
-        super().__init__(*args,**kw) 
+        
+        kw.setdefault("infile",None)
+        kw.setdefault("backend","torch")
+        kw.setdefault("device","cuda" if torch.cuda.is_available else "cpu")
+        
+        super().__init__(**kw) 
 
 
     def _load(self):
@@ -405,8 +409,16 @@ class template(base):
         
         value_int=(h2d*width_ra[:,None]*width_dec[None,:]*anp.cos(decs[None,:])).sum()
         h2d=h2d/value_int
-        self._fun=util.fun2d(h2d,edge_ra,edge_dec)
-        
+
+        if self.backend=="torch":
+            import torch
+            h2d=torch.asarray(h2d,device=self.device)
+            edge_ra=torch.asarray(edge_ra,device=self.device)
+            edge_dec=torch.asarray(edge_dec,device=self.device)
+            
+        self._fun=util.fun.fun_hnd(h2d,[edge_ra,edge_dec])
+
+
     def flux(self,ras,decs):
         self._load()
         return self._fun(ras,decs)
@@ -414,9 +426,10 @@ class template(base):
 
 
 class dust(template):
-    def __init__(self):
+    def __init__(self,**kw) -> None:
         infile=os.path.join(os.path.dirname(__file__), "template_lib/gll_dust_process_Eqm.root:hTemp_ana")
-        super.__init__(infile=infile)
+        kw.setdefault("infile",infile)
+        super().__init__(**kw)
         
 
 

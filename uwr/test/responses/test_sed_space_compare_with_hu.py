@@ -1,8 +1,8 @@
 # %%
-def test_m3d():
+def test_example_with_hu():
         
     import sys 
-    sys.path.append('/home/normal/code/uwr')
+    sys.path.append('/home/normal/code/uwr2')
 
 
     import uwr 
@@ -19,8 +19,6 @@ def test_m3d():
     # if logger.hasHandlers():
     #     logger.handlers.clear()
     # logger.addHandler(ch)
-
-
 
 
     # %%
@@ -51,7 +49,10 @@ def test_m3d():
     m_space=uwr.gaus(uwr.v("ra0_halo"),uwr.v("dec0_halo"),uwr.v("sigma_halo"))
     model_halo=m_sed*m_space
     
-    model=model_crab+model_halo
+    mspace=uwr.dust(device="cuda",backend="torch")
+    model_diff=mspace*uwr.powerlaw(uwr.v("f0_diff",10,None,0),uwr.v("alpha_diff"),epiv=10,unit=1e-14)
+
+    model=model_crab+model_halo+model_diff
 
     c_wcda=uwr.cost_likelihood(model,data_wcda,r_class=uwr.responses.sed_space,enable_psf=True,sapce=1.5)
     c_km2a=uwr.cost_likelihood(model,data_km2a,uwr.responses.sed_space,kspace=1.5)
@@ -121,6 +122,12 @@ def test_m3d():
     # m.limits["sigma"]=(0,1)
 
     m.throw_nan=True
+
+    # paras=[ 9.26883 ,2.78463 ,0.0989503 ,83.6233 ,22.0137 ,0.0683051, 2.48985, 1.22448 ,31.928 ,85.7235 ,23.2607 ,0.308985 ,-1.2285, 1.1731 ]
+    # print(c(paras))
+    # print(c(paras))
+
+    # sys.exit(0)
     m.migrad(ncall=10000)
     from IPython.display import display
     display(m)
@@ -158,4 +165,4 @@ def test_m3d():
 
 
 if __name__=="__main__":
-    test_m3d()
+    test_example_with_hu()

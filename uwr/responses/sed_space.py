@@ -127,21 +127,29 @@ class sed_space(base):
                 if self.force_numeric:
                     special_space=tuple()
                 else:
-                    special_space=(models.space.gaus,models.space.point)
+                    special_space=(models.space.ellipse,models.space.gaus,models.space.point)
                 if not isinstance(m.m_space,special_space):
-                    for i in range(len(iergests)):
-                        paras=[iergests[i:i+1,...],ras,decs]
-                        shape_para=[item.shape+(1,1) for item in paras]
-                        paras=[item.reshape(shape) for item,shape in zip(paras,shape_para)]
+                    name=f"_cachedv_result_space_{i}"
+                    if hasattr(self,name):
+                        logger.debug(f"use cached result {name} for {m.m_space}")
+                        result_space=getattr(self,name)
+                    else:
+                        for i in range(len(iergests)):
+                            paras=[iergests[i:i+1,...],ras,decs]
+                            shape_para=[item.shape+(1,1) for item in paras]
+                            paras=[item.reshape(shape) for item,shape in zip(paras,shape_para)]
 
-                        edges_dra=self._resp_list_edges_dra[i]
-                        edges_ddec=self._resp_list_edges_ddec[i]
-                        kra=self._resp_list_kra[i]
-                        kdec=self._resp_list_kdec[i]
+                            edges_dra=self._resp_list_edges_dra[i]
+                            edges_ddec=self._resp_list_edges_ddec[i]
+                            kra=self._resp_list_kra[i]
+                            kdec=self._resp_list_kdec[i]
 
-                        fun_integrate=functools.partial(self._fun_integrate_along_space,m.m_space.flux,*paras)
-                        result_space[i]=util.integrate.integrator.integrate(fun_integrate,edges_dra,edges_ddec,ks=[kra,kdec])[0,...]
-                
+                            fun_integrate=functools.partial(self._fun_integrate_along_space,m.m_space.flux,*paras)
+                            result_space[i]=util.integrate.integrator.integrate(fun_integrate,edges_dra,edges_ddec,ks=[kra,kdec])[0,...]
+
+                    if isinstance(m.m_space,models.space.template):
+                        setattr(self,name,result_space)
+                        
                 elif isinstance(m.m_space,models.space.point):
                     conlv=util.fun.space_convolution(self._response_psf)
                     ra0,dec0=m.m_space._vas.get_output()
@@ -390,6 +398,8 @@ class sed_space(base):
         # output: \frac{d N}{d log10tev}, in every iergest bin
         # out: N=\int output d log10tev
         # output: N_{obs} / (flux * ( TeV * sec * cm^2))
+
+
         self._response_energy=self._load_sed()
 
         # for resp() use

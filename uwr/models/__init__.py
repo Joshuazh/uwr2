@@ -8,7 +8,7 @@ from . import grb
 
 
 from .base_variable import variable,variable_expr,variable_func
-from .space import point,gaus,ellipse,disk 
+from .space import point,gaus,ellipse,disk,dust,template
 from .sed import powerlaw,logparabola,powerecut
 
 from ._core_model import load,base_model,model_expr,create
