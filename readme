@@ -20,3 +20,9 @@ support torch, numpy, cupy backend
 support any 3-d (enregy, ra, dec) function model
 
 
+
+env:
+
+uwr2: deploy 
+
+uwr2_dev: development

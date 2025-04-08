@@ -1,6 +1,13 @@
 stages:
+  - test_install
   - syntax_test
 
+test_install:
+  stage: test_install
+  script:
+    - conda activate uwr2_dev
+    - pip install git+ssh://git@code.ihep.ac.cn/wcda_yao/uwr2.git
+    - pip install -e .
 
 model_task:
   stage: syntax_test
