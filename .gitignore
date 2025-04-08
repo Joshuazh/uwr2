@@ -1,0 +1,6 @@
+*.pyc  
+/old
+/uwr_test 
+/uwr/dataset_lib.zip 
+/uwr/dataset_lib
+/work
