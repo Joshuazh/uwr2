@@ -1,10 +1,11 @@
 # uwr
 
+发布版本，永远不改变，仅用于记录发布版本，复现之前的代码等
 
 # install (only valid for myself, no other way to install)
 
 
-pip install git+ssh://git@code.ihep.ac.cn/wcda_yao/uwr2.git
+pip install git+ssh://git@code.ihep.ac.cn/wcda_yao/uwr2.git@release20250408
 
 
 # usage:
