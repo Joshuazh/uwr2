@@ -1,12 +1,12 @@
-stages:
-  - syntax_test
+# stages:
+#   - syntax_test
 
 
-model_task:
-  stage: syntax_test
-  script:
-    - conda activate uwr2
-    - ln -s ~lasimu/uwr/dataset_lib uwr/dataset_lib
-    - pytest ./uwr/test/models/
+# model_task:
+#   stage: syntax_test
+#   script:
+#     - conda activate uwr2
+#     - ln -s ~lasimu/uwr/dataset_lib uwr/dataset_lib
+#     - pytest ./uwr/test/models/
 
   

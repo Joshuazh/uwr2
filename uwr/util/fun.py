@@ -2,6 +2,8 @@
 from autoray import numpy as anp
 import autoray
 import math 
+import copy 
+import numpy as np 
 
 
 class fun_hnd(object):
@@ -72,28 +74,28 @@ class fun_psf_wcda(object):
         and must be: (nergest, (sigmamax, sigmamin))
         zs: np.ndarray, shape: (nergest)
         volume: dra * ddec
-        output: \frac{d N}{d dra d ddec cos(ddec) } * ( dra * ddec * cos(dec) )
+        output: \frac{d N}{d dra d ddec cos(ddec) } * ( d ra * d dec * cos(dec) )
         so: N= \int output d dra d ddec = \int output d ra_s d dec_s
         
         '''
         
-        zs=anp.stack([zs,1-zs],axis=-1)
+        if zs.shape != sigmas.shape:
+            zs=anp.stack([zs,1-zs],axis=-1)
         assert (zs>=0).all() and (zs<=1).all(),f"zs must be in range (0, 1), {zs}"
 
         self._volume=volume
-
         self._zs=zs 
         self._sigmas=sigmas
-        self._sigmas2=sigmas**2
 
-        self._factor2=1/(2*math.pi*self._sigmas2)*self._zs*self._volume
+
+        self._sigmas2=sigmas**2        
+        self._factor=1/(2*math.pi*self._sigmas2)*self._zs*self._volume
         
-    
+
     def get_sigma_max(self,iergests,dec0):
         return self._sigmas[iergests,:].max().item()
 
 
-    
     def __call__(self,ras,decs,dras,ddecs,iergest):
         '''
         x: np.ndarray
@@ -106,32 +108,25 @@ class fun_psf_wcda(object):
 
         '''
         if not isinstance(iergest,int):
-            #assert iergest.size==1,"iergest must be a scalar"
             iergest=iergest.item()
         
         decs_s=decs-ddecs 
-        # drs=2*anp.sqrt(anp.arcsin(anp.sin(ddecs/2)**2+anp.cos(ddecs))*anp.cos(decs_s)*anp.sin(dras/2)**2)
+        
         temp1=anp.sin(ddecs/2)**2
         temp2=anp.sin(dras/2)**2
         drs=2*anp.arcsin(anp.sqrt(temp1+anp.cos(decs)*anp.cos(decs_s)*temp2))
-        #drs=2*anp.arcsin(anp.sqrt(anp.sin(ddecs/2)**2+anp.cos(decs)*anp.cos(decs_s)*anp.sin(dras/2)**2))
-        #print("shape",drs.shape)
-        #print("0 element",temp1.flatten()[0],temp2.flatten()[0],drs.flatten()[0])
-        
-        # from . import umath
-        # temp=umath.distance(ras,decs,ras-dras,decs-ddecs)
-        # print("max",(temp-drs).abs().max())
 
-        vs=self._factor2[iergest,0]*anp.exp(-drs**2/(2*self._sigmas2[iergest,0]))
-        vs+=self._factor2[iergest,1]*anp.exp(-drs**2/(2*self._sigmas2[iergest,1]))
+        vs=self._factor[iergest,0]*anp.exp(-drs**2/(2*self._sigmas2[iergest,0]))
+        vs+=self._factor[iergest,1]*anp.exp(-drs**2/(2*self._sigmas2[iergest,1]))
 
         vs*=(anp.cos(decs))
         return vs 
         
 
+
 class fun_psf_km2a(object):        
     def __init__(self,sigmas,iergest,edge_dec,volume):
-        '''
+        r'''
         sigmaxs: np.ndarray, shape: (nergest,ndec)
         volume: dra * ddec
         output: \frac{d N}{d dra d ddec cos(ddec) } * (dra * ddec * cos(dec) )
@@ -142,7 +137,11 @@ class fun_psf_km2a(object):
         factor=1/(2*math.pi*sigmas2)*volume
 
         self._sigmas=sigmas
+        self._iergest=iergest
+        self._edge_dec=edge_dec
         self._volume=volume
+
+        self._sigmas2=sigmas2
 
         self._fun_sigma2=fun_hnd(sigmas2,edges=[iergest,edge_dec],discrete=[True,False])
         self._fun_factor=fun_hnd(factor,edges=[iergest,edge_dec],discrete=[True,False])
@@ -164,7 +163,7 @@ class fun_psf_km2a(object):
         factor=self._fun_factor(iergest,decs)
 
         decs_s=decs-ddecs 
-        drs=2*anp.sqrt(anp.arcsin(anp.sin(ddecs/2)**2+anp.cos(decs)*anp.cos(decs_s)*anp.sin(dras/2)**2))
+        drs=2*anp.arcsin(anp.sqrt(anp.sin(ddecs/2)**2+anp.cos(decs)*anp.cos(decs_s)*anp.sin(dras/2)**2))
 
         vs=factor*anp.exp(-drs**2/(2*sigma2))
         vs*=(anp.cos(decs))
@@ -173,3 +172,165 @@ class fun_psf_km2a(object):
     
     
 
+class space_convolution(object):
+    def __init__(self,fun_psf):
+        self._fun_psf=copy.deepcopy(fun_psf)
+
+
+        if isinstance(self._fun_psf,fun_psf_wcda):
+            self._detector="wcda"
+
+            self._sigmas2=self._fun_psf._sigmas2
+            self._zs=self._fun_psf._zs
+            self._volume=self._fun_psf._volume
+            
+        elif isinstance(self._fun_psf,fun_psf_km2a):
+            self._detector="km2a"
+
+            self._sigmas2=self._fun_psf._sigmas2
+            self._volume=self._fun_psf._volume
+            self._edge_dec=self._fun_psf._edge_dec
+
+        else:
+            raise ValueError(f"fun_psf must be fun_psf_wcda or fun_psf_km2a, but got {type(fun_psf)}")
+        
+    def convolve_point(self,ras,decs,iergest,ra0,dec0):
+        if not isinstance(iergest,int):
+            iergest=iergest.item()
+        
+        if self._detector=="wcda":
+            sigmas2=self._sigmas2[iergest,:]
+            zs=self._zs[iergest,:]
+            volume=self._volume
+            factor=1/(2*math.pi*sigmas2)*zs*volume
+            
+            dra=ras-ra0 
+            ddec=decs-dec0 
+            drs=2*anp.arcsin(anp.sqrt(anp.sin(ddec/2)**2+anp.cos(decs)*anp.cos(dec0)*anp.sin(dra/2)**2))
+            drs2=drs**2
+            
+            vs=factor[0]*anp.exp(-drs2/(2*sigmas2[0]))
+            vs+=factor[1]*anp.exp(-drs2/(2*sigmas2[1]))
+            vs*=(anp.cos(decs))
+            return vs 
+        elif self._detector=="km2a":
+            sigmas2=self._fun_psf._fun_sigma2(iergest,decs)
+            factor=1/(2*math.pi*sigmas2)*volume
+            
+            dras=ras-ra0 
+            ddecs=decs-dec0 
+            drs=2*anp.arcsin(anp.sqrt(anp.sin(ddecs/2)**2+anp.cos(ddecs)*anp.cos(dec0)*anp.sin(dras/2)**2))
+            drs2=drs**2
+            
+            vs=factor*anp.exp(-drs2/(2*sigmas2))
+            vs*=(anp.cos(decs))
+            return vs
+    
+
+    def convolve_gaus(self,ras,decs,iergest,ra0,dec0,sigma):
+        if not isinstance(iergest,int):
+            iergest=iergest.item()
+
+        if self._detector=="wcda":
+            sigmas2=self._sigmas2[iergest,:]+sigma**2
+            zs=self._zs[iergest,:]
+            volume=self._volume
+            factor=1/(2*math.pi*sigmas2)*zs*volume
+            
+            dra=ras-ra0 
+            ddec=decs-dec0 
+            drs=2*anp.arcsin(anp.sqrt(anp.sin(ddec/2)**2+anp.cos(decs)*anp.cos(dec0)*anp.sin(dra/2)**2))
+            drs2=drs**2
+            
+            vs=factor[0]*anp.exp(-drs2/(2*sigmas2[0]))
+            vs+=factor[1]*anp.exp(-drs2/(2*sigmas2[1]))
+            vs*=(anp.cos(decs))
+            return vs 
+        elif self._detector=="km2a":
+            sigmas2=self._fun_psf._fun_sigma2(iergest,decs)+sigma**2
+            volume=self._volume
+            factor=1/(2*math.pi*sigmas2)*volume
+            
+            dras=ras-ra0 
+            ddecs=decs-dec0 
+            drs=2*anp.arcsin(anp.sqrt(anp.sin(ddecs/2)**2+anp.cos(ddecs)*anp.cos(dec0)*anp.sin(dras/2)**2))
+            drs2=drs**2
+            
+            vs=factor*anp.exp(-drs2/(2*sigmas2))
+            vs*=(anp.cos(decs))
+            return vs
+        
+
+    def convolve_ellipse(self,ras,decs,iergest,ra0,dec0,sigmax,sigmay,theta):
+        if not isinstance(iergest,int):
+            iergest=iergest.item()
+
+
+        if self._detector=="wcda":
+            sigmas2=self._sigmas2[iergest,:]
+            zs=self._zs[iergest,:]
+            volume=self._volume
+
+            
+            ndim_space=len(np.broadcast_shapes(ras.shape,decs.shape))
+            #ndim_sigma=len(sigmas2.shape)
+            sigmas2=sigmas2[(2,)+(None,)*ndim_space]
+            ras=ras[(None,)+(...)]
+            decs=decs[(None,)+(...)]
+
+            sigmax2=sigmas2+sigmax**2 
+            sigmay2=sigmas2+sigmay**2 
+
+            factor=1/(2*math.pi*anp.sqrt(sigmax2*sigmay2))*zs*volume
+            
+            dra=ras-ra0 
+            ddec=decs-dec0 
+
+            dra2=dra**2 
+            ddec2=ddec**2
+            draddec=dra*ddec 
+
+            #(simgax^2 Cos[theta]^2 + sigmay^2 Sin[theta]^2) xx^2
+            #(simgay^2 Cos[theta]^2 + sigmax^2 Sin[theta]^2) yy^2
+            fxx=sigmax2*anp.cos(theta)**2+sigmay2*anp.sin(theta)**2
+            fyy=sigmay2*anp.cos(theta)**2+sigmax2*anp.sin(theta)**2
+            fxy=anp.sin(2*theta)*(sigmay2-sigmax2)
+            
+            q2=fxx*dra2+fyy*ddec2+fxy*draddec
+            vs=anp.exp(-0.5*q2)*factor
+            vs=anp.sum(vs,axis=0)*anp.cos(decs[0,...])
+            return vs 
+
+        elif self._detector=="km2a":
+            sigmas2=self._fun_psf._fun_sigma2(iergest,decs)
+            volume=self._volume
+            factor=1/(2*math.pi*sigmas2)*volume
+            
+            sigmas2=self._sigmas2[iergest,:]
+            zs=self._zs[iergest,:]
+            volume=self._volume
+
+            
+            sigmax2=sigmas2+sigmax**2 
+            sigmay2=sigmas2+sigmay**2 
+
+            factor=1/(2*math.pi*anp.sqrt(sigmax2*sigmay2))*zs*volume
+            
+            dra=ras-ra0 
+            ddec=decs-dec0 
+
+            dra2=dra**2 
+            ddec2=ddec**2
+            draddec=dra*ddec 
+
+            #(simgax^2 Cos[theta]^2 + sigmay^2 Sin[theta]^2) xx^2
+            #(simgay^2 Cos[theta]^2 + sigmax^2 Sin[theta]^2) yy^2
+            fxx=sigmax2*anp.cos(theta)**2+sigmay2*anp.sin(theta)**2
+            fyy=sigmay2*anp.cos(theta)**2+sigmax2*anp.sin(theta)**2
+            fxy=anp.sin(2*theta)*(sigmay2-sigmax2)
+            
+            q2=fxx*dra2+fyy*ddec2+fxy*draddec
+            vs=anp.exp(-0.5*q2)*(factor*anp.cos(decs))
+            
+            return vs 
+        

@@ -50,7 +50,7 @@ def test_m3d():
     m_sed=uwr.powerecut(f0=uwr.v("f0_halo"),alpha=uwr.v("alpha_halo"),ecut=uwr.v("ecut_halo"),epiv=10,unit=1e-14)
     m_space=uwr.gaus(uwr.v("ra0_halo"),uwr.v("dec0_halo"),uwr.v("sigma_halo"))
     model_halo=m_sed*m_space
-
+    
     model=model_crab+model_halo
 
     c_wcda=uwr.cost_likelihood(model,data_wcda,r_class=uwr.responses.sed_space,enable_psf=True,sapce=1.5)
@@ -124,6 +124,12 @@ def test_m3d():
     m.migrad(ncall=10000)
     from IPython.display import display
     display(m)
+
+    outfile=__file__.replace(".py",".html")
+    with open(outfile,"w") as fout: 
+        fout.write(m._repr_html_())
+    
+
 
     # # %%
     # model
