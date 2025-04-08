@@ -275,9 +275,9 @@ class space_convolution(object):
             
             ndim_space=len(np.broadcast_shapes(ras.shape,decs.shape))
             #ndim_sigma=len(sigmas2.shape)
-            sigmas2=sigmas2[(2,)+(None,)*ndim_space]
-            ras=ras[(None,)+(...)]
-            decs=decs[(None,)+(...)]
+            sigmas2=sigmas2[(...,)+(None,)*ndim_space]
+            ras=ras[(None,)+(...,)]
+            decs=decs[(None,)+(...,)]
 
             sigmax2=sigmas2+sigmax**2 
             sigmay2=sigmas2+sigmay**2 
