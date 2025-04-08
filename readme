@@ -1,5 +1,8 @@
 # uwr
 
+分支说明：
+
+main分支在生产环境中测试通过后更新到这个分支，pip安装的默认分支，通常为用户正在使用的分支
 
 # install (only valid for myself, no other way to install)
 
