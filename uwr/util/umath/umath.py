@@ -165,21 +165,6 @@ def distance(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
     make sure, ras1_rad array-like
     '''
     
-    #xps=[xptool.get_array_module(ras1_rad),xptool.get_array_module(decs1_rad),xptool.get_array_module(ras2_rad),xptool.get_array_module(decs2_rad)]
-    #if all(xp is np for xp in xps):
-    #if xp is np:
-
-    # logger.debug(f"{ras1_rad} {decs1_rad} {ras2_rad} {decs2_rad}")
-    # logger.debug(f"{type(ras1_rad)} {type(decs1_rad)} {type(ras2_rad)} {type(decs2_rad)}")
-    
-    
-    #if xptool.is_contain_cp(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
-        #return 2*np.arcsin(np.sqrt(np.sin((decs1_rad-decs2_rad)/2)**2+np.cos(decs1_rad)*np.cos(decs2_rad)*np.sin((ras1_rad-ras2_rad)/2)**2))
-        # ras1_rad=xptool.ascupy(ras1_rad)
-        # ras2_rad=xptool.ascupy(ras2_rad)
-        # decs1_rad=xptool.ascupy(decs1_rad)
-        # decs2_rad=xptool.ascupy(decs2_rad)
-    
     import autoray 
     backend=autoray.infer_backend(ras1_rad)
     if backend=="numpy":
@@ -189,16 +174,7 @@ def distance(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
         temp1=anp.sin((decs1_rad-decs2_rad)/2)**2
         temp2=anp.sin((ras1_rad-ras2_rad)/2)**2
         drs=2*anp.arcsin(anp.sqrt(temp1+anp.cos(decs1_rad)*anp.cos(decs2_rad)*temp2))
-        #print("shape distance",drs.shape)
-        # print("0 element",temp1.flatten()[0],temp2.flatten()[0],drs.flatten()[0])
         return drs
-    # elif backend=="cupy":
-    #     return _distance_cupy(ras1_rad,decs1_rad,ras2_rad,decs2_rad)
-    # elif backend=="numpy":
-
-    # else:
-    #     return 2*anp.arcsin(anp.sqrt(anp.sin((decs1_rad-decs2_rad)/2)**2+anp.cos(decs1_rad)*anp.cos(decs2_rad)*anp.sin((ras1_rad-ras2_rad)/2)**2))
-       
 
 
 def fast_cos(x):

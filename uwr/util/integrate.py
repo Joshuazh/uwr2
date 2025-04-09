@@ -105,8 +105,8 @@ class integrator(object):
         logger.debug(f"fs shape: {fs.shape} -> {math.prod(fs.shape)}")
         
         widths=[(axis[i][...,1]-axis[i][...,0])/(ks[i]-1) for i in range(dim)]
-        factor=[widths[i]/3 for i in range(dim)]
-        factor=math.prod(factor).flatten()
+        factor=anp.array([widths[i]/3 for i in range(dim)],like=axis[0])
+        factor=math.prod(factor)
         
         for cur_dim in range(dim):
             fs = (

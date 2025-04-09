@@ -22,6 +22,7 @@ class base(object):
         self.model=model
         self.data=data   
 
+        self._cache={}
         
         for key,value in kw.items():
             setattr(self,key,value)

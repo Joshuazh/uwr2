@@ -510,7 +510,7 @@ def analyse(config_model,config_data,outdir=None):
             hnd_excess=c.cs[0].r.resp()
             ibins=data_wcda.unique_iergest
             for ibin,h1d_excess in zip(ibins,hnd_excess):
-                h2d,edge_ra,edge_dec=util.geo.histogram2d(data_wcda.center_ras,data_wcda.center_decs,weights=h1d_excess,bins=[data_wcda.nbin_ra,data_wcda.nbin_dec])
+                h2d,edge_ra,edge_dec=util.geo.histogram2d(data_wcda.center_ra,data_wcda.center_dec,weights=h1d_excess,bins=[data_wcda.nbin_ra,data_wcda.nbin_dec])
                 
                 fout.cd()
                 c1=ROOT.TCanvas()
@@ -529,7 +529,7 @@ def analyse(config_model,config_data,outdir=None):
             ibins=data_km2a.unique_iergest
             #for ibin,h1d_excess in enumerate(hnd_excess):
             for ibin,h1d_excess in zip(ibins,hnd_excess):
-                h2d,edge_ra,edge_dec=util.geo.histogram2d(data_km2a.center_ras,data_km2a.center_decs,weights=h1d_excess,bins=[data_km2a.nbin_ra,data_km2a.nbin_dec])
+                h2d,edge_ra,edge_dec=util.geo.histogram2d(data_km2a.center_ra,data_km2a.center_dec,weights=h1d_excess,bins=[data_km2a.nbin_ra,data_km2a.nbin_dec])
                 
                 fout.cd()
                 c1=ROOT.TCanvas()

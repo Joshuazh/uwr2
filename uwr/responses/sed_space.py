@@ -1,6 +1,7 @@
 import logging
 
-import scipy.sparse 
+import scipy.sparse
+import scipy.stats 
 
 logger=logging.getLogger(__name__)
 
@@ -41,6 +42,8 @@ class base(_core.base):
 
 
 class sed_space(base):
+    special_convolve_model=(models.space.point,models.space.gaus,models.space.ellipse)
+
     def __init__(self, model, data, **kw) -> None:
         kw.setdefault("enable_psf",True)
         kw.setdefault("kspace",1)# make the integrarte through space more precise, but more expensive, float or int
@@ -51,23 +54,6 @@ class sed_space(base):
         super().__init__(model, data, **kw)
 
 
-    
-    def _resp_energy(self,inhits,log10tevs):
-        return self._response_energy(inhits,log10tevs)
-    
-    def _flux_log10tev(self,log10tevs,ras_s,decs_s):
-        '''
-        function: \frac{d N}{d log10tev d area d t},
-        unit: 1/(cm^2 s)
-        '''
-        tevs=10**log10tevs
-        return self.model.flux(tevs=tevs,ras=ras_s,decs=decs_s)
-        
-        #return self.model.flux(tevs=tevs,ras=ras_s,decs=decs_s)*anp.power(10,log10tevs)*math.log(10)
-
-    def _resp_psf(self,ras,decs,dras,ddecs,inhit):
-        return self._response_psf(ras,decs,dras,ddecs,inhit)
-    
 
     # integrate along log10tev
     def _fun_integrate_along_log10tev(self,fun_flux_sed,iergest,log10tev):
@@ -85,309 +71,200 @@ class sed_space(base):
     def resp(self):
         self._ini_fit()
 
-        iergests=self._resp_iergests
-        ras=self._resp_ras 
-        decs=self._resp_decs
-        #edges_log10tev=self._resp_edges_log10tev
-        
-        #ksed=self._resp_ksed
-        
+        iergests=self.data.iergests
+        ras=self.data.center_ra
+        decs=self.data.center_dec
+
         if isinstance(self.model,models._core_model.model_sum):
             ms=self.model._elements
         else:
             ms=[self.model]
 
+        shape_sed=iergests.shape
+        shape_obs=iergests.shape+ras.shape+decs.shape
         if self.data._backend=="torch":
             import torch 
-            result=torch.zeros(size=self._resp_result_shape,device=self.data._device)
+            result=torch.zeros(size=shape_obs,device=self.data._device)
+            result_sed=torch.empty(size=shape_sed,device=self.data._device)
         else:
-            result=anp.zeros(shape=self._resp_result_shape,like=ras)
+            result=anp.zeros(shape=shape_obs,like=ras)
+            result_sed=anp.empty(shape=shape_sed,like=self.data._backend)
         
         for m in ms:
-            if self.data._backend=="torch":
-                import torch 
-                result_sed=torch.empty(size=self._resp_result_iergest_shape,device=self.data._device)
-                result_space=torch.empty(size=self._resp_result_space_shape,device=self.data._device)
-            else:
-                result_sed=anp.empty(shape=self._resp_result_iergest_shape,like=self.data._backend)
-                result_space=anp.empty(shape=self._resp_result_space_shape,like=self.data._backend)
-
             # energy
             for i in range(len(iergests)):
-                fun_integrate=functools.partial(self._fun_integrate_along_log10tev,m.m_sed.flux,iergests[i:i+1,...])                    
+                fun_integrate=functools.partial(self._fun_integrate_along_log10tev,m.m_sed.flux,iergests[i])                    
                 edges_log10tev=self._resp_list_edges_log10tev[i]
                 ksed=self._resp_list_ksed[i]
-                result_sed[i]=util.integrate.integrator.integrate(fun_integrate,edges_log10tev,ks=[ksed])[0,...] 
-
+                result_sed[i]=util.integrate.integrator.integrate(fun_integrate,edges_log10tev,ks=[ksed])
 
             # psf 
             if not self.enable_psf: 
                 result_space=m.m_space.flux(ras,decs)
             else:
                 if self.force_numeric:
-                    special_space=tuple()
+                    result_space=self._space_convolve_numeric(m.m_space)
                 else:
-                    special_space=(models.space.ellipse,models.space.gaus,models.space.point)
-                if not isinstance(m.m_space,special_space):
-                    name=f"_cachedv_result_space_{i}"
-                    if hasattr(self,name):
-                        logger.debug(f"use cached result {name} for {m.m_space}")
-                        result_space=getattr(self,name)
-                    else:
-                        for i in range(len(iergests)):
-                            paras=[iergests[i:i+1,...],ras,decs]
-                            shape_para=[item.shape+(1,1) for item in paras]
-                            paras=[item.reshape(shape) for item,shape in zip(paras,shape_para)]
+                    result_space=self.space_convolve(m.m_space)
 
-                            edges_dra=self._resp_list_edges_dra[i]
-                            edges_ddec=self._resp_list_edges_ddec[i]
-                            kra=self._resp_list_kra[i]
-                            kdec=self._resp_list_kdec[i]
-
-                            fun_integrate=functools.partial(self._fun_integrate_along_space,m.m_space.flux,*paras)
-                            result_space[i]=util.integrate.integrator.integrate(fun_integrate,edges_dra,edges_ddec,ks=[kra,kdec])[0,...]
-
-                    if isinstance(m.m_space,models.space.template):
-                        setattr(self,name,result_space)
-                        
-                elif isinstance(m.m_space,models.space.point):
-                    conlv=util.fun.space_convolution(self._response_psf)
-                    ra0,dec0=m.m_space._vas.get_output()
-                    ra0 = ra0 / 180 * math.pi
-                    dec0=dec0/180*math.pi 
-                    for i in range(len(iergests)):
-                        result_space[i]=conlv.convolve_point(ras,decs,iergests[i],ra0,dec0)
-
-                elif isinstance(m.m_space,models.space.gaus):
-                    conlv=util.fun.space_convolution(self._response_psf)
-                    ra0, dec0, sigma = m.m_space._vas.get_output()
-                    ra0 = ra0 / 180 * math.pi
-                    dec0 = dec0 / 180 * math.pi
-                    sigma = sigma / 180 * math.pi
-                    for i in range(len(iergests)):
-                        result_space[i]=conlv.convolve_gaus(ras,decs,iergests[i],ra0,dec0,sigma)
-                elif isinstance(m.m_space,models.space.ellipse):
-                    conlv=util.fun.space_convolution(self._response_psf)
-                    ra0,dec0,sigmax,sigmay,theta= m.m_space._vas.get_output()
-                    ra0 = ra0 / 180 * math.pi
-                    dec0 = dec0 / 180 * math.pi
-                    sigmax = sigmax / 180 * math.pi
-                    sigmay = sigmay / 180 * math.pi
-                    theta = theta / 180 * math.pi
-                    for i in range(len(iergests)):
-                        result_space[i]=conlv.convolve_ellipse(ras,decs,iergests[i],ra0,dec0,sigmax,sigmay,theta)
-
-                    
-                # elif isinstance(m.m_space,models.space.point):
-                #     ra0,dec0=m.m_space._vas.get_output()
-                #     ra0 = ra0 / 180 * math.pi
-                #     dec0=dec0/180*math.pi 
-
-                #     dra=ras-ra0
-                #     ddec=decs-dec0
-
-                #     # Point source, no need to integrate over space
-                #     for i in range(len(iergests)):                        
-                #         result_space[i]=self._response_psf(ra0,dec0,dra,ddec,iergests[i])
- 
-                # elif isinstance(m.m_space, models.space.gaus):
-                #     # Analytical computation for Gaussian spatial model
-                #     ra0, dec0, sigma = m.m_space._vas.get_output()
-                #     ra0 = ra0 / 180 * math.pi
-                #     dec0 = dec0 / 180 * math.pi
-                #     sigma = sigma / 180 * math.pi
-
-                #     dra=ras - ra0
-                #     ddec=decs - dec0
-
-                #     if isinstance(self._response_psf,util.fun.fun_psf_wcda):
-                #         temp_sigmas=self._response_psf._sigmas 
-                #         temp_zs=self._response_psf._zs 
-                #         temp_volumn=self._response_psf._volume
-                #         temp_sigmas=(temp_sigmas**2+sigma**2)**0.5
-
-                #         fun=util.fun.fun_psf_wcda(sigmas=temp_sigmas,zs=temp_zs,volume=temp_volumn)
-
-                #         for i in range(len(iergests)):
-                #             result_space[i]=fun(ra0,dec0,dra,ddec,iergests[i])
-
-                #     elif isinstance(self._response_psf,util.fun.fun_psf_km2a):
-                #         temp_sigmas=self._response_psf._sigmas 
-                #         temp_iergest=self._response_psf._iergest
-                #         temp_edge_dec=self._response_psf._edge_dec
-                #         temp_valume=self._response_psf._volume
-
-                #         temp_sigmas=(temp_sigmas**2+sigma**2)**0.5
-
-                #         fun=util.fun.fun_psf_km2a(sigmas=temp_sigmas,iergest=temp_iergest,edge_dec=temp_edge_dec,volume=temp_valume)
-
-                #         for i in range(len(iergests)):
-                #             result_space[i]=fun(ra0,dec0,dra,ddec,iergests[i])
-
-                # elif isinstance(m.m_space,models.space.ellipse):
-                #     pass 
-
-                else:
-                    raise ValueError(f"analytical space convolution for model {m.m_space} is unimplemented yet")
-
-
-            result_item=result_sed*result_space
+            result_item=result_sed[:,None,None]*result_space
             result+=result_item
         
         return result 
     
-    def tev_percent_not_finish(self):
+            
+    def _space_special_convolve(self,m_space):
+        ras=self.data.center_ra
+        decs=self.data.center_dec
+        iergests=self.data.iergests
+        shape_out=iergests.shape+ras.shape+decs.shape
+        if self.data._backend=="torch":
+            import torch 
+            result_space=torch.empty(size=shape_out,device=self.data._device)
+        else:
+            result_space=anp.empty(shape_out,like=ras)
+
+        if isinstance(m_space,models.space.point):
+            conlv=util.fun.space_convolution(self._response_psf)
+            ra0,dec0=m_space._vas.get_output()
+            ra0 = ra0 / 180 * math.pi
+            dec0=dec0/180*math.pi 
+            for i in range(len(iergests)):
+                result_space[i]=conlv.convolve_point(ras[:,None],decs[None,:],iergests[i],ra0,dec0)
+
+        elif isinstance(m_space,models.space.gaus):
+            conlv=util.fun.space_convolution(self._response_psf)
+            ra0, dec0, sigma = m_space._vas.get_output()
+            ra0 = ra0 / 180 * math.pi
+            dec0 = dec0 / 180 * math.pi
+            sigma = sigma / 180 * math.pi
+            for i in range(len(iergests)):
+                result_space[i]=conlv.convolve_gaus(ras[:,None],decs[None,:],iergests[i],ra0,dec0,sigma)
+        elif isinstance(m_space,models.space.ellipse):
+            conlv=util.fun.space_convolution(self._response_psf)
+            ra0,dec0,sigmax,sigmay,theta= m_space._vas.get_output()
+            ra0 = ra0 / 180 * math.pi
+            dec0 = dec0 / 180 * math.pi
+            sigmax = sigmax / 180 * math.pi
+            sigmay = sigmay / 180 * math.pi
+            theta = theta / 180 * math.pi
+            for i in range(len(iergests)):
+                result_space[i]=conlv.convolve_ellipse(ras[:,None],decs[None,:],iergests[i],ra0,dec0,sigmax,sigmay,theta)
+        else:
+            raise ValueError(f"analytical space convolution for model {m_space} is unimplemented yet")
+        return result_space
+
+    def _space_convolve_numeric(self,m_space):
+        iergests=self.data.iergests
+        ras=self.data.center_ra
+        decs=self.data.center_dec
+        nsegment=iergests.shape[0]
+        shape=iergests.shape+ras.shape+decs.shape 
+        
+
+        if self.data.backend=="torch":
+            out=torch.empty(size=shape,device=self.data.device)
+            #out=anp.empty(size=shape,like=ras,device=self.data.device)
+        else:
+            out=anp.empty(size=shape,like=ras)
+
+        for i in range(nsegment):
+            # shape: (iergest,ra_obs,dec_obs,ra_s,dec_s)
+            paras=[iergests[i],ras[:,None,None,None],decs[None,:,None,None]]
+
+            # assumping shape: (npoint,2)
+            # here npoint=1
+            # thus integrated output: (iergest,ra_obs,dec_obs,ra_s,dec_s)
+            edges_dra=self._resp_list_edges_dra[i]
+            edges_ddec=self._resp_list_edges_ddec[i]
+
+            kra=self._resp_list_kra[i]
+            kdec=self._resp_list_kdec[i]
+
+            fun_integrate=functools.partial(self._fun_integrate_along_space,m_space.flux,*paras)
+
+            temp=util.integrate.integrator.integrate(fun_integrate,edges_dra,edges_ddec,ks=[kra,kdec])
+            out[i]=temp 
+            
+        return out 
+
+    def space_convolve(self,m_space):
+        # for model_expr
+        if isinstance(m_space,models._core_model.model_sum):
+            if any(isinstance(m,self.special_convolve_model) for m in ms):    
+                logger.debug(f"")
+                ms=m_space._elements 
+                out=self.space_convolve(ms[0])
+                for m in ms[1:]:
+                    out+=self.space_convolve(m)
+                
+                return out
+
+
+        name=m_space.name+str(id(m_space))
+
+        # check cache
+        if isinstance(m_space,models.space.template):
+            if name in self._cache:
+                logger.debug(f"use cached result {name} for {m_space}")
+                return self._cache[name]
+
+        # calculate
+        if isinstance(m_space,self.special_convolve_model):
+            out=self._space_special_convolve(m_space)
+        else:
+            out=self._space_convolve_numeric(m_space)
+        
+        # cache
+        if isinstance(m_space,models.space.template):
+            self._cache[name]=out
+
+        return out 
+
+
+    def tev_percent(self,percent):
+        r'''
+        percent: must be float
+        '''
+
         self._ini_fit()
 
-        iergests=self._resp_iergests[...,None]
-        ras=self._resp_ras[...,None]
-        decs=self._resp_decs[...,None]
-
-        if self.data._detector=="wcda":
-            edge_log10tev=anp.linspace(-2,3,int(50*self.ksed)+1,like=ras)
-        elif self.data._detector=="km2a":
-            edge_log10tev=anp.linspace(0,4,int(40*self.ksed)+1,like=ras)
-        else:
-            raise ValueError(f"only wcda and km2a supported, detector {self.data._detector} not support")
+        iergests=self.data.iergests 
         
-        if self.data._backend=="torch":
-            edge_log10tev=edge_log10tev.to(self.data._device)
+        nsegment=len(iergests)
+        # shape: (nsegment, 2)
+        edges_log10tev=self._resp_list_edges_log10tev
 
-        log10tevs=((edge_log10tev[:-1]+edge_log10tev[1:])/2)[None,None,None,:]
-
-
-        
-        #edges_log10tev=self._resp_edges_log10tev
-        
-        #ksed=self._resp_ksed
-        
         if isinstance(self.model,models._core_model.model_sum):
             ms=self.model._elements
         else:
             ms=[self.model]
 
-        shape_energy=np.broadcast(iergests.shape,log10tevs.shape)
         if self.data._backend=="torch":
             import torch 
-            result_sed=torch.zeros(size=shape_energy,device=self.data._device)
-            result_space=torch.zeros(size=self._resp_result_space_shape,device=self.data._device)
+            edges_log10tev=torch.linspace(edges_log10tev[:,0],edges_log10tev[:,1],100+1,device=self.data.device,axis=-1)
+            out=torch.empty_like(iergests,device=self.data.device)
         else:
-            result_sed=anp.zeros(shape=shape_energy,like=ras)
-            result=anp.zeros(shape=self._resp_result_shape,like=ras)
-        
-        for m in ms:
-            if self.data._backend=="torch":
-                import torch 
-                result_sed=torch.empty(size=self._resp_result_iergest_shape,device=self.data._device)
-                result_space=torch.empty(size=self._resp_result_space_shape,device=self.data._device)
-            else:
-                result_sed=anp.empty(shape=self._resp_result_iergest_shape,like=self.data._backend)
-                result_space=anp.empty(shape=self._resp_result_space_shape,like=self.data._backend)
-
-            for i in range(len(iergests)):
-
-                fun_integrate=functools.partial(self._fun_integrate_along_log10tev,m.m_sed.flux,iergests[i:i+1,...])                    
-                edges_log10tev=self._resp_list_edges_log10tev[i]
-                ksed=self._resp_list_ksed[i]
-                result_sed[i]=util.integrate.integrator.integrate(fun_integrate,edges_log10tev,ks=[ksed])[0,...]   
-                
-
-            if self.enable_psf:
-                # edges_dra=self._resp_edges_dra
-                # edges_ddec=self._resp_edges_ddec
-                # kra=self._resp_kra
-                # kdec=self._resp_kdec
-                for i in range(len(iergests)):
-                    paras=[iergests[i:i+1,...],ras,decs]
-                    shape_para=[item.shape+(1,1) for item in paras]
-                    paras=[item.reshape(shape) for item,shape in zip(paras,shape_para)]
-
-                    edges_dra=self._resp_list_edges_dra[i]
-                    edges_ddec=self._resp_list_edges_ddec[i]
-                    kra=self._resp_list_kra[i]
-                    kdec=self._resp_list_kdec[i]
-
-                    fun_integrate=functools.partial(self._fun_integrate_along_space,m.m_space.flux,*paras)
-                    result_space[i]=util.integrate.integrator.integrate(fun_integrate,edges_dra,edges_ddec,ks=[kra,kdec])[0,...]
-    
-            else:
-                result_space=m.m_space.flux(ras,decs)
-
-            result_item=result_sed*result_space
-            result+=result_item
-        
-        return result 
-    
-
-    def tev_percent_not_use(self,percent):# same like m3d
-        '''
-        return shape: (nergest,)+percent.shape
-        '''
-        self._ini_fit()
-
-
-        iergests=self._resp_iergests[...,None]
-        ras=self._resp_ras[...,None]
-        decs=self._resp_decs[...,None]
-
-        if self.data._detector=="wcda":
-            edge_log10tev=anp.linspace(-2,3,int(50*self.ksed)+1,like=ras)
-        elif self.data._detector=="km2a":
-            edge_log10tev=anp.linspace(0,4,int(40*self.ksed)+1,like=ras)
-        else:
-            raise ValueError(f"only wcda and km2a supported, detector {self.data._detector} not support")
-        
-        if self.data._backend=="torch":
-            edge_log10tev=edge_log10tev.to(self.data._device)
-
-        log10tevs=((edge_log10tev[:-1]+edge_log10tev[1:])/2)[None,None,None,:]
-
-
-
-
-        shape_obs=np.broadcast_shapes(iergests.shape,ras.shape,decs.shape,log10tevs.shape)
-        result=anp.zeros(shape=shape_obs,like=ras)#(nergest,nra,ndec,nlog10tev)
-
-        if self.enable_psf:
-
-            for i in range(len(iergests)):
-                paras=[iergests[i:i+1,...],ras,decs,log10tevs]
-                shape_para=[item.shape+(1,1,1) for item in paras]
-                paras=[item.reshape(shape) for item,shape in zip(paras,shape_para)]
+            edges_log10tev=anp.linspace(edges_log10tev[:,0],edges_log10tev[:,1],100+1,axis=-1)
+            out=anp.empty_like(iergests)
             
-
-                fun_integrate=functools.partial(self._fun_integrate_along_space,*paras)
-                edges_dra=self._resp_list_edges_dra[i]
-                edges_ddec=self._resp_list_edges_ddec[i]
-                kra=self._resp_list_kra[i]
-                kdec=self._resp_list_kdec[i]            
-                result[i]=util.integrate.integrator.integrate(fun_integrate,edges_dra,edges_ddec,ks=[kra,kdec])[0,...]
-
-        else:
-            for i in range(len(iergests)):
-                paras=[iergests[i:i+1,...],ras,decs,log10tevs]
-                shape_para=[item.shape+(1,1,1) for item in paras]
-                paras=[item.reshape(shape) for item,shape in zip(paras,shape_para)]
-
-                vs=self._resp_total_without_psf(*paras)
-                result[i]=vs[0,...]
-
-  
-
-        h2d_iergest_log10tev=anp.sum(result,axis=(1,2))
+        width_log10tevs=anp.diff(edges_log10tev,axis=-1)
+        log10tevs=width_log10tevs/2+edges_log10tev[:,:-1]
         
-        if isinstance(percent,(float,int)):
-            vs=anp.empty(shape=(h2d_iergest_log10tev.shape[0],),like=ras)
-        else:
-            vs=anp.empty(shape=(h2d_iergest_log10tev.shape[0],)+percent.shape,like=ras)
         
-        for i in range(len(h2d_iergest_log10tev)):
-            dist=scipy.stats.rv_histogram((h2d_iergest_log10tev[i],edge_log10tev),density=False)
-            vs[i]=(dist.ppf(percent))
+        for ie in range(nsegment):
+            item_edge_log10tev=edges_log10tev[ie]
+            item_log10tevs=log10tevs[ie]
+            item_width_tev=anp.diff(10**item_edge_log10tev)
+            
+            for m in ms:
+                h1d_tev=self._response_energy(ie,item_log10tevs)*item_width_tev
 
-        vs=anp.power(10,vs)# log10tev -> tev
-        return vs 
-    
+            dist=scipy.stats.rv_histogram((h1d_tev,item_edge_log10tev),density=False)
+            out[ie]=dist.ppf(percent)
+        
+        return out
+
     
     def _ini_fit(self):        
         if hasattr(self,"_is_ini_fit") and self._is_ini_fit:
@@ -443,17 +320,10 @@ class sed_space(base):
             list_edges_log10tev=[item.to(self.data._device) for item in list_edges_log10tev]
 
 
-        self._resp_iergests=iergests
-        self._resp_ras=ras
-        self._resp_decs=decs
-
         self._resp_list_edges_log10tev=list_edges_log10tev
         self._resp_list_ksed=list_ksed
         #self._resp_edges_log10tev=edges_log10tev
-        
-        self._resp_result_shape=shape_obs
-        self._resp_result_iergest_shape=iergests.shape
-        self._resp_result_space_shape=np.broadcast_shapes(iergests.shape,ras.shape,decs.shape)
+
         
         # if self.data._backend=="torch":
         #     import torch 
@@ -466,10 +336,6 @@ class sed_space(base):
         #     self._resp_result_space=anp.zeros(shape=shape_space,like=ras)
         #     #self._resp_result=anp.zeros(shape=shape_obs,like=ras)
 
-        if isinstance(self.model,models._core_model.model_sum):
-            self._ms=self.model._elements
-        else:
-            self._ms=[self.model]
 
         if self.enable_psf:
             r'''

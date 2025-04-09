@@ -202,10 +202,10 @@ class vis(object):
 
             if any(map(lambda item:item is None,[ramin,ramax,decmin,decmax])):
                 if data is not None:
-                    ramin=np.min(data.center_ras)
-                    ramax=np.max(data.center_ras)
-                    decmin=np.min(data.center_decs)
-                    decmax=np.max(data.center_decs)
+                    ramin=np.min(data.center_ra)
+                    ramax=np.max(data.center_ra)
+                    decmin=np.min(data.center_dec)
+                    decmax=np.max(data.center_dec)
                 else:
                     raise ValueError("ramin,ramax,decmin,decmax are None")
                 

@@ -5,6 +5,7 @@ import math
 import copy 
 import numpy as np 
 
+from . import umath
 
 class fun_hnd(object):
     def __init__(self,hnd,edges,discrete=None):
@@ -204,10 +205,11 @@ class space_convolution(object):
             zs=self._zs[iergest,:]
             volume=self._volume
             factor=1/(2*math.pi*sigmas2)*zs*volume
-            
-            dra=ras-ra0 
-            ddec=decs-dec0 
-            drs=2*anp.arcsin(anp.sqrt(anp.sin(ddec/2)**2+anp.cos(decs)*anp.cos(dec0)*anp.sin(dra/2)**2))
+
+            drs=umath.distance(ras,decs,ra0,dec0)
+            # dra=ras-ra0 
+            # ddec=decs-dec0 
+            # drs=2*anp.arcsin(anp.sqrt(anp.sin(ddec/2)**2+anp.cos(decs)*anp.cos(dec0)*anp.sin(dra/2)**2))
             drs2=drs**2
             
             vs=factor[0]*anp.exp(-drs2/(2*sigmas2[0]))
@@ -218,9 +220,10 @@ class space_convolution(object):
             sigmas2=self._fun_psf._fun_sigma2(iergest,decs)
             factor=1/(2*math.pi*sigmas2)*volume
             
-            dras=ras-ra0 
-            ddecs=decs-dec0 
-            drs=2*anp.arcsin(anp.sqrt(anp.sin(ddecs/2)**2+anp.cos(ddecs)*anp.cos(dec0)*anp.sin(dras/2)**2))
+            drs=umath.distance(ras,decs,ra0,dec0)
+            # dras=ras-ra0 
+            # ddecs=decs-dec0 
+            # drs=2*anp.arcsin(anp.sqrt(anp.sin(ddecs/2)**2+anp.cos(ddecs)*anp.cos(dec0)*anp.sin(dras/2)**2))
             drs2=drs**2
             
             vs=factor*anp.exp(-drs2/(2*sigmas2))
@@ -238,9 +241,11 @@ class space_convolution(object):
             volume=self._volume
             factor=1/(2*math.pi*sigmas2)*zs*volume
             
-            dra=ras-ra0 
-            ddec=decs-dec0 
-            drs=2*anp.arcsin(anp.sqrt(anp.sin(ddec/2)**2+anp.cos(decs)*anp.cos(dec0)*anp.sin(dra/2)**2))
+            drs=umath.distance(ras,decs,ra0,dec0)
+
+            # dra=ras-ra0 
+            # ddec=decs-dec0 
+            # drs=2*anp.arcsin(anp.sqrt(anp.sin(ddec/2)**2+anp.cos(decs)*anp.cos(dec0)*anp.sin(dra/2)**2))
             drs2=drs**2
             
             vs=factor[0]*anp.exp(-drs2/(2*sigmas2[0]))
@@ -252,9 +257,11 @@ class space_convolution(object):
             volume=self._volume
             factor=1/(2*math.pi*sigmas2)*volume
             
-            dras=ras-ra0 
-            ddecs=decs-dec0 
-            drs=2*anp.arcsin(anp.sqrt(anp.sin(ddecs/2)**2+anp.cos(ddecs)*anp.cos(dec0)*anp.sin(dras/2)**2))
+            drs=umath.distance(ras,decs,ra0,dec0)
+            
+            # dras=ras-ra0 
+            # ddecs=decs-dec0 
+            # drs=2*anp.arcsin(anp.sqrt(anp.sin(ddecs/2)**2+anp.cos(ddecs)*anp.cos(dec0)*anp.sin(dras/2)**2))
             drs2=drs**2
             
             vs=factor*anp.exp(-drs2/(2*sigmas2))
