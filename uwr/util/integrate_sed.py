@@ -1,3 +1,4 @@
+import autoray as ar
 import logging 
 logger=logging.getLogger(__name__)
 
@@ -30,9 +31,7 @@ class quad(object):
 
     def set_ps(self,edge_tevs,**kw):
         
-        xp=util.xptool.get_array_module(edge_tevs)
-        if xp is util.xptool.cp:
-            edge_tevs=util.xptool.jnp.array(edge_tevs.get())
+        edge_tevs=antoray.to_numpy(edge_tevs)
 
         self.xp=xp 
         
@@ -43,9 +42,7 @@ class quad(object):
     
     def eval(self):
         vs=self.v_func_wrap(self.edge_tevs_min,self.edge_tevs_max)
-        if self.xp is util.xptool.cp:
-            vs=util.xptool.ascupy(vs)
-            
+    
         return vs
 
 
@@ -204,4 +201,3 @@ class powerlaw(object):
             return ((self.emax_relative**(1-alphas)-1)*(1/(1-alphas)*f0s))[...,0]
         else:
             return np.sum((self.emax_relative**(1-alphas)-1)*(1/(1-alphas)*f0s),axis=-1)
-    

@@ -5,7 +5,7 @@
 import sys 
 
 
-sys.path.append("/home/normal/code/uwr2")
+
 
 import copy
 import os 

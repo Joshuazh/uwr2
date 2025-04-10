@@ -19,3 +19,4 @@ sympy==1.13.3
 torch==2.5.1.post303
 torchquad==0.4.1
 uproot==5.5.2
+autoray>=0.6.0

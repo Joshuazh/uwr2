@@ -1,3 +1,4 @@
+import autoray as ar
 import scipy 
 import numpy as np 
 import numexpr as ne 
@@ -6,10 +7,9 @@ import logging
 from autoray import numpy as anp 
 import scipy.integrate 
 
-#from . import base 
 
-from .. import xptool 
 
+import autoray
 import math 
 
 
@@ -57,11 +57,11 @@ def integrate_gaus(sigma):
 
 #     is_float=isinstance(sigmas,(int,float))
 #     if is_float:
-#         sigmas=xptool.jnp.array([sigmas])
+#         sigmas=autoray.jnp.array([sigmas])
 #     else:
-#         is_cp=(xptool.get_array_module(sigmas) is xptool.cp)
+#         is_cp=(ar.infer_backend(sigmas) is ar.backend("cupy"))
 #         if is_cp:
-#             sigmas=xptool.asjnp(sigmas)
+#             sigmas=autoray.asjnp(sigmas)
 
 #     result=np.empty_like(sigmas)
 
@@ -100,7 +100,7 @@ def integrate_gaus(sigma):
 #     if is_float:
 #         return float(result[0])
 #     elif is_cp:
-#         return xptool.ascupy(result)
+#         return ar.to_backend(..., "cupy")(result)
 #     else:
 #         return result 
 
@@ -133,24 +133,6 @@ def multi(s_i,density,indexes_i,indexes_o,minlength=None,out=None):
 
     
 
-# if xp.cp is not None:
-#     _distance_cupy=xp.cp.ElementwiseKernel(
-#             'T ras1_rad, T decs1_rad, T ras2_rad, T decs2_rad',
-#             'float64 dr',
-#             '''
-#             dr=2*asin(sqrt(sin((decs1_rad-decs2_rad)/2)**2+cos(decs1_rad)*cos(decs2_rad)*sin((ras1_rad-ras2_rad)/2)**2));
-#             '''
-#             ,
-#             'distance'
-#         )
-
-if xptool.cp is  not None:
-    #@xptool.cp.fuse
-    def _distance_cupy(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
-        temp1=xptool.cp.sin((decs1_rad-decs2_rad)/2)
-        temp2=xptool.cp.sin((ras1_rad-ras2_rad)/2)
-        dr=2*xptool.cp.arcsin(xptool.cp.sqrt(temp1*temp1+xptool.cp.cos(decs1_rad)*xptool.cp.cos(decs2_rad)*temp2*temp2))
-        return dr
 
 def filter_by_distance(ras,decs,ra0,dec0,dr):
     r'''
@@ -165,7 +147,7 @@ def distance(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
     make sure, ras1_rad array-like
     '''
     
-    #xps=[xptool.get_array_module(ras1_rad),xptool.get_array_module(decs1_rad),xptool.get_array_module(ras2_rad),xptool.get_array_module(decs2_rad)]
+    #xps=[ar.infer_backend(ras1_rad),ar.infer_backend(decs1_rad),ar.infer_backend(ras2_rad),ar.infer_backend(decs2_rad)]
     #if all(xp is np for xp in xps):
     #if xp is np:
 
@@ -173,12 +155,12 @@ def distance(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
     # logger.debug(f"{type(ras1_rad)} {type(decs1_rad)} {type(ras2_rad)} {type(decs2_rad)}")
     
     
-    #if xptool.is_contain_cp(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
+    #if autoray.is_contain_cp(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
         #return 2*np.arcsin(np.sqrt(np.sin((decs1_rad-decs2_rad)/2)**2+np.cos(decs1_rad)*np.cos(decs2_rad)*np.sin((ras1_rad-ras2_rad)/2)**2))
-        # ras1_rad=xptool.ascupy(ras1_rad)
-        # ras2_rad=xptool.ascupy(ras2_rad)
-        # decs1_rad=xptool.ascupy(decs1_rad)
-        # decs2_rad=xptool.ascupy(decs2_rad)
+        # ras1_rad=ar.to_backend(..., "cupy")(ras1_rad)
+        # ras2_rad=ar.to_backend(..., "cupy")(ras2_rad)
+        # decs1_rad=ar.to_backend(..., "cupy")(decs1_rad)
+        # decs2_rad=ar.to_backend(..., "cupy")(decs2_rad)
     
     import autoray 
     backend=autoray.infer_backend(ras1_rad)
@@ -192,13 +174,7 @@ def distance(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
         #print("shape distance",drs.shape)
         # print("0 element",temp1.flatten()[0],temp2.flatten()[0],drs.flatten()[0])
         return drs
-    # elif backend=="cupy":
-    #     return _distance_cupy(ras1_rad,decs1_rad,ras2_rad,decs2_rad)
-    # elif backend=="numpy":
 
-    # else:
-    #     return 2*anp.arcsin(anp.sqrt(anp.sin((decs1_rad-decs2_rad)/2)**2+anp.cos(decs1_rad)*anp.cos(decs2_rad)*anp.sin((ras1_rad-ras2_rad)/2)**2))
-       
 
 
 def fast_cos(x):
