@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uwr"
-version = "2.0.0"
+version = "2.1.0b0"
 authors = [
   { name="Joshua", email="Joshua.zh@qq.com" },
 ]
@@ -32,5 +32,8 @@ exclude = ["uwr.util.src*"]  # empty by default
 [project.urls]
 #Homepage = "https://code.ihep.ac.cn/wcda_yao/uwr"
 #Issues = "https://code.ihep.ac.cn/wcda_yao/uwr/-/issues"
+
+[project.scripts]
+uwr = "uwr.bin.main:main"
 
 

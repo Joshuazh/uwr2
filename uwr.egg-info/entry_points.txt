@@ -1,0 +1,2 @@
+[console_scripts]
+uwr = uwr.bin.main:main

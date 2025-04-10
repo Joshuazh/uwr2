@@ -1,11 +1,12 @@
 #from . import base_dataset
 # from . import _dataset_hu
 # from . import _dataset_sed
-# from . import _dataset_grb
+
 # from . import _dataset_pse
 
 
 from ._data_hu import data_hu
+#from ._data_grb_not_finish import data_grb
 
 # from ._dataset_grb import dataset_grb
 # from ._dataset_sed import dataset_sed
@@ -66,12 +67,14 @@ class dataset_loader(object):
 
             if _type=="dataset_hu":
                 data=data_hu.from_dataset(indir)
-            elif _type=="dataset_sed":
-                data=data_sed.create_from_config(indir)
-            elif _type=="dataset_grb":
+            elif _type=="data_grb":
                 data=data_grb.create_from_config(indir)
-            elif _type=="dataset_pse":
-                data=data_pse.create_from_config(indir)
+
+            # elif _type=="dataset_sed":
+            #     data=data_sed.create_from_config(indir)
+            
+            # elif _type=="dataset_pse":
+            #     data=data_pse.create_from_config(indir)
             else:
                 logger.error(f"unknown type {_type}")
                 return None

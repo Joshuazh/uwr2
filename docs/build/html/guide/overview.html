@@ -167,7 +167,7 @@
 </div>
 <p>dataset_hu is a full-sky map with serveral observed-energy (or energy-dependent) segments. For memery saving, experimential data is loaded into disk after call dataset_hu.load with a dataset_hu.selector which define ROI (region of interest) and segments.</p>
 <p>For convinience, dataset_hu.load alao recognize a 3-length tuple, treating it as a circle region by (ra0, dec0, dr).</p>
-<p>After experimental data loaded, you can still call dataset_hu.copy with a dataset_hu.selector to create a new data objcect.</p>
+<p>After task data loaded, you can still call dataset_hu.copy with a dataset_hu.selector to create a new data objcect.</p>
 <p>Here we use only the data around Crab within <span class="math notranslate nohighlight">\(4\degree\)</span>. Do energy segmens selection and set a new dataset name.</p>
 <!-- The most common operation on dataset is region definition using class [dataset_hu.selector](../modules/datasets.rst#uwr.datasets.dataset_hu.selector) --><p>For LHAASO-WCDA data, we exclude the first energy segments</p>
 <div class="nbinput docutils container">

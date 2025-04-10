@@ -4,8 +4,8 @@ uwr/bin/test.py
 uwr/datasets/__init__.py
 uwr/datasets/_core.py
 uwr/datasets/_data_hu.py
-uwr/experimental/routine.py
-uwr/experimental/task.py
+uwr/task/routine.py
+uwr/task/task.py
 uwr/fitters/__init__.py
 uwr/fitters/_fitter.py
 uwr/models/__init__.py
