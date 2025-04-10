@@ -4,8 +4,6 @@
 # %%
 import sys 
 
-sys.path.append("/home/normal/codes/gamma_source/uwr_2.1")
-
 import copy
 import os 
  

@@ -25,3 +25,9 @@ support any 3-d (enregy, ra, dec) function model
 see ./docs/build/html/index.html, open it with browser
 
 
+
+env:
+
+uwr2: deploy 
+
+uwr2_dev: development

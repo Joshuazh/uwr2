@@ -8,8 +8,6 @@ import matplotlib.pyplot as plt
 import functools
 import scipy.special 
 
-#from .. import util
-from ..util import xptool 
 
 from .  import _core_model as _core_model
 from . import base_variable 
@@ -34,7 +32,7 @@ class const_sed(base):
 
     def flux(self,tevs,**kw):
         f0,=self._vas.get_output()
-        return xptool.get_array_module(tevs).full_like(tevs,fill_value=self.unit*f0)
+        return ar.infer_backend(tevs).full_like(tevs,fill_value=self.unit*f0)
         
 
 class powerlaw(base):
@@ -62,7 +60,7 @@ class powerlaw(base):
         return self.eval(tevs,f0,alpha)
         
         
-    #@functools.partial(xptool.jax.jit,static_argnums=(0,))
+    #@functools.partial(ar.backend("jax").jit,static_argnums=(0,))
     def eval(self,tevs,*args):
         f0,alpha=args     
         f0=self.unit*f0
@@ -78,7 +76,7 @@ class powerlaw(base):
         f0=self.unit*f0
         edge_r=edge_tevs/self.epiv
         
-        xp=xptool.get_array_module(edge_tevs)
+        xp=ar.infer_backend(edge_tevs)
         vs=xp.diff(edge_r**(1-alpha),axis=-1)
         #vs=np.diff(edge_r**(1-alpha))
         vs=vs*(self.epiv/(1-alpha)*f0)
@@ -140,7 +138,7 @@ class logparabola(base):
         elif beta<0:
                 temp1=-f0_scale*edge_tevs*(edge_tev_temp)**(-alpha-beta*np.log(edge_tev_temp))/(math.sqrt(-beta))
 
-                xp=xptool.get_array_module(edge_tevs)
+                xp=ar.infer_backend(edge_tevs)
                 if xp is np:
                     temp2=scipy.special.dawsn((-1+alpha+2*beta*np.log(edge_tev_temp))/(2*math.sqrt(-beta)))
                 else:
@@ -233,7 +231,6 @@ class powerecut(base):
     def flux(self,tevs,**kw):
         f0,alpha,ecut=self._vas.get_output()
         f0=self.unit*f0
-        xp=xptool.get_array_module(tevs)
         return f0*((tevs/self.epiv)**(-alpha)*anp.exp(-(tevs/ecut)))
 
 

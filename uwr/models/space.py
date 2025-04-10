@@ -25,7 +25,9 @@ base=_core_model.base_space
 
 class const_space(base):
     def flux(self,ras,decs,**kw):
-        return util.xptool.get_array_module(ras).ones_like(ras,shape=np.broadcast_shapes(np.shape(ras),np.shape(decs)))
+        shape=np.broadcast_shapes(np.shape(ras),np.shape(decs))
+        return anp.ones(shape,like=ras)
+        
     
 
 class base_special(base):
@@ -84,7 +86,7 @@ class point(base_special):
         out[sel]=v 
         return out
 
-        # xp=util.xptool.get_array_module(ras)
+
         # out=xp.zeros_like(ras)
         # sel=(ras==ra0)&(decs==dec0)
         # out[sel]=np.inf
@@ -322,10 +324,6 @@ class disk(base_special):
 
         drs=util.umath.distance(ras,decs,ra0,dec0)
         
-        #ddr=min(np.deg2rad(0.05),dr/4)
-        # ddr2=min(np.deg2rad(0.03),dr/6)**2
-        # threshold=util.xptool.get_array_module(ras).array([np.sqrt(dr**2-ddr2),dr,np.sqrt(dr**2+ddr2)])
-        
         
         if autoray.infer_backend(ras)=="torch":
             import torch 
@@ -337,7 +335,6 @@ class disk(base_special):
         return result
 
 
-        # xp=util.xptool.get_array_module(ras)
         
         # result=anp.empty_like(ras)
         # rout=dr+np.deg2rad(0.05)
@@ -357,7 +354,7 @@ class disk(base_special):
         # result[sel_mid]=(drs[sel_mid]-rin)*k
 
         # # ddr=min(np.deg2rad(0.03),dr/6)
-        # # threshold=util.xptool.get_array_module(ras).array([dr-ddr,dr,np.sqrt(2*dr**2-(dr-ddr)**2)])
+        # # threshold=autoray.infer_backend(ras).array([dr-ddr,dr,np.sqrt(2*dr**2-(dr-ddr)**2)])
 
         # # result=(drs[:,None]<threshold[None,:]).astype(np.float64).mean(axis=-1)*(1/(math.pi*dr**2))
 

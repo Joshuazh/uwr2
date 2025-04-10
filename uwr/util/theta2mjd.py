@@ -11,8 +11,6 @@ from astropy.coordinates import SkyCoord, EarthLocation, AltAz
 from astropy.coordinates.erfa_astrom import erfa_astrom, ErfaAstromInterpolator
 
 
-#from . import xptool 
-
 def distance(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
     '''
     make sure, ras1_rad array-like
@@ -64,7 +62,7 @@ class theta_mjd(object):
         '''
         calculate period from minimum zenith angle to thetas    
         '''
-        #xp=xptool.get_array_module(decs)
+        #xp=ar.infer_backend(decs)
         xp=anp 
         dra=2*xp.arcsin(xp.sqrt((xp.sin(thetas/2)**2-xp.sin((decs-self.lat_lhaaso)/2)**2)/(xp.cos(decs)*xp.cos(self.lat_lhaaso))))
         return dra/(2*math.pi)*self.mjd_ratio
@@ -77,7 +75,7 @@ class theta_mjd(object):
         if mjdend is None:
             mjdend=self.mjd0 
 
-        #xp=xptool.get_array_module(mjds)
+        #xp=ar.infer_backend(mjds)
         xp=anp 
         #in some case, avoiding precision problem
         # wrong !!!
@@ -101,13 +99,13 @@ class theta_mjd(object):
         '''
         output: 0, 2*math.pi
         '''
-        #xp=xptool.get_array_module(mjds)
+        #xp=ar.infer_backend(mjds)
         ras_lhaaso=2*math.pi/self.mjd_ratio*(mjds-self.mjd0)+self._raoffset_total
         ras_lhaaso=ras_lhaaso-np.floor(ras_lhaaso/(2*math.pi))*2*math.pi
         return ras_lhaaso
     
     def is_theta_possible(self,thetas,decs):
-        #xp=xptool.get_array_module(thetas)
+        #xp=ar.infer_backend(thetas)
         thetas_min=anp.abs(decs-self.lat_lhaaso)
         return thetas>thetas_min 
 
@@ -126,7 +124,7 @@ class theta_mjd(object):
         return thetas 
 
     def dtheta_dmjd(self,mjds,ras,decs):
-        #xp=xptool.get_array_module(mjds)
+        #xp=ar.infer_backend(mjds)
         xp=anp 
 
         ras_lhaaso=self.mjd2ralhaaso(mjds)
@@ -141,7 +139,7 @@ class theta_mjd(object):
         
 
     def theta2mjd(self,thetas,ras,decs):
-        #xp=xptool.get_array_module(thetas)
+        #xp=ar.infer_backend(thetas)
         xp=anp
         with anp.errstate(invalid="ignore"):
             ras_lhaaso=ras+2*xp.arcsin(xp.sqrt((xp.sin(thetas/2)**2-xp.sin((decs-self.lat_lhaaso)/2)**2)/(xp.cos(decs)*xp.cos(self.lat_lhaaso))))
@@ -154,7 +152,7 @@ class theta_mjd(object):
         '''
         dmjd/dtheta
         '''
-        #xp=xptool.get_array_module(thetas)
+        #xp=ar.infer_backend(thetas)
         xp=anp
         temp=(xp.cos(decs-self.lat_lhaaso)-xp.cos(thetas))*(xp.cos(decs+self.lat_lhaaso)+xp.cos(thetas))
 
@@ -321,8 +319,8 @@ class theta_mjd_grb(theta_mjd):
         '''
 
         np=anp 
-        #xp=xptool.get_array_module(thetas)
-        #thetas=xptool.asnumpy(thetas)
+        #xp=ar.infer_backend(thetas)
+        #thetas=ar.to_backend(..., "numpy")(thetas)
         #if xp is not np:
         #    thetas=thetas.get()
 

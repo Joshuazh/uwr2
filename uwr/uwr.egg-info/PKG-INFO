@@ -1,9 +1,0 @@
-Metadata-Version: 2.2
-Name: uwr
-Version: 2.0.0
-Summary: uwr, source analysis
-Author-email: Joshua <Joshua.zh@qq.com>
-Classifier: Programming Language :: Python :: 3
-Classifier: Operating System :: OS Independent
-Requires-Python: >=3.12
-Description-Content-Type: text/markdown

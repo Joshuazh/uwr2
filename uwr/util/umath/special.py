@@ -1,9 +1,7 @@
+import autoray as ar
 import scipy
 import scipy.special 
 import numpy as np 
-
-
-from .. import xptool 
 
 
 def i0e(xs):
@@ -22,7 +20,7 @@ def i0e(xs):
         exponentially scaled.
 
     """
-    xp=xptool.get_array_module(xs)
+    xp=ar.infer_backend(xs)
     if xp is not xp.cp:
         xscipy=xp.xscipy.get_array_module(xs)
         return xscipy.special.i0e(xs)

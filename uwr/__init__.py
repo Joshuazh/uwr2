@@ -1,30 +1,75 @@
-from . import util 
+import os 
 
-from . import datasets 
-from . import models 
+
+# 基础层：纯工具函数（无业务依赖）
+from .util import constants, py
+
+# 数据层：数据相关基础模块
+from . import datasets
+
+# 模型层：核心模型定义
+from .models import (
+    variable as v,
+    variable_expr,
+    variable_func,
+    point,
+    gaus,
+    ellipse,
+    disk,
+    powerlaw,
+    logparabola,
+    powerecut
+)
+
+# 服务层：高级功能模块
 from . import fitters
 from . import responses
 from . import visuals
-from . import task
-from . import test
 
-from .models import variable,variable_expr,variable_func
+# 实验层：开发中功能
+from . import experimental
 
-v=variable
+# 工具层：地理相关工具（最后导入）
+from .util import geo
 
-from .models import point,gaus,ellipse,disk,template,dust
-from .models import powerlaw,logparabola,powerecut
+# 模型子模块导入
+from .models import (
+    variable as v,
+    variable_expr,
+    variable_func,
+    point,
+    gaus,
+    ellipse,
+    disk,
+    powerlaw,
+    logparabola,
+    powerecut
+)
 
-from .fitters import fitter,cost_likelihood,cost_chi2 
+# 拟合器子模块导入
+from .fitters import (
+    fitter,
+    cost_likelihood,
+    cost_chi2
+)
 
-from .visuals import vis 
+# 可视化子模块导入
+from .visuals import vis as visualizer
 
 
-import logging 
-logger=logging.getLogger(__name__)
-import os 
+# 日志配置
+import logging
+logger = logging.getLogger(__name__)
 
-import json 
+# 初始化配置
+def configure_logging(level=logging.INFO):
+    """配置包级日志记录"""
+    handler = logging.StreamHandler()
+    formatter = logging.Formatter(
+        '%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
+    logger.setLevel(level)
 
 def list_datasets():
     return datasets.list_datasets()
@@ -72,10 +117,12 @@ def save(outfile,obj,**kw):
     return obj.save(outfile,**kw)
 
 
+# 依赖检查
 try:
-    from iminuit import Minuit 
-except:
-    pass 
+    from iminuit import Minuit
+except ImportError as e:
+    logger.error(f"Optional dependency missing: {e}. Some fitting features may be unavailable.")
+    Minuit = None  # 显式设置为None便于后续检查
 
 def vas_transfer(obj1,obj2):
     
@@ -113,7 +160,26 @@ def display(obj):
 #__all__ = ["dateset","dataset_hu"]
 #import dateset.dataset_hu as dataset_hu
 
-__all__=["load","save","get_datasets","variable","point","gaus","ellipse","disk","powerlaw","logparabola","powerecut","fitter","fitter_f0","cost_likelihood","cost_chi2","datasets","models","fitters","visuals","util","responses"]
+__all__ = [
+    # 核心功能
+    "load", "save", "get_datasets",
+    
+    # 模型
+    "v", "variable_expr", "variable_func",
+    "point", "gaus", "ellipse", "disk",
+    "powerlaw", "logparabola", "powerecut",
+    
+    # 拟合
+    "fitter", "cost_likelihood", "cost_chi2",
+    
+    # 可视化
+    "visualizer",
+    
+    # 主要模块
+    "datasets", "models", "fitters", 
+    "visuals", "util", "responses",
+    "tests"
+]
 
 # #__all__.extend(datasets.__all__)
 # __all__.extend(models.__all__)
