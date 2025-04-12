@@ -70,7 +70,5 @@ exclude = ["uwr.util.src*"]  # empty by default
 #Homepage = "https://code.ihep.ac.cn/wcda_yao/uwr"
 #Issues = "https://code.ihep.ac.cn/wcda_yao/uwr/-/issues"
 
-[project.scripts]
-uwr = "uwr.bin.main:main"
 
 

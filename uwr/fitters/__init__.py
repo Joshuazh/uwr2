@@ -7,7 +7,7 @@ from ._fitter import cost_likelihood
 #from ._fitter import cost_empty
 
 from ._fitter import fitter
-from ._fitter import fitter_f0 
+#from ._fitter import fitter_f0 
 #from ._fitter import fitter_f0
 #from ._fitter import fit_f0
 from .. import models

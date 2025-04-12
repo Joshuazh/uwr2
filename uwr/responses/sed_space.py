@@ -18,6 +18,7 @@ import math
 
 import functools
 
+import autoray
 from autoray import numpy as anp
 
 from .. import datasets
@@ -82,19 +83,25 @@ class sed_space(base):
 
         shape_sed=iergests.shape
         shape_obs=iergests.shape+ras.shape+decs.shape
-        if self.data._backend=="torch":
-            import torch 
-            result=torch.zeros(size=shape_obs,device=self.data._device)
-            result_sed=torch.empty(size=shape_sed,device=self.data._device)
-        else:
-            result=anp.zeros(shape=shape_obs,like=ras)
-            result_sed=anp.empty(shape=shape_sed,like=self.data._backend)
+
         
+        result=0 
+
         for m in ms:
             # energy
+            if self.data._backend=="torch":
+                import torch 
+                #result=torch.zeros(size=shape_obs,device=self.data._device)
+                result_sed=torch.empty(size=shape_sed,device=self.data._device)
+            else:
+                #result=anp.zeros(shape=shape_obs,like=ras)
+                result_sed=anp.empty(shape=shape_sed,like=self.data._backend)
+                
             for i in range(len(iergests)):
                 fun_integrate=functools.partial(self._fun_integrate_along_log10tev,m.m_sed.flux,iergests[i])                    
                 edges_log10tev=self._resp_list_edges_log10tev[i]
+                shape_temp=(1,)*len(shape_obs)+edges_log10tev.shape
+                edges_log10tev=edges_log10tev.reshape(shape_temp)
                 ksed=self._resp_list_ksed[i]
                 result_sed[i]=util.integrate.integrator.integrate(fun_integrate,edges_log10tev,ks=[ksed])
 
@@ -106,13 +113,89 @@ class sed_space(base):
                     result_space=self._space_convolve_numeric(m.m_space)
                 else:
                     result_space=self.space_convolve(m.m_space)
-
-            result_item=result_sed[:,None,None]*result_space
-            result+=result_item
-        
+    
+            #result=result+result_sed[:,None,None]*result_space
+            result+=(result_sed[:,None,None]*result_space)
+                    
         return result 
     
-            
+
+
+    def tev_percent(self,percent):
+        self._ini_fit()
+
+        iergests=self.data.iergests
+        ras=self.data.center_ra
+        decs=self.data.center_dec
+
+        if isinstance(self.model,models._core_model.model_sum):
+            ms=self.model._elements
+        else:
+            ms=[self.model]
+
+
+        result=0 
+
+        list_edges_log10tev=self._resp_list_edges_log10tev
+
+        if self.data._backend=="torch":
+            import torch
+            temps=[]
+            for i in range(len(iergests)):
+                temp=torch.linspace(list_edges_log10tev[i][0],list_edges_log10tev[i][-1],101,device=self.data.device)
+                temps.append(temp)
+            edges_log10tev=torch.stack(temps,axis=1)
+        else:
+            temps=[]
+            for i in range(len(iergests)):
+                temp=anp.linspace(list_edges_log10tev[i][0],list_edges_log10tev[i][-1],101,like=iergests)
+                temps.append(temp)
+            edges_log10tev=torch.stack(temps,axis=1)
+        
+        # shape ( ntev, nergest)
+        width_log10tev=anp.diff(edges_log10tev,axis=0)
+        log10tevs=width_log10tev/2+edges_log10tev[:-1,:]
+        
+        for m in ms:
+            # energy
+            if self.data._backend=="torch":
+                import torch 
+                result_sed=torch.empty_like(log10tevs,device=self.data._device)
+            else:
+                result_sed=anp.empty(log10tevs)
+        
+            result_sed=anp.empty_like(log10tevs)
+            for i in range(len(iergests)):
+                result_sed[:,i]=self._fun_integrate_along_log10tev(m.m_sed.flux,iergests[i],log10tevs[:,i])*width_log10tev[:,i]
+
+            # psf 
+            if not self.enable_psf: 
+                result_space=m.m_space.flux(ras,decs).sum()
+            else:
+                if self.force_numeric:
+                    result_space=self._space_convolve_numeric(m.m_space).sum()
+                else:
+                    result_space=self.space_convolve(m.m_space).sum()
+    
+            result+=(result_sed*result_space)
+
+        out=[]
+        result=autoray.to_numpy(result)
+        edges_log10tev=autoray.to_numpy(edges_log10tev)
+        
+        for i in range(len(iergests)):
+            hist=(result[:,i],edges_log10tev[:,i])
+            dist=scipy.stats.rv_histogram(hist,density=True)
+            out.append(dist.ppf(percent))
+        
+        if self.data._backend=="torch":
+            out=torch.tensor(out,dtype=torch.float32,device=self.data.device)
+        else:
+            out=anp.array(out)
+        out=10**out 
+        return out
+
+
     def _space_special_convolve(self,m_space):
         ras=self.data.center_ra
         decs=self.data.center_dec
@@ -222,48 +305,6 @@ class sed_space(base):
         return out 
 
 
-    def tev_percent(self,percent):
-        r'''
-        percent: must be float
-        '''
-
-        self._ini_fit()
-
-        iergests=self.data.iergests 
-        
-        nsegment=len(iergests)
-        # shape: (nsegment, 2)
-        edges_log10tev=self._resp_list_edges_log10tev
-
-        if isinstance(self.model,models._core_model.model_sum):
-            ms=self.model._elements
-        else:
-            ms=[self.model]
-
-        if self.data._backend=="torch":
-            import torch 
-            edges_log10tev=torch.linspace(edges_log10tev[:,0],edges_log10tev[:,1],100+1,device=self.data.device,axis=-1)
-            out=torch.empty_like(iergests,device=self.data.device)
-        else:
-            edges_log10tev=anp.linspace(edges_log10tev[:,0],edges_log10tev[:,1],100+1,axis=-1)
-            out=anp.empty_like(iergests)
-            
-        width_log10tevs=anp.diff(edges_log10tev,axis=-1)
-        log10tevs=width_log10tevs/2+edges_log10tev[:,:-1]
-        
-        
-        for ie in range(nsegment):
-            item_edge_log10tev=edges_log10tev[ie]
-            item_log10tevs=log10tevs[ie]
-            item_width_tev=anp.diff(10**item_edge_log10tev)
-            
-            for m in ms:
-                h1d_tev=self._response_energy(ie,item_log10tevs)*item_width_tev
-
-            dist=scipy.stats.rv_histogram((h1d_tev,item_edge_log10tev),density=False)
-            out[ie]=dist.ppf(percent)
-        
-        return out
 
     
     def _ini_fit(self):        
@@ -311,7 +352,7 @@ class sed_space(base):
                 temp=anp.nonzero(h1d)[0]
             index0,index1=temp[0],temp[-1]+1
             v=anp.array([edges_log10tev[index0],edges_log10tev[index1]],like=ras)
-            v=v.reshape(shape_temp)
+            #v=v.reshape(shape_temp)
             list_edges_log10tev.append(v)
             list_ksed.append(int((index1-index0)*self.ksed))
 

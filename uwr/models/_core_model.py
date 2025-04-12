@@ -161,10 +161,16 @@ class base_model(_base_model):
     def name(self,value):
         self._name=value
 
-    
+    def __radd__(self,other):
+        return self.__add__(other)
+        
     def __add__(self,other):
+        if other ==0:
+            return model_sum(self)
+
         if not isinstance(other,base_model):
             return  NotImplemented
+
         return model_sum(self,other)
 
     def __sub__(self,other):
@@ -484,7 +490,7 @@ class model_sum(model_expr):
         for m in models:
             if isinstance(m,model_sum):
                 ms.extend(m._elements)
-            elif isinstance:
+            elif isinstance(m,base_model):
                 ms.append(m)
 
         super().__init__(*ms)

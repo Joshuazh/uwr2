@@ -17,14 +17,9 @@ from .. import util
 import logging
 logger=logging.getLogger(__name__)
 
-
-
-
-
 class base_data(object):
     pass 
     
-
 class base_data_binned(base_data):
     def __init__(self) -> None:
         self._name="base_data"
@@ -203,7 +198,8 @@ class base_data_binned(base_data):
         r'''
         indexes behave like numpy.ndarray.__getitem__
         '''
-        obj=self.__class__()
+        # only for base_data_binned
+        obj=base_data_binned()
         obj._name=self.name
         obj._hnd_on=self.hnd_on[indexes]
         obj._hnd_bk=self.hnd_bk[indexes]
@@ -211,7 +207,7 @@ class base_data_binned(base_data):
             obj._hnd_bk_err2=self.hnd_bk_err2[indexes]
         if self._hnd_valid is not ...:
             obj._hnd_valid=self.hnd_valid[indexes]
-        obj._ibins=[item[indexes] for item in self.ibins]
+        obj._ibins=[item[indexes] for item in self._ibins]
         obj._backend=self._backend
         return obj
     

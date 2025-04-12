@@ -218,6 +218,7 @@ class space_convolution(object):
             return vs 
         elif self._detector=="km2a":
             sigmas2=self._fun_psf._fun_sigma2(iergest,decs)
+            volume=self._volume
             factor=1/(2*math.pi*sigmas2)*volume
             
             drs=umath.distance(ras,decs,ra0,dec0)
@@ -283,6 +284,7 @@ class space_convolution(object):
             ndim_space=len(np.broadcast_shapes(ras.shape,decs.shape))
             #ndim_sigma=len(sigmas2.shape)
             sigmas2=sigmas2[(...,)+(None,)*ndim_space]
+            zs=zs[(...,)+(None,)*ndim_space]
             ras=ras[(None,)+(...,)]
             decs=decs[(None,)+(...,)]
 

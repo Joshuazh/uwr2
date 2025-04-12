@@ -239,7 +239,7 @@ class ellipse(base_special):
         if not isinstance(ra0,(int,float)):
             ra0=ra0.item()
             dec0=dec0.item()
-            sigma=sigma.item()    
+  
         ra0,dec0=map(np.deg2rad,[ra0,dec0])    
         return ra0,dec0 
     
@@ -248,25 +248,51 @@ class ellipse(base_special):
         ra0,dec0,sigma1,sigma2,theta=map(lambda item:item/180*math.pi,[ra0,dec0,sigma1,sigma2,theta])
         #ra0,dec0,sigma1,sigma2,theta=map(np.deg2rad,[ra0,dec0,sigma1,sigma2,theta])
 
-        sigma1_square=sigma1*sigma1
-        sigma2_square=sigma2*sigma2
 
-        #rotate map
-        ras_old=ras
-        decs_old=decs
+        sigmax2=sigma1**2 
+        sigmay2=sigma2**2
 
-        v2=-anp.cos(decs_old)*anp.sin(ra0-ras_old)
-        v3=-anp.cos(decs_old)*anp.cos(ra0-ras_old)*anp.sin(dec0)+anp.cos(dec0)*anp.sin(decs_old)
-        #v2=cp.cos(-dec_rad)*cp.cos(decs_old)*cp.cos(ras_old)*cp.sin(-ra_rad)-cp.sin(-dec_rad)*cp.sin(decs_old)*cp.sin(-ra_rad)+cp.cos(decs_old)*cp.cos(-ra_rad)*cp.sin(ras_old)
-        #v3=cp.cos(decs_old)*cp.cos(ras_old)*cp.sin(-dec_rad)+cp.cos(-dec_rad)*cp.sin(decs_old)
-        decs_rad_new=anp.arcsin(v3)
-        ras_rad_new=anp.arcsin(v2/anp.cos(decs_rad_new))
+        factor=1/(2*math.pi*anp.sqrt(sigmax2*sigmay2))*zs
+        
+        dra=ras-ra0 
+        ddec=decs-dec0 
 
-        xs=ras_rad_new*anp.cos(theta)+anp.sin(theta)*decs_rad_new
-        ys=ras_rad_new*anp.sin(-theta)+anp.cos(theta)*decs_rad_new 
-        factor=1/(2*math.pi*anp.sqrt(sigma1*sigma2))
-        vs=factor*anp.exp(-0.5/sigma1_square*xs*xs-0.5/sigma2_square*ys*ys)   
+        dra2=dra**2 
+        ddec2=ddec**2
+        #draddec=dra*ddec 
+
+        #(simgax^2 Cos[theta]^2 + sigmay^2 Sin[theta]^2) xx^2
+        #(simgay^2 Cos[theta]^2 + sigmax^2 Sin[theta]^2) yy^2
+        fxx=sigmax2*anp.cos(theta)**2+sigmay2*anp.sin(theta)**2
+        fyy=sigmay2*anp.cos(theta)**2+sigmax2*anp.sin(theta)**2
+        fxy=anp.sin(2*theta)*(sigmay2-sigmax2)
+        
+        q2=fxx*dra2+fyy*ddec2+fxy*draddec
+        vs=anp.exp(-0.5*q2)*(factor)
+        
         return vs 
+
+
+
+        # sigma1_square=sigma1*sigma1
+        # sigma2_square=sigma2*sigma2
+
+        # #rotate map
+        # ras_old=ras
+        # decs_old=decs
+
+        # v2=-anp.cos(decs_old)*anp.sin(ra0-ras_old)
+        # v3=-anp.cos(decs_old)*anp.cos(ra0-ras_old)*anp.sin(dec0)+anp.cos(dec0)*anp.sin(decs_old)
+        # #v2=cp.cos(-dec_rad)*cp.cos(decs_old)*cp.cos(ras_old)*cp.sin(-ra_rad)-cp.sin(-dec_rad)*cp.sin(decs_old)*cp.sin(-ra_rad)+cp.cos(decs_old)*cp.cos(-ra_rad)*cp.sin(ras_old)
+        # #v3=cp.cos(decs_old)*cp.cos(ras_old)*cp.sin(-dec_rad)+cp.cos(-dec_rad)*cp.sin(decs_old)
+        # decs_rad_new=anp.arcsin(v3)
+        # ras_rad_new=anp.arcsin(v2/anp.cos(decs_rad_new))
+
+        # xs=ras_rad_new*anp.cos(theta)+anp.sin(theta)*decs_rad_new
+        # ys=ras_rad_new*anp.sin(-theta)+anp.cos(theta)*decs_rad_new 
+        # factor=1/(2*math.pi*anp.sqrt(sigma1*sigma2))
+        # vs=factor*anp.exp(-0.5/sigma1_square*xs*xs-0.5/sigma2_square*ys*ys)   
+        # return vs 
         
 
 class disk(base_special):
@@ -369,7 +395,7 @@ class template(base):
         
         kw.setdefault("infile",None)
         kw.setdefault("backend","torch")
-        kw.setdefault("device","cuda" if torch.cuda.is_available else "cpu")
+        kw.setdefault("device","cuda" if torch.cuda.is_available() else "cpu")
         
         super().__init__(**kw) 
 

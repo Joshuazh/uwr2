@@ -110,13 +110,27 @@ class data_hu(_core.base_data_binned):
         self._path=path
         #self._config=None
         
+
+        # managed by _load_config        
+
+        self._detector=None # "wcda" or "km2a"
+        # for wcda
+        self._detector_h1d_ra_lhaaso=None
+        self._detector_edge_ra_lhaaso=None 
+
+        # for km2a
+        self._detector_transit=None
+
+
         # bin width in space_obs
         # initialized in self._load_config
         self._config_nergest=None # integer
         self._config_nbin_ra=None # 2 pi
         self._config_nbin_dec=None # pi
         # self._ibins: [iergest,ra,dec], defined in _core.base
-        
+
+        # managed by _load_data
+        #         
         # selectors going to applied to  dataset in disk
         # circle_sel: [ra0,dec0,dr]
         # circle_del: [ra0,dec0,dr]
@@ -128,19 +142,12 @@ class data_hu(_core.base_data_binned):
             "iergest_sel":None,#list of integer
             "func_sel":None
         }
+
         # indicate whether the data is loaded and selected
         self._is_selected=False 
         # indicate whether the data need to be reloaded from disk
         self._is_include_changed=True
 
-        
-        self._detector=None # "wcda" or "km2a"
-        # for wcda
-        self._detector_h1d_ra_lhaaso=None
-        self._detector_edge_ra_lhaaso=None 
-
-        # for km2a
-        self._detector_transit=None
 
         self._load_config()
 
@@ -183,7 +190,10 @@ class data_hu(_core.base_data_binned):
 
         index_temp=self._ibins[1]# must be continuous
         if self._backend=="torch":
-            return copy.deepcopy(anp.linspace(0,2*np.pi,self._config_nbin_ra+1,like=self._backend,device=self._device)[index_temp[0]:index_temp[-1]+2])
+            try:
+                return copy.deepcopy(anp.linspace(0,2*np.pi,self._config_nbin_ra+1,like=self._backend,device=self._device)[index_temp[0]:index_temp[-1]+2])
+            except Exception as e:
+                print("hah")
         else:
             return copy.deepcopy(anp.linspace(0,2*np.pi,self._config_nbin_ra+1,like=self._backend)[index_temp[0]:index_temp[-1]+2])
 
@@ -225,8 +235,61 @@ class data_hu(_core.base_data_binned):
     
     def __getitem__(self, indexes):
         self._compress()
-        return super().__getitem__(indexes) 
-    
+        
+        indexes=tuple(slice(item,item+1,1)  if isinstance(item,int) else item for item in indexes)
+
+        # a optimized version campared to __getitem__ in _core.base
+        obj=self.__class__(self._path)
+        obj._name=self._name
+        
+        obj._selectors=copy.deepcopy(self._selectors)
+        obj._is_include_changed=self._is_include_changed
+        obj._is_selected=self._is_selected
+
+        obj._hnd_on=copy.deepcopy(self._hnd_on[indexes])
+        obj._hnd_bk=copy.deepcopy(self._hnd_bk[indexes])
+        if self._hnd_bk_err2 is not None:
+            obj._hnd_bk_err2=copy.deepcopy(self._hnd_bk_err2[indexes])
+        if self._hnd_valid is not ...:
+            obj._hnd_valid=copy.deepcopy(self._hnd_valid[indexes])
+        
+        def select_ibins(ibins_input,indexes_input):
+            ibins=copy.deepcopy(ibins_input)
+            indexes=list(indexes_input)
+            if len(indexes)==3:
+                self._ibins=[item[index] for item,index in zip(self._ibins,indexes)]
+            elif len(indexes)<3:
+                bins=copy.deepcopy(self._ibins)
+                bins_foward=[]
+                bins_backward=[]
+                indexes=list(indexes)
+                while len(indexes)>0:
+                    index=indexes.pop(0)
+                    if index is ...:
+                        break 
+                    else:
+                        bin=bins.pop(0)
+                        bins_foward.append(bin[index])
+                while len(indexes)>0:
+                    index=indexes.pop(-1)
+                    if index is ...:
+                        break 
+                    else:
+                        bin=bins.pop(-1)
+                        bins_backward.append(bin[index])
+
+                assert len(indexes)==0,f"something wrong {ibins_input} {indexes_input}"
+
+                ibins=bins_foward+bins+bins_backward
+
+                return copy.deepcopy(ibins)
+                
+        obj._ibins=select_ibins(self._ibins,indexes)
+        obj._backend=self._backend
+        return obj
+
+
+
     def copy(self):
         obj=super().copy()
         obj._config=self._config

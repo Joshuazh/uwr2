@@ -1,4 +1,4 @@
-from .dataset import convert_cmd
-from .analyse import analyse_cmd
+from .dataset_hu import convert_cmd
+from .analyse_hu import analyse_cmd
 
-__all__ = ['convert_cmd']
+__all__ = ['convert_cmd',"analyse_cmd"]

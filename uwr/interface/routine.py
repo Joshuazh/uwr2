@@ -12,19 +12,43 @@ class fitter_f0(object):
         
         # assert isinstance(model,models.base_model.sed_space), f"model must be sed_space {model}"
 
-        assert isinstance(data,datasets.base_dataset.base_data_binned), f"model must be instance of base_data_binned {data}"
+        assert isinstance(data,datasets._core.base_data_binned), f"model must be instance of base_data_binned {data}"
 
         self.model=copy.deepcopy(model)
         self.data=data 
         self.model_bk=copy.deepcopy(model_bk)
 
-    def _fit_f0_sed_space(self,name_f0,**kw):
+    def get_minuits(self,**kw):
+        data=self.data
+        model=self.model
+        model_bk=self.model_bk
+        ms=[]
+        if isinstance(self.model,models._core_model.sed_space) and isinstance(self.data,datasets.data_hu):
+            iergests=data.iergests 
+            for ibin in range(len(iergests)):
+                data_iter=data[ibin,...]
+                
+                c_iter=fitters.cost_likelihood(model,data_iter,model_bk=model_bk)
+                
+                m=fitters.fitter.get_minuit(c_iter)
+                ms.append(m)
+        else:
+            raise NotImplementedError
+        return ms 
 
+
+    def _fit_f0_sed_space(self,name_f0,**kw):
+        verbose=kw.pop('verbose',"info")
+
+        # for migrad
+        if verbose=="debug":
+            print_level=1
+        else:
+            print_level=0
+        
         data=self.data 
         model=self.model
         model_bk=self.model_bk
-
-        #tevs=self.c.r.tev_percent(0.5)
 
         tevs=[]
         vs=[]
@@ -32,21 +56,17 @@ class fitter_f0(object):
 
         # vs=np.empty_like(tevs)
         # verrs=np.empty_like(tevs)
-        
-        ibins=data.unique_iergest
-        
-        for ibin in (ibins):
-        #for i,(tev,ibin) in enumerate(zip(tevs,ibins)): 
-
-            select=data.selector(iergest_sel=np.array([ibin]))
-            data_iter=data.copy(select)
-
+        iergests=data.iergests 
+        for ibin in range(len(iergests)):
+            data_iter=data[ibin,...]
+            
             c_iter=fitters.cost_likelihood(model,data_iter,model_bk=model_bk)
             tev=c_iter.r.tev_percent(0.5)[0]
             
             logger.info(f"fit {model.name} with {data.name}, bin {ibin} @ {tev:.3f} TeV")
-            #c_iter=fitters.cost_likelihood(model,data_iter,responses.sed_space.sed_space)
+
             m=fitters.fitter.get_minuit(c_iter)
+            m.print_level=print_level
             m.fixed=True 
             m.fixed[name_f0]=False
             m.migrad(**kw)
@@ -57,25 +77,34 @@ class fitter_f0(object):
 
             ratio=(model.m_sed.flux(tevs=np.array([tev]))/model.m_sed.flux(tevs=np.array([model.epiv])))[0]
 
-            tevs.append(tev)
-            vs.append(v*ratio*model.unit)
-            verrs.append(verr*ratio*model.unit)
-        return np.asanyarray(tevs),np.asanyarray(vs),np.asanyarray(verrs)
+            tevs.append(float(tev))
+            vs.append(float(v*ratio*model.unit))
+            verrs.append(float(verr*ratio*model.unit))
+        
+        return tevs,vs,verrs
 
     def fit_f0(self,name_f0,**kw):
-        if isinstance(self.model,models._core_model.sed_space) and isinstance(self.data,datasets.dataset_hu):
-            return self._fit_f0_sed_space(name_f0,**kw)
-        elif isinstance(self.model,models._core_model.base_sed) and isinstance(self.data,datasets.dataset_sed):
-            logger.info("not tested")
-            return self._fit_f0_binned_data(name_f0,**kw)
-        elif isinstance(self.model,models._core_model.base_sed) and isinstance(self.data,datasets.dataset_grb):
-            
-            return self._fit_f0_binned_data(name_f0,**kw)
-        # elif isinstance(self.model,models.base_model.sed_time) and isinstance(self.data,datasets.dataset_grb):
+        #if isinstance(self.data,datasets.base_data_binned):
+            #if isinstance(self.data,datasets.data_hu):
+        if isinstance(self.data,datasets.data_hu):
+            if isinstance(self.model,models._core_model.sed_space):
+                return self._fit_f0_sed_space(name_f0,**kw)
+            elif isinstance(self.model,models._core_model.model_sum):
+                pass 
+        
+        return NotImplemented 
+
+        # elif isinstance(self.model,models._core_model.base_sed) and isinstance(self.data,datasets.dataset_sed):
         #     logger.info("not tested")
         #     return self._fit_f0_binned_data(name_f0,**kw)
-        else:
-            logger.error("input is unsupported")
+        # elif isinstance(self.model,models._core_model.base_sed) and isinstance(self.data,datasets.dataset_grb):
+            
+        #     return self._fit_f0_binned_data(name_f0,**kw)
+        # # elif isinstance(self.model,models.base_model.sed_time) and isinstance(self.data,datasets.dataset_grb):
+        # #     logger.info("not tested")
+        # #     return self._fit_f0_binned_data(name_f0,**kw)
+        # else:
+        #     logger.error("input is unsupported")
 
 
     def _fit_f0_binned_data(self,name_f0,**kw):
@@ -243,4 +272,4 @@ class fitter_f0(object):
 
             
             return tevs,vs,verrs
-        
+    

@@ -14,3 +14,5 @@ from .sed import powerlaw,logparabola,powerecut
 from ._core_model import load,base_model,model_expr,create
 
 #create=base_model.create
+def save(outfile,obj,**kw):
+    obj.save(outfile,**kw)
