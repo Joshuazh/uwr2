@@ -481,8 +481,9 @@ class data_hu(_core.base_data_binned):
         if (iergest<self._config_nergest).all():
             self._selectors["iergest_sel"]=iergest
         else:
-            logger.error(f"iergest must be in range (0,{self._config_nergest}), {iergest}")
-            return None
+            raise ValueError(f"iergest must be in range (0,{self._config_nergest}), {iergest}")
+            # logger.error(f"iergest must be in range (0,{self._config_nergest}), {iergest}")
+            # return None
 
     def add_circle_del(self,ra0,dec0,dr):
         self._is_selected=False

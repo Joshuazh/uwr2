@@ -8,6 +8,10 @@ import logging
 import copy 
 import click
 
+import autoray
+from autoray import numpy as anp
+
+
 logger=logging.getLogger(__name__)
 
 from IPython.display import display
@@ -86,23 +90,22 @@ class config_data(object):
 
         config_km2a=config.pop("KM2A")
         if data_km2a is not None:
-            if config_km2a.get("Active", 0) == 0:
+            if config_km2a.pop("Active", 0) == 0:
                 data_km2a=None 
             else:
-                imin,imax=config_km2a["NbinUsed"]
+                imin,imax=config_km2a.pop("NbinUsed")
                 nbin=int(round(imax-imin)/0.2)
                 ergests=np.linspace(imin,imax,nbin+1)
-                ergests=np.diff(ergests)/2+edge_ergests[0:-1]
-
+                ergests=np.diff(ergests)/2+ergests[:-1]
 
                 config_n=int(round((3.4-0.6)/0.2))
                 config_edge_ergest=np.linspace(0.6,3.4,config_n+1)
-                iergests=np.searchsorted(config_edge_ergest,ergests)
+                iergests=np.searchsorted(config_edge_ergest,ergests)-1
 
                 data_km2a.set_iergest(iergests)
 
-                assert config_km2a["ReBin"]["Active"] == 0, "only Active=0 supported yet"
-                config_km2a.pop("ReBin")
+                #assert config_km2a["ReBin"]["Active"] == 0, "only Active=0 supported yet"
+                #config_km2a.pop("ReBin")
                 assert config_km2a=={},f"{config_km2a}"
             
         assert config=={},f"{config}"
@@ -232,7 +235,6 @@ class config_model(object):
     def pop_diff(self):
         config_diff=self.config.pop("DGE")
         m_diff=self._pop_diff(config_diff)
-        assert config_diff=={}, f"config not regonized: {config_diff}"
         return m_diff 
 
     def pop_src(self):
@@ -299,6 +301,8 @@ class config_model(object):
         while name in config: 
             config_s=config.pop(name)
             m_source=config_model._pop_src(config_s)
+            if epiv>0:
+                m_source.epiv=epiv
             ms.append(m_source)
 
             i+=1
@@ -465,9 +469,6 @@ class tasks(object):
         r'''
         model,data
         '''
-        r'''
-        model,data
-        '''
         assert isinstance(model,models._core_model.model_sum), f"model must be model_sum, got {type(model)}"
         logger.info("assumping the first parameters of model_sed is flux")
 
@@ -477,16 +478,18 @@ class tasks(object):
         for i in range(n):
             model_item=model._elements[i]
             model_bk=sum(model._elements[:i]+model._elements[i+1:])
+            c=fitters.cost_likelihood(model,data,model_bk=model_bk)
+            excess=c.r.resp()[c.hnd_valid]
+            bks=c.bks
+            ons=c.ons
 
-            c=fitters.cost_likelihood(model_item,data,model_bk=model_bk)
-            m=fitters.get_minuit(c)
-            m.hesse()
-            chi2=m.fval
+            if c.r.data.backend=="torch":
+                ts=-2*(anp.sum(anp.xlogy(ons,bks/(bks+excess))+excess))
+            else:
+                ts=-2*(scipy.special.xlogy(ons,bks/(bks+excess))+excess).sum()
 
-            yield chi2
-
-        #     out[model_item.name]=chi2
-        # return out  
+            ts=autoray.to_numpy(ts).item()
+            yield ts
 
     @staticmethod
     def ts_bin(model,data,outpre=None):
@@ -502,21 +505,22 @@ class tasks(object):
         for i in range(n):
             model_item=model._elements[i]
             model_bk=sum(model._elements[:i]+model._elements[i+1:])
+            c=fitters.cost_likelihood(model,data,model_bk=model_bk)
 
-            out_item=[]
-            for ibin in range(len(data.iergests)):
-                data_item=data[ibin,:]
-                c=fitters.cost_likelihood(model_item,data_item,model_bk=model_bk)
-                m=fitters.get_minuit(c)
-                m.hesse()
-                chi2=m.fval
-                out_item.append(chi2)
+            hnd_excess=c.r.resp()
+            hnd_bk=c.r.data.hnd_bk +c.hnd_bk_from_model
+            hnd_on=c.r.data.hnd_on 
+
+            if c.r.data.backend=="torch":
+                ts=-2*(anp.sum(anp.xlogy(hnd_on,hnd_bk/(hnd_bk+hnd_excess))+hnd_excess,axis=(1,2)))
+            else:
+                ts=-2*(anp.sum(scipy.special.xlogy(hnd_on,hnd_bk/(hnd_bk+hnd_excess))+hnd_excess,axis=(1,2)))
             
-            yield out_item
+            ts=autoray.to_numpy(ts)
+            ts=ts.tolist()
+            yield ts
 
-        #     out[model_item.name]=out_item
 
-        # return out  
 
     @staticmethod
     def fluxul(model,data,cl=0.9,outpre=None):

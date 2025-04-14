@@ -154,10 +154,10 @@ def display(obj):
     else:
         return idisplay(obj)
         
+def plot(obj):
+    from .visuals import plot 
+    plot(obj)
 
-#dataset_hu=dataset.dataset_hu
-#__all__ = ["dateset","dataset_hu"]
-#import dateset.dataset_hu as dataset_hu
 
 __all__ = [
     # 核心功能

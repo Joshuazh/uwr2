@@ -188,7 +188,7 @@ def create_directory_structure(config, output_dir, copy_files=False, force=False
         }
     elif detector_type == 'km2a':
         config_json["simu"] = {
-            "sample": "crab",
+            "sample": "fullsky",
             "area": 3.14159265358979324e10
         }
     

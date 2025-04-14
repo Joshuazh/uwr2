@@ -36,10 +36,12 @@ from uwr.interface import config_hu
     help="KM2A数据集路径（可选）",
     default="") 
 @click.option('--force_transform', is_flag=True,help="根据配置文件生成数据集") 
+@click.option('--force_overwrite', default=False,
+    is_flag=True)
 @click.option('--verbose', default='info',
     type=click.Choice(['debug', 'info', 'warning', 'error']),
     help='日志详细级别')
-def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, force_transform,verbose):
+def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, force_transform,force_overwrite,verbose):
     try:
         # 配置rich-click
         click.rich_click.USE_RICH_MARKUP = True
@@ -48,7 +50,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
             "analyse_cmd": [
                 {"name": "核心参数", "options": ["infile_model", "infile_data", "outdir"]},
                 {"name": "数据集选项", "options": ["--dataset_wcda", "--dataset_km2a"]},
-                {"name": "高级选项", "options": ["--force_transform", "--verbose"]}
+                {"name": "高级选项", "options": ["--force_transform", "--force_overwrite","--verbose"]}
             ]
         }
 
@@ -74,21 +76,25 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
 
         # 参数校验
         if os.path.exists(outdir):
-            error_panel = Panel(
-                Columns([
-                    Text("⛔ 目录冲突", style="bold red"),
-                    Text(f"时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", style="dim"),
-                    Text(f"路径: [link file://{outdir}]{outdir}[/]", style="cyan")
-                ]),
-                title="[bold red]参数校验错误[/bold red]",
-                subtitle="请指定新的输出目录或使用 --force 覆盖",
-                style="red on black",
-                border_style="bright_red",
-                width=80
-            )
-            console.print(error_panel, soft_wrap=True)
-            raise click.Abort()
-        
+            if force_overwrite:
+                import shutil  
+                shutil.rmtree(outdir)
+            else:
+                error_panel = Panel(
+                    Columns([
+                        Text("⛔ 目录冲突", style="bold red"),
+                        Text(f"时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", style="dim"),
+                        Text(f"路径: [link file://{outdir}]{outdir}[/]", style="cyan")
+                    ]),
+                    title="[bold red]参数校验错误[/bold red]",
+                    subtitle="请指定新的输出目录或使用 --force 覆盖",
+                    style="red on black",
+                    border_style="bright_red",
+                    width=80
+                )
+                console.print(error_panel, soft_wrap=True)
+                raise click.Abort()
+            
         os.mkdir(outdir)
 
         # 文件日志配置 (标准格式)
@@ -214,7 +220,13 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
         # 构建模型
         model_diff = con_model.pop_diff()
         model_source = con_model.pop_src()
-        model = model_diff + model_source
+
+        if model_diff is None:
+            model=model_source
+        elif model_source is None:
+            model=model_diff+0
+        else:
+            model = model_diff + model_source
         
         # 设置输出目录
         outdir = outdir or con_data.workdir
@@ -250,12 +262,13 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                 if task_name=="fitting":   
                     # 原有fitting逻辑
                     if (data_wcda is not None) and (data_km2a is not None):
-                        model, _ = config_hu.tasks.fit((model, data_wcda), (model, data_km2a), outdir=outdir)
+                        model, _ = config_hu.tasks.fit((model, data_wcda), (model, data_km2a), outpre=outdir+"/fitting_")
                     elif data_wcda is not None:
                         model, = config_hu.tasks.fit((model, data_wcda), outpre=outdir+"/fitting_wcda_")
                     elif data_km2a is not None:
                         model, = config_hu.tasks.fit((model, data_km2a), outpre=outdir+"/fitting_km2a_")
-                        
+                    
+                    uwr.display()
                 elif task_name == "fluxpoint":
                     result["fluxpoint"] ={}
                     # 原有fluxpoint逻辑
@@ -370,7 +383,8 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
         )
         console.print(error_panel,soft_wrap=True)
         
-        if verbose == 'debug':
+        #if verbose == logging.DEBUG:
+        if True:
             import traceback
             from rich.syntax import Syntax
             tb = traceback.format_exc()
