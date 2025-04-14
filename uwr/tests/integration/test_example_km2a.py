@@ -2,7 +2,7 @@
 def test_m3d():
         
     import sys 
-    sys.path.append('/home/normal/code/uwr')
+    #sys.path.append('/home/normal/code/uwr')
 
 
     import uwr 
@@ -25,7 +25,8 @@ def test_m3d():
 
     data_km2a=uwr.load("km2a_20210720_20220930")
     data_km2a.add_circle_sel(*circle)
-    data_km2a.set_iergest([5,6,7,8,9,10,11,12,13])
+    #data_km2a.set_iergest([5,6,7,8,9,10,11,12,13])
+    data_km2a.set_iergest([4,5,6,7,8,9,10,11])
     # data_km2a.backend="torch"
     # data_km2a.device="cuda"
 
@@ -104,6 +105,9 @@ def test_m3d():
     m.migrad(ncall=10000)
     from IPython.display import display
     display(m)
+    outfile=__file__.replace(".py",".html")
+    with open(outfile) as fout:
+        fout.write(m.__repr_html__())
 
     # # %%
     # model
