@@ -1,0 +1,21 @@
+/old
+/uwr_test 
+/uwr/dataset_lib.zip 
+/uwr/dataset_lib
+/work
+
+# Python 编译文件
+*.py[cod]
+__pycache__/
+
+# 虚拟环境目录
+venv/
+.env/
+.venv/
+
+# 其他常见忽略项
+*.log
+*.swp
+*.swo
+.DS_Store
+.coverage
