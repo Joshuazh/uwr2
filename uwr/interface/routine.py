@@ -39,7 +39,7 @@ class fitter_f0(object):
         return ms 
 
 
-    def _fit_f0_sed_space(self,name_f0,**kw):
+    def _fit_f0_sed_space(self,name_f0,outpre=None,**kw):
         verbose=kw.pop('verbose',"info")
 
         # for migrad
@@ -74,8 +74,12 @@ class fitter_f0(object):
             m.fixed[name_f0]=False
             m.migrad(**kw)
             if not m.valid:
-                logger.error(f"fit not valid {ibin}  {tev}")
-            logger.debug(str(m))
+                logger.error(f"fit not valid, bin {ibin} @ {tev}")
+                
+            if outpre is not None:
+                with open(f"{outpre}_{name_f0}_{ibin}.html","w") as f:
+                    f.write(m._repr_html_())
+                
             v,verr=m.values[name_f0],m.errors[name_f0]
 
             ratio=(model.m_sed.flux(tevs=autoray.to_numpy(tev).reshape(-1))/model.m_sed.flux(tevs=autoray.to_numpy([model.epiv])))[0]
@@ -86,12 +90,12 @@ class fitter_f0(object):
         
         return tevs,vs,verrs
 
-    def fit_f0(self,name_f0,**kw):
+    def fit_f0(self,name_f0,outpre=None,**kw):
         #if isinstance(self.data,datasets.base_data_binned):
             #if isinstance(self.data,datasets.data_hu):
         if isinstance(self.data,datasets.data_hu):
             if isinstance(self.model,models._core_model.sed_space):
-                return self._fit_f0_sed_space(name_f0,**kw)
+                return self._fit_f0_sed_space(name_f0,outpre=outpre,**kw)
             elif isinstance(self.model,models._core_model.model_sum):
                 pass 
         
@@ -142,7 +146,7 @@ class fitter_f0(object):
             m.migrad(**kw) 
             
             if not m.valid:
-                logger.error(f"fit not valid {model} {data_iter}  {ibin}  {tev}")
+                logger.error(f"fit not valid {model} {data_iter}, bin {ibin} @ {tev}")
 
 
             logger.debug("\n"+str(m))
@@ -191,7 +195,7 @@ class fitter_f0(object):
                 if not m.valid:
                     logger.error(f"fit not valid {data_iter}  {i}")
 
-                logger.debug(str(m))
+                #logger.debug(str(m))
 
                 v,verr=m.values[name_f0],m.errors[name_f0]
                 ratio=(model.flux(tevs=tevs[i:i+2])/model.flux(tevs=np.array([model.epiv])))[0]

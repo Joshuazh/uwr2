@@ -88,7 +88,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                         Text(f"路径: [link file://{outdir}]{outdir}[/]", style="cyan")
                     ]),
                     title="[bold red]参数校验错误[/bold red]",
-                    subtitle="请指定新的输出目录或使用 --force 覆盖",
+                    subtitle="请指定新的输出目录或使用 --force_overwrite 覆盖",
                     style="red on black",
                     border_style="bright_red",
                     width=80
@@ -263,13 +263,12 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                 if task_name=="fitting":   
                     # 原有fitting逻辑
                     if (data_wcda is not None) and (data_km2a is not None):
-                        model, _ = config_hu.tasks.fit((model, data_wcda), (model, data_km2a), outpre=outdir+"/fitting_")
+                        model, _ = config_hu.tasks.fit((model, data_wcda), (model, data_km2a), outpre=outdir+"/fitting")
                     elif data_wcda is not None:
-                        model, = config_hu.tasks.fit((model, data_wcda), outpre=outdir+"/fitting_wcda_")
+                        model, = config_hu.tasks.fit((model, data_wcda), outpre=outdir+"/fitting_wcda")
                     elif data_km2a is not None:
-                        model, = config_hu.tasks.fit((model, data_km2a), outpre=outdir+"/fitting_km2a_")
+                        model, = config_hu.tasks.fit((model, data_km2a), outpre=outdir+"/fitting_km2a")
                     
-                    uwr.display()
                 elif task_name == "fluxpoint":
                     result["fluxpoint"] ={}
                     # 原有fluxpoint逻辑
@@ -278,7 +277,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_wcda is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.fit_flux(model, data_wcda)):
+                        for i,flux in enumerate(config_hu.tasks.fit_flux(model, data_wcda,outpre=outdir+"/fluxpoint_wcda")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -287,7 +286,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_km2a is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.fit_flux(model, data_km2a)):
+                        for i,flux in enumerate(config_hu.tasks.fit_flux(model, data_km2a,outpre=outdir+"/fluxpoint_km2a")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -302,7 +301,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_wcda is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.ts_src(model, data_wcda)):
+                        for i,flux in enumerate(config_hu.tasks.ts_src(model, data_wcda,outpre=outdir+"/ts_src_wcda")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -311,7 +310,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_km2a is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.ts_src(model, data_km2a)):
+                        for i,flux in enumerate(config_hu.tasks.ts_src(model, data_km2a,outpre=outdir+"/ts_src_km2a")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -327,7 +326,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_wcda is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.ts_bin(model, data_wcda)):
+                        for i,flux in enumerate(config_hu.tasks.ts_bin(model, data_wcda,outpre=outdir+"/ts_bin_wcda")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -336,7 +335,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_km2a is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.ts_bin(model, data_km2a)):
+                        for i,flux in enumerate(config_hu.tasks.ts_bin(model, data_km2a,outpre=outdir+"/ts_bin_km2a")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -351,7 +350,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_wcda is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.fluxul(model, data_wcda)):
+                        for i,flux in enumerate(config_hu.tasks.fluxul(model, data_wcda,outpre=outdir+"/fluxul_wcda")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -360,7 +359,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_km2a is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.fluxul(model, data_km2a)):
+                        for i,flux in enumerate(config_hu.tasks.fluxul(model, data_km2a,outpre=outdir+"/fluxul_km2a")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
