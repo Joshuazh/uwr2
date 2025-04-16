@@ -237,7 +237,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
         
 
             
-        logger.info("find task {con_data.task}")
+        logger.info(f"found task {con_data.task}")
 
         # 创建统一的进度条实例
         result={}
