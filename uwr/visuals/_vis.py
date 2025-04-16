@@ -501,7 +501,7 @@ class output(object):
             points.plot(**kw)       
 
             plt.savefig(f"{outpre}_sed.png")
-            logger.info(f"Saved SED plot to: {outpre}_sed.png")
+            logger.info(f"saved sed plot to: {outpre}_sed.png")
             plt.close() # Close the figure after saving
 
 
@@ -636,12 +636,12 @@ class output(object):
 
             # 1. Plot ON map    
             plt.figure(figsize=(10, 8))
-            plt.title(f"{plot_title_base} - ON Map")
+            plt.title(f"{plot_title_base} - on Map")
 
-            vis.plot_space(h2d_on_smooth, ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i],name=f"{plot_title_base} - ON Map", cmap='viridis')
+            vis.plot_space(h2d_on_smooth, ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i],name=f"{plot_title_base} - on Map", cmap='viridis')
             plt.savefig(f"{base_output_path}_on.png")
             plt.close()
-            logger.info(f"Saved ON map plot to: {base_output_path}_on.png")
+            logger.info(f"saved on map plot to: {base_output_path}_on.png")
 
             # 2. Plot bk map
             plt.figure(figsize=(10, 8))
@@ -658,7 +658,7 @@ class output(object):
             vis.plot_space(sig_map, ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i], name=f"{plot_title_base} - Significance (Li&Ma, alpha={alpha:.3f})", cmap='coolwarm')
             plt.savefig(f"{base_output_path}_significance.png")
             plt.close()
-            logger.info(f"Saved Significance map plot to: {base_output_path}_significance.png")
+            logger.info(f"saved significance map plot to: {base_output_path}_significance.png")
 
             # 4. Plot Significance Histogram
             plt.figure(figsize=(10, 8))
@@ -681,14 +681,14 @@ class output(object):
             
                 
                 plt.figure(figsize=(10, 8))
-                plt.title(f"{plot_title_base} - Residual Map (ON - alpha*BK - Model)")
+                plt.title(f"{plot_title_base} - Residual Map (on - alpha*bk - Model)")
                 res_lim = np.nanpercentile(np.abs(h2d_residual), 99) if np.any(np.isfinite(h2d_residual)) else 1.0
                 res_lim = max(res_lim, 0.1)
                 # Use plot_space with grid boundaries
-                vis.plot_space(h2d_residual,ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i], name=f"{plot_title_base} - Residual Map (ON - alpha*BK - Model)", cmap='coolwarm', vmin=-res_lim, vmax=res_lim)
+                vis.plot_space(h2d_residual,ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i], name=f"{plot_title_base} - Residual Map (on - bk - Model)", cmap='coolwarm', vmin=-res_lim, vmax=res_lim)
                 plt.savefig(f"{base_output_path}_residual.png")
                 plt.close()
-                logger.info(f"Saved Residual map plot to: {base_output_path}_residual.png")
+                logger.info(f"saved residual map plot to: {base_output_path}_residual.png")
 
                 # 6. Plot Residual Significance Map
                 # New background = BK + Model counts
@@ -701,7 +701,7 @@ class output(object):
                 vis.plot_space(resid_sig_map,ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i], name=f"{plot_title_base} - Residual Significance", cmap='coolwarm')
                 plt.savefig(f"{base_output_path}_residual_significance.png")
                 plt.close()
-                logger.info(f"Saved Residual Significance map plot to: {base_output_path}_residual_significance.png")
+                logger.info(f"saved residual significance map plot to: {base_output_path}_residual_significance.png")
 
                 # 7. Plot Residual Significance Histogram
                 plt.figure(figsize=(10, 8))
