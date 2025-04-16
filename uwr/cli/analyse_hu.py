@@ -59,7 +59,8 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
         
         logger = logging.getLogger(__name__)
         
-        console = Console( width=120)
+        #console = Console( width=120)
+        console = Console( )
         # 控制台日志配置 (Rich格式)
         rich_handler = RichHandler(
             console=console,
@@ -236,7 +237,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
         
 
             
-            
+        logger.info("find task {con_data.task}")
 
         # 创建统一的进度条实例
         result={}
