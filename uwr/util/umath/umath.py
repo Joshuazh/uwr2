@@ -4,6 +4,7 @@ import numpy as np
 import numexpr as ne 
 import warnings 
 import logging 
+import autoray
 from autoray import numpy as anp 
 import scipy.integrate 
 
@@ -16,6 +17,84 @@ import math
 
 logger=logging.getLogger(__name__)
 
+
+
+def calculate_significance(on_map, off_map,alpha):
+    """Basic significance calculation (Li & Ma formula 17). Needs verification."""
+    # Ensure inputs are numpy arrays
+    on_map = autoray.to_numpy(on_map).astype(np.float64)
+    off_map = autoray.to_numpy(off_map).astype(np.float64)
+
+    # Avoid division by zero or log(0) issues
+    on_safe = np.maximum(on_map, 1e-9)
+    off_safe = np.maximum(off_map, 1e-9)
+    alpha_safe = np.maximum(alpha, 1e-9)
+    total_safe = on_safe + off_safe
+
+    # Terms inside the logs
+    log_term1_arg = ( (1 + alpha_safe) / alpha_safe ) * ( on_safe / total_safe )
+    log_term2_arg = ( 1 + alpha_safe ) * ( off_safe / total_safe )
+
+    # Calculate log terms, handling potential negative arguments from numerical instability
+    log_term1 = np.log(np.maximum(log_term1_arg, 1e-9))
+    log_term2 = np.log(np.maximum(log_term2_arg, 1e-9))
+
+    significance_sq = 2 * (on_safe * log_term1 + off_safe * log_term2)
+
+    # Calculate significance, handling potential negative sqrt arguments
+    significance = np.sqrt(np.maximum(significance_sq, 0))
+
+    # Apply sign based on excess (ON - alpha * OFF)
+    significance *= np.sign(on_map - alpha_safe * off_map)
+
+    return significance
+
+
+def smooth(h2d,ramin,ramax,decmin,decmax,
+           radius,mode='gaus'):
+    '''
+    smooth a 2d histogram
+    h2d: 2d histogram
+    edge_x: x axis edge
+    edge_y: y axis edge
+    sig_x: sigma of x axis
+    sig_y: sigma of y axis
+    mode: gaus or boxcar
+    density: density of the kernel, default is 1.0
+    '''
+
+    dec0=decmin+(decmax-decmin)/2
+    width_ra=(ramax-ramin)/h2d.shape[0]
+    width_dec=(decmax-decmin)/h2d.shape[1]
+    sig_x=radius/math.cos(dec0)/width_ra
+    sig_y=radius/width_dec
+    if mode=='gaus':    
+        kernel=scipy.ndimage.gaussian_filter(h2d,sigma=(sig_x,sig_y),order=0)
+        return kernel
+    elif mode=='uniform':
+        # Use 'mirror' as 'const' might not be supported in all scipy versions
+        ### to do ++++++++++++++++++++++
+        # Create a disk-shaped kernel
+        kernel_size_x = max(3, int(sig_x * 2))
+        kernel_size_y = max(3, int(sig_y * 2))
+        # Make sure sizes are odd
+        kernel_size_x = kernel_size_x + 1 if kernel_size_x % 2 == 0 else kernel_size_x
+        kernel_size_y = kernel_size_y + 1 if kernel_size_y % 2 == 0 else kernel_size_y
+        center_x = kernel_size_x // 2
+        center_y = kernel_size_y // 2
+        y, x = np.ogrid[-center_y:kernel_size_y-center_y, -center_x:kernel_size_x-center_x]
+        # Create elliptical mask to account for different scales in RA and Dec
+        disk_mask = (x*x/center_x**2 + y*y/center_y**2) <= 1.0
+        disk_kernel = np.zeros((kernel_size_y, kernel_size_x))
+        disk_kernel[disk_mask] = 1.0
+        # Normalize the kernel
+        disk_kernel = disk_kernel / np.sum(disk_kernel)
+        # Apply the convolution
+        return scipy.ndimage.convolve(h2d, disk_kernel, mode='constant')
+
+    else:
+        return ValueError("mode should be gaus or boxcar")
+    
 
 def integrate_gaus(sigma):
     return 2*math.pi*sigma**2

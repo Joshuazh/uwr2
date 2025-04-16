@@ -6,6 +6,7 @@
         "elements": [
             {
                 "__class__.__name__": "sed_space",
+                "name":"crab",
                 "elements": [
                     {
                         "__class__.__name__": "logparabola",

@@ -1,6 +1,8 @@
 import copy 
 import numpy as np 
 import logging
+import autoray
+
 
 logger=logging.getLogger(__name__)
 
@@ -63,6 +65,7 @@ class fitter_f0(object):
             c_iter=fitters.cost_likelihood(model,data_iter,model_bk=model_bk)
             tev=c_iter.r.tev_percent(0.5)[0]
             
+            
             logger.info(f"fit {model.name} with {data.name}, bin {ibin} @ {tev:.3f} TeV")
 
             m=fitters.fitter.get_minuit(c_iter)
@@ -75,7 +78,7 @@ class fitter_f0(object):
             logger.debug(str(m))
             v,verr=m.values[name_f0],m.errors[name_f0]
 
-            ratio=(model.m_sed.flux(tevs=np.array([tev]))/model.m_sed.flux(tevs=np.array([model.epiv])))[0]
+            ratio=(model.m_sed.flux(tevs=autoray.to_numpy(tev).reshape(-1))/model.m_sed.flux(tevs=autoray.to_numpy([model.epiv])))[0]
 
             tevs.append(float(tev))
             vs.append(float(v*ratio*model.unit))

@@ -1,6 +1,6 @@
 from abc import ABC,abstractmethod
 import copy
-
+import os 
 import uproot 
 from autoray import numpy as anp
 import numpy as np 
@@ -103,7 +103,7 @@ class data_hu(_core.base_data_binned):
 
     def __init__(self,path):
         super().__init__()
-        self._name="data"
+        self._name=os.path.basename(path)
 
         
         # config in ./config.json
@@ -289,19 +289,6 @@ class data_hu(_core.base_data_binned):
         return obj
 
 
-
-    def copy(self):
-        obj=super().copy()
-        obj._config=self._config
-        obj._config_nergest=self._config_nergest
-        obj._config_nbin_ra=self._config_nbin_ra
-        obj._config_nbin_dec=self._config_nbin_dec
-        obj._selectors=copy.copy(self._selectors)
-        obj._is_selected=self._is_selected
-        return obj
-
-
-
     '''below is new created function'''
     
     @property
@@ -318,7 +305,7 @@ class data_hu(_core.base_data_binned):
         self._config=config 
         if "alpha_bk" not in self._config:
             self._config["alpha_bk"]=0
-            logger.info("alpha_bk is not set, set to 0")
+            logger.debug("alpha_bk is not set, set to 0")
         
         infile=self._path+"/data.root"
         with uproot.open(infile) as fin:

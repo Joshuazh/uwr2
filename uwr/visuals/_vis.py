@@ -1,4 +1,3 @@
-
 import ROOT
 #ROOT.SetBatch(1)
 import matplotlib 
@@ -10,14 +9,22 @@ import math
 import sympy 
 
 import  numpy as np 
-import copy 
-import json 
+import copy
+import json
+import os
+
+import autoray
+from autoray import numpy as anp 
 
 from .. import models
 from .. import fitters
 from .. import datasets
-from .. import util 
+from .. import util
 from ..util import roottool
+from ..interface import routine
+
+# Explicitly import model_sum and sed_space from their source file
+from uwr.models._core_model import model_sum, sed_space
 
 
 import logging
@@ -36,100 +43,36 @@ class vis(object):
         elif isinstance(model,models.sed.base):
             return curve_sed(model)
         
-
-        # if isinstance(model,models.sed.powerlaw):
-        #     f0,alpha=model.vas.get_output()
-        #     f0_err,alpha_err=model.vas.get_errors()
-        #     return powerlaw(model.name,values=dict(f0=f0*model.unit,alpha=alpha,epiv=model.epiv),errors=dict(f0=f0_err*model.unit,alpha=alpha_err))
-                            
-        # elif isinstance(model,models.sed.logparabola):
-        #     f0,alpha,beta=model.vas.get_output()
-        #     f0_err,alpha_err,beta_err=model.vas.get_errors()
-
-        #     return logparabola(model.name,values=dict(f0=f0*model.unit,alpha=alpha,beta=beta,epiv=model.epiv),errors=dict(f0=f0_err*model.unit,alpha=alpha_err,beta=beta_err))
-        # # elif isinstance(model,models.sed.log10parabola):
-        # #     f0,alpha,beta=model.vas.get_output()
-        # #     return log10parabola(model.name,f0=f0*model.unit,alpha=alpha,beta=beta,epiv=model.epiv)
-        # elif isinstance(model,models.sed.powerecut):
-        #     f0,alpha,ecut=model.vas.get_output()
-        #     f0_err,alpha_err,ecut_err=model.vas.get_errors()
-        #     #return powerecut(model.name,f0=f0*model.unit,alpha=alpha,ecut=ecut,epiv=model.epiv)
-        #     return powerecut(model.name,values=dict(f0=f0*model.unit,alpha=alpha,beta=beta,epiv=model.epiv),errors=dict(f0=f0_err*model.unit,alpha=alpha_err,ecut=ecut_err))
-        
         logger.error(f"model is unsupported {model}")
         return None
 
     @staticmethod
     def get_points(model,data,name_f0):
-        tevs,fs,fs_err=fitters.fit_f0(model,data,name_f0=name_f0)
-        # c=fitters.cost_likelihood(model,data)
-        # f=fitters.fitter_f0(c)
-        # tevs,fs,fs_err=.fit_f0(name_f0)
-        
+        tool=routine.fitter_f0(model,data)
+        tevs,fs,fs_err=tool.fit_f0(name_f0=name_f0)
         return points(name=model.name+"_"+data.name,tevs=tevs,fs=fs,fs_err=fs_err)
     
-
-
-    # def get_h2d(ras,decs,width_ra,width_dec,weights=1,extend=0):
-    #     '''
-    #     extent, unit: rad
-    #     '''
-
-    #     #ras=self.ras[iergest]
-    #     #decs=self.decs[iergest]
-    #     #bk=self.bks[iergest]
-        
-    #     #ywidth=math.pi/nbin_dec
-    #     ywidth=width_dec 
-    #     ymin=float(np.min(decs)-ywidth/2)
-    #     ymax=float(np.max(decs)+ywidth/2)
-    #     ratio=1/min(np.cos(ymin),np.cos(ymax))
-    #     yextend=int(np.round(extend/ywidth))*ywidth
-    #     ymin-=yextend
-    #     ymax+=yextend 
-
-    #     nbiny=int(np.round((ymax-ymin)/ywidth))
-
-    #     #xwidth=2*math.pi/nbin_ra
-    #     xwidth=width_ra
-    #     xmin=float(np.min(ras))
-    #     xmax=float(np.max(ras))
-
-    #     if xmax-xmin>math.pi:
-    #         ras[ras>math.pi]=ras[ras>math.pi]-2*math.pi
-    #         xmin=float(np.min(ras))
-    #         xmax=float(np.max(ras))
-
-    #     xmin-=xwidth/2
-    #     xmax+=xwidth/2
-    #     # xmin=float(np.min(ras)-xwidth/2)
-    #     # xmax=float(np.max(ras)+xwidth/2)
-
-    #     xextend=int(np.round(extend/xwidth))*xwidth
-    #     xmin-=xextend*ratio
-    #     xmax+=xextend*ratio
-    #     nbinx=int(np.round((xmax-xmin)/xwidth))
-        
-    #     if isinstance(weights,int) and weights==1:
-    #     #if weights==1:
-    #         h2d,edge_ra,edge_dec=np.histogram2d(ras,decs,bins=[nbinx,nbiny],range=[[xmin,xmax],[ymin,ymax]])
-    #     else:
-    #         h2d,edge_ra,edge_dec=np.histogram2d(ras,decs,weights=weights,bins=[nbinx,nbiny],range=[[xmin,xmax],[ymin,ymax]])
-    #     return h2d,edge_ra,edge_dec
-    
-
     @staticmethod 
-    def plot_space(h2d,ramin,ramax,decmin,decmax,library="ccrs",**kw):
+    def plot_space(h2d,ramin,ramax,decmin,decmax,h2d_valid=None,library="ccrs",**kw):
         '''
         library: "ccrs"|"ROOT"
         '''
         name=kw.pop("name","")
         ax=kw.pop("ax",None)
+        
+        h2d=autoray.to_numpy(h2d)
+        if h2d_valid is not None:
+            h2d_valid=autoray.to_numpy(h2d_valid)
+            h2d=np.ma.array(h2d,mask=~h2d_valid)
+
+        ramax=autoray.to_numpy(ramax)
+        ramin=autoray.to_numpy(ramin)
+        decmax=autoray.to_numpy(decmax)
+        decmin=autoray.to_numpy(decmin)
 
         if library not in ["ccrs","ROOT"]:
             logger.error(f"library {library} is unsupported, assumed to be ROOT")
             library="ROOT"
-
 
         if library=="ccrs":  
             class tick(matplotlib.ticker.Formatter ):
@@ -159,13 +102,12 @@ class vis(object):
                     ymax_plot=ymax+ymore
 
             ax.set_extent([np.rad2deg(xmin),np.rad2deg(xmax),np.rad2deg(ymin_plot),np.rad2deg(ymax_plot)],crs=ccrs.PlateCarree())
-            #ax.set_extent([np.rad2deg(xmin),np.rad2deg(xmax),np.rad2deg(ymin),np.rad2deg(ymax)],crs=ccrs.PlateCarree())
             pic=ax.imshow(h2d.T,extent=[np.rad2deg(xmin),np.rad2deg(xmax),np.rad2deg(ymin),np.rad2deg(ymax)],origin='lower',transform=ccrs.PlateCarree(),cmap='jet')
             f=plt.gcf()
             f.colorbar(pic)
 
             ax.gridlines(draw_labels=True,xformatter=tick(),yformatter=tick())
-            ax.set_title(name)
+            ax.set_title(name, pad=20)
             return ax 
        
         elif library=="ROOT":
@@ -173,10 +115,6 @@ class vis(object):
             h2.SetStats(0)
             h2.SetNameTitle(f"h2_{name}",name)
 
-            #h2=ROOT.TH2D(name,name,h2d.shape[0],ramin,ramax,h2d.shape[1],decmin,decmax)
-            
-            #h2.SetContent(h2d)
-            #h2d=ROOT.TH2D(h2d)
             h2.GetXaxis().SetTitle("ra [deg]")
             h2.GetYaxis().SetTitle("dec [deg]")
             h2.Draw("colz")
@@ -184,169 +122,30 @@ class vis(object):
             ROOT.gPad.Draw()
             return ROOT.gPad
 
-
-
     @staticmethod
-    def plot_model(model,**kw):
-        '''
-        data
-        ramin,ramax,decmin,decmax
-        name,
-        library="ccrs"|"ROOT"
-        '''
-        if isinstance(model,models.space.base):
-            ramin=kw.pop("ramin",None)
-            ramax=kw.pop("ramax",None)
-            decmin=kw.pop("decmin",None)
-            decmax=kw.pop("decmax",None)
-
-            if any(map(lambda item:item is None,[ramin,ramax,decmin,decmax])):
-                if data is not None:
-                    ramin=np.min(data.center_ra)
-                    ramax=np.max(data.center_ra)
-                    decmin=np.min(data.center_dec)
-                    decmax=np.max(data.center_dec)
-                else:
-                    raise ValueError("ramin,ramax,decmin,decmax are None")
-                
-            ras,decs=np.meshgrid(np.linspace(ramin,ramax,100+1),np.linspace(decmin,decmax,100+1),indexing="ij")
-            fs=model.flux(ras,decs)
-            vis.plot_space(fs,ramin,ramax,decmin,decmax,**kw)
-
-            # h2=ROOT.TH2D(model.name,model.name,100,np.rad2deg(ramin),np.rad2deg(ramax),100,np.rad2deg(decmin),np.rad2deg(decmax))
-            # h2.SetContent(fs)
-            # h2.GetXaxis().SetTitle("ra [deg]")
-            # h2.GetYaxis().SetTitle("dec [deg]")
-            # h2.Draw("colz")
-            # ROOT.gPad.Draw()
-            # return h2 
-        
-        elif isinstance(model,models.sed.base):
-            s=vis.get_sed(model)
-            s.plot(**kw)
-            data=kw.pop("data",None)
-            if data is not None:
-                points=vis.get_points(model,data,model.vas.get_names()[0])
-                points.plot(**kw)
-            
-            else:
-                logger.error("data is None")
-        
-        # elif isinstance(model,models.sed_space.base):
-        #     logger.info("create new axes")
-        #     fig,axs=plt.subplots(1,2,figsize=(12,6))
-        #     axs[0].set_title("sed")
-        #     vis.plot_model(model.m_sed,data=data,**kw)
-        #     axs[1].set_title("space")
-        #     vis.plot_model(model.m_space,data=data,**kw)
-        else:
-            #return NotImplemented
-            raise NotImplementedError("model is unsupported")
+    def plot_model_sed(model,**kw):
+        s=vis.get_sed(model)
+        # 只保留sed绘图需要的参数
+        sed_kw = {
+            'tev_power': kw.get('tev_power', 2),
+            'line': kw.get('line', True),
+            'band': kw.get('band', True),
+            'ax': kw.get('ax', None),
+            'tev_min': kw.get('tev_min', None),
+            'tev_max': kw.get('tev_max', None)
+        }
+        ax = s.plot(**sed_kw)  # 仅传递必要参数
+        # data = kw.pop("data", None)
+        # if data is not None:
+        #     points=vis.get_points(model,data,model.vas.get_names()[0])
+        #     points.plot(**kw)        
+        # else:
+        #     logger.info("no flux ploted as data is None")
+        return ax
 
 
             
-
-        
-    @staticmethod
-    def plot(obj,*args,**kw):
-        if isinstance(obj,models._core_model.base_model):
-            vis.plot_model(obj,*args,**kw)
-        else:
-            logger.error("unsupported")
-        return None 
-
-
-        # model_input=copy.deepcopy(model)
-        
-
-        # if isinstance(model,models.sed.base):
-            
-        #     #epiv=model.epiv 
-
-        #     if data is not None:
-        #         fit=fitters.fitter((model_input,data))
-        #         tev_min=fit.tev_percent(0.1)[0]
-        #         tev_max=fit.tev_percent(0.9)[-1]
-        #         tevs=fit.tev_percent(0.5)
-
-        #         fit=fitters.fitter_f0((model_input,data))
-        #         fs,fs_err=fit.fit()
-                
-        #         plt.errorbar(tevs,fs*tevs**2,yerr=fs_err*tevs**2,label=model.name+"_"+data.name,marker="o",ls="")
-
-
-        #     if tev_min is None:
-        #         tev_min,tev_max=1/3,30
-
-
-        #     tevs=np.logspace(np.log10(tev_min),np.log10(tev_max),101)
-
-        #     #model.epiv=epiv
-        #     #fit=fitters.fitter((model,data))
-        #     #fit.fit()
-
-        #     fs=model.flux(tevs)
-        #     plt.plot(tevs,fs*tevs**2,label=model.name)
-            
-                
-        #     plt.xscale("log")
-        #     plt.yscale("log")
-        #     plt.ylabel(r"$F\ {\rm [\frac{TeV}{cm^2 s}]}$")
-        #     plt.xlabel(r"$E\ {\rm [TeV]}$")
-        #     plt.legend()
-        #     plt.grid(which="both",ls="--")
-
     
-        # return plt.gca()
-    
-
-            
-            
-
-
-    # @staticmethod
-    # def draw_sed(model,tev_min=1,tev_max=30,tev_power=2):
-    #     if isinstance(model,models.sed.base):
-    #         tevs=np.logspace(np.log10(tev_min),np.log10(tev_max),100)
-    #         fs=model.flux(tevs)
-    #         plt.plot(tevs,fs*tevs**tev_power,label=model.name)
-    #         plt.xscale("log")
-    #         plt.yscale("log")
-    #         if tev_power ==2:
-    #             plt.ylabel(r"$F\ {\rm [\frac{TeV}{cm^2 s}]}$")
-    #         else:
-    #             plt.ylabel(r"$F\ {\rm [\frac{TeV^{"+str(tev_power-1)+"}}{cm^2 s}]}$")
-    #         plt.xlabel(r"$E\ {\rm [TeV]}$")
-    #         plt.legend()
-    #         plt.grid(which="both",ls="--")
-        
-    #     return tevs,fs
-        
-    
-    # @staticmethod
-    # def draw_points(model,data,tev_power=2):
-    #     model_input=copy.deepcopy(model)
-    #     fit=fitters.fitter_f0((model_input,data))
-    #     fs,fs_err=fit.fit()
-    #     tevs=fit.tev_percent(0.5)
-    #     plt.errorbar(tevs,fs*tevs**tev_power,yerr=fs_err*tevs**2,label=model.name+"_"+data.name,marker="o",ls="")
-
-    #     plt.xscale("log")
-    #     plt.yscale("log")
-    #     if tev_power ==2:
-    #         plt.ylabel(r"$F\ {\rm [\frac{TeV}{cm^2 s}]}$")
-    #     else:
-    #         plt.ylabel(r"$F\ {\rm [\frac{TeV^{"+str(tev_power-1)+"}}{cm^2 s}]}$")
-    #     plt.xlabel(r"$E\ {\rm [TeV]}$")
-    #     plt.legend()
-    #     plt.grid(which="both",ls="--")
-    
-    #     return tevs,fs,fs_err 
-    
-
-
-
-
 class points_hu(object):
     def __init__(self,name,tevs,fs,fs_err,nwcda):
         self.name=name 
@@ -369,9 +168,9 @@ class points_hu(object):
 class points(object):
     def __init__(self,name,tevs,fs,fs_err):
         self.name=name 
-        self.tevs=tevs
-        self.fs=fs 
-        self.fs_err=fs_err 
+        self.tevs=autoray.to_numpy(tevs)
+        self.fs=autoray.to_numpy(fs )
+        self.fs_err=autoray.to_numpy(fs_err )
         
     
     def plot(self,ax=None,tev_power=2,**kw):
@@ -491,19 +290,20 @@ class curve(object):
 
         if not is_ax:
             ax.legend()
-
+        # Return the axes object
+        return ax
 
     def plot_line(self,**kw):
         kw["band"]=False
         kw["line"]=True
-        self.plot(**kw)
-
+        # Return the axes object from plot
+        return self.plot(**kw)
 
     def plot_band(self,**kw):
         kw["band"]=True 
         kw["line"]=False
-        self.plot(**kw)
-
+        # Return the axes object from plot
+        return self.plot(**kw)
 
     def __truediv__(self,other):
         return curve_div(self,other)
@@ -663,9 +463,283 @@ class powerecut(formula):
         super().__init__(name=name,formula="f0*(tev/epiv)**(-alpha)*exp(-tev/ecut)",**kw)
         
 
+class output(object):    
+    @staticmethod
+    def draw_model(model,outpre,library="matplotlib",data=None,ramin=None,ramax=None,decmin=None,decmax=None,**kw):
+        '''
+        data: region, for space plot
+        ramin,ramax,decmin,decmax
+        name,
+        library="ccrs"|"ROOT"
+        '''
+        # Get data at the beginning to make it available in all branches
+        if library!="matplotlib":
+            logger.warning(f"library {library} is unsupported, only matplotlib is supported")
+            library="matplotlib"
 
-def plot(model):
-    vis.plot_model(model)
+        if data is not None:
+            assert isinstance(data,datasets._core.base_data_binned), f"data must be instance of base_data_binned {data}"
+
+        # Add block to handle model_sum *before* sed.base (corrected name)
+        if isinstance(model, model_sum):
+            # Try plotting each component
+            for i, element in enumerate(model.elements):
+                output.draw_model(element, outpre=f"{outpre}_{element.name}", data=data, **kw)
+            return None
+
+        elif isinstance(model,models.sed.base):
+
+
+            return None # Return None as plots are saved internally
+        
+        # Handle sed_space by plotting SED and Space components separately
+        elif isinstance(model, sed_space): # Use the imported sed_space class
+            
+            logger.info(f"Plotting sed_space model: {model.name}")
+            vis.plot_model_sed(model,data=data,**kw)
+            points=vis.get_points(model,data,model.vas.get_names()[0])
+            points.plot(**kw)       
+
+            plt.savefig(f"{outpre}_sed.png")
+            logger.info(f"Saved SED plot to: {outpre}_sed.png")
+            plt.close() # Close the figure after saving
+
+
+            #output.draw_model(model.m_sed, outpre=f"{outpre}", data=data, **kw)
+            kw_space=kw.copy() 
+            kw_space.update({
+                "ramin": ramin,
+                "ramax": ramax,
+                "decmin": decmin,
+                "decmax": decmax,
+            })
+            output.draw_model(model.m_space, outpre=f"{outpre}", data=data, **kw_space)
+            
+            # Return None as plots are saved internally
+            return None
+
+
+        elif isinstance(model,models.space.base):
+            if data is not None:
+                ras=autoray.to_numpy(data.center_ra)
+                decs=autoray.to_numpy(data.center_dec)
+                ras,decs=np.meshgrid(ras,decs,indexing="ij")
+                ramin=autoray.to_numpy(data.edge_ra[0])
+                ramax=autoray.to_numpy(data.edge_ra[-1])
+                decmin=autoray.to_numpy(data.edge_dec[0])
+                decmax=autoray.to_numpy(data.edge_dec[-1])
+                
+
+            elif all(item is not None for item in [ramax,ramin,decmax,decmin]):
+                ras,decs=np.meshgrid(np.linspace(ramin,ramax,100+1),np.linspace(decmin, decmax,100+1),indexing="ij")
+            else:
+                logger.error("data is None and ramin,ramax,decmin,decmax are None")
+                return None
+                
+                
+            fs=model.flux(ras,decs)
+            fs=autoray.to_numpy(fs)
+            if data is not None and data.hnd_valid is not ...:
+                h2d_valid=(autoray.to_numpy(data.hnd_valid).sum(axis=0)>0)
+            else:
+                h2d_valid=None
+            # Return the result of plot_space
+            vis.plot_space(fs,ramin,ramax,decmin,decmax,h2d_valid=h2d_valid,**kw)
+            plt.savefig(f"{outpre}_space.png")
+            logger.info(f"Saved space plot to: {outpre}_space.png")
+            plt.close() # Close the figure after saving
+            return None # Return None as plots are saved internally
+
+        else:
+            #return NotImplemented
+            raise NotImplementedError(f"model is unsupported {model}")
+
+
+
+    @staticmethod
+    def draw_data_hu(data,outpre,alpha=0.003,model=None):
+        
+        
+        # Get 3D data maps for the region
+        hnd_on = data.hnd_on
+        hnd_bk = data.hnd_bk
+
+        if data.hnd_valid is not ...:
+            hnd_on *= data.hnd_valid
+            hnd_bk *= data.hnd_valid
+                
+        hnd_on = autoray.to_numpy(hnd_on)
+        hnd_bk = autoray.to_numpy(hnd_bk)
+
+        if data.hnd_valid is not ...:
+            hnd_valid=autoray.to_numpy(data.hnd_valid)
+        else:
+            hnd_valid=None
+        # hnd_on=np.ma.array(hnd_on, mask=~hnd_valid)
+        # hnd_bk=np.ma.array(hnd_bk, mask=~hnd_valid)
+    
+        if model is not None:  
+            r = fitters.cost_likelihood(model, data).r
+            psf_func = r._load_space()
+            _, dec0 = data.get_center()
+            hnd_excess = r.resp()
+            if data.hnd_valid is not ...:
+                hnd_excess *= data.hnd_valid
+
+            hnd_excess = autoray.to_numpy(hnd_excess)
+
+            if isinstance(psf_func, util.fun.fun_psf_wcda):
+                # For WCDA, use the sigma with larger z value
+                
+                zs=autoray.to_numpy(psf_func._zs)
+                sigmas=autoray.to_numpy(psf_func._sigmas)
+                radius_all=np.where(zs[:,0]>zs[:,1],sigmas[:,0],sigmas[:,1])
+                radius_all*=1.51
+                
+            elif isinstance(psf_func, util.fun.fun_psf_km2a):
+                # For KM2A, calculate sigma for this energy and dec
+                sigma2 = psf_func._fun_sigma2(ie, dec0)
+                sigma2=autoray.to_numpy(sigma2)
+                radius_all = anp.sqrt(sigma2) * 1.51
+                
+            radiuss=[]
+            for i,ie in enumerate(data.iergests):
+                radiuss.append(radius_all[ie])
+                
+        else:
+            hnd_excess = None
+            radiuss=[0 for i in range(len(data.iergests))]
+    
+        # --- Plotting the 2D maps --
+        # Get coordinate grids for the selected region
+        ra_grid = data.edge_ra
+        dec_grid = data.edge_dec
+        ramin, ramax, decmin, decmax = ra_grid[0], ra_grid[-1], dec_grid[0], dec_grid[-1]
+        
+        for i, ie in enumerate(data.iergests):
+            # Determine radius for this energy bin
+            radius=radiuss[i]
+            if radius > 0:
+                logger.info(f"Smoothing energy bin {ie} with radius={np.rad2deg(radius):.3f} deg")
+                h2d_on_smooth = util.umath.smooth(hnd_on[i], ramin, ramax, decmin, decmax, radius, mode='uniform')
+                h2d_bk_smooth = util.umath.smooth(hnd_bk[i], ramin, ramax, decmin, decmax, radius, mode='uniform')
+                h2d_excess_smooth = util.umath.smooth(hnd_excess[i], ramin, ramax, decmin, decmax, radius, mode='uniform') if hnd_excess is not None else None
+            else:
+                logger.info(f"No smoothing for energy bin {ie}")
+                h2d_on_smooth = hnd_on[i]
+                h2d_bk_smooth = hnd_bk[i]
+                h2d_excess_smooth = hnd_excess[i] if hnd_excess is not None else None
+
+
+            plot_title_base = f"{outpre}_{ie}"
+            base_output_path = f"{outpre}_{ie}"
+
+            # 1. Plot ON map    
+            plt.figure(figsize=(10, 8))
+            plt.title(f"{plot_title_base} - ON Map")
+
+            vis.plot_space(h2d_on_smooth, ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i],name=f"{plot_title_base} - ON Map", cmap='viridis')
+            plt.savefig(f"{base_output_path}_on.png")
+            plt.close()
+            logger.info(f"Saved ON map plot to: {base_output_path}_on.png")
+
+            # 2. Plot bk map
+            plt.figure(figsize=(10, 8))
+            plt.title(f"{plot_title_base} - bk Map")
+            vis.plot_space(h2d_bk_smooth, ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i], name=f"{plot_title_base} - bk Map", cmap='viridis')
+            plt.savefig(f"{base_output_path}_bk.png")
+            plt.close()
+            logger.info(f"Saved bk map plot to: {base_output_path}_bk.png")
+
+            # 3. Plot Standard Significance map (Li & Ma)
+            sig_map = util.umath.calculate_significance(h2d_on_smooth, h2d_bk_smooth/alpha, alpha=alpha)
+            plt.figure(figsize=(10, 8))
+            plt.title(f"{plot_title_base} - Significance (Li&Ma, alpha={alpha:.3f})")
+            vis.plot_space(sig_map, ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i], name=f"{plot_title_base} - Significance (Li&Ma, alpha={alpha:.3f})", cmap='coolwarm')
+            plt.savefig(f"{base_output_path}_significance.png")
+            plt.close()
+            logger.info(f"Saved Significance map plot to: {base_output_path}_significance.png")
+
+            # 4. Plot Significance Histogram
+            plt.figure(figsize=(10, 8))
+            plt.hist(sig_map.flatten(), bins=50, histtype='step')
+            plt.xlabel("Significance")
+            plt.ylabel("Pixels")
+            plt.title(f"{plot_title_base} - Significance Distribution")
+            plt.yscale('log')
+            plt.grid(True)
+            plt.savefig(f"{base_output_path}_significance_hist.png")
+            plt.close()
+            logger.info(f"Saved Significance histogram plot to: {base_output_path}_significance_hist.png")
+
+
+            if hnd_excess is not None:
+                # 5. Plot Residual Map (Data - Model - Background)
+
+                h2d_bk_with_model_smooth= h2d_bk_smooth + h2d_excess_smooth
+                h2d_residual = h2d_on_smooth - h2d_bk_with_model_smooth
+            
+                
+                plt.figure(figsize=(10, 8))
+                plt.title(f"{plot_title_base} - Residual Map (ON - alpha*BK - Model)")
+                res_lim = np.nanpercentile(np.abs(h2d_residual), 99) if np.any(np.isfinite(h2d_residual)) else 1.0
+                res_lim = max(res_lim, 0.1)
+                # Use plot_space with grid boundaries
+                vis.plot_space(h2d_residual,ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i], name=f"{plot_title_base} - Residual Map (ON - alpha*BK - Model)", cmap='coolwarm', vmin=-res_lim, vmax=res_lim)
+                plt.savefig(f"{base_output_path}_residual.png")
+                plt.close()
+                logger.info(f"Saved Residual map plot to: {base_output_path}_residual.png")
+
+                # 6. Plot Residual Significance Map
+                # New background = BK + Model counts
+                # Note: Li&Ma bk-source counts should be BK/alpha, so new_bk = (BK + Model)/alpha
+                
+                resid_sig_map = util.umath.calculate_significance(h2d_on_smooth, h2d_bk_with_model_smooth/alpha, alpha=alpha)
+                plt.figure(figsize=(10, 8))
+                plt.title(f"{plot_title_base} - Residual Significance")
+                # Use plot_space with grid boundaries
+                vis.plot_space(resid_sig_map,ramin,ramax,decmin,decmax, h2d_valid=hnd_valid[i], name=f"{plot_title_base} - Residual Significance", cmap='coolwarm')
+                plt.savefig(f"{base_output_path}_residual_significance.png")
+                plt.close()
+                logger.info(f"Saved Residual Significance map plot to: {base_output_path}_residual_significance.png")
+
+                # 7. Plot Residual Significance Histogram
+                plt.figure(figsize=(10, 8))
+                plt.hist(resid_sig_map.flatten(), bins=50, histtype='step')
+                plt.xlabel("Residual Significance")
+                plt.ylabel("Pixels")
+                plt.title(f"{plot_title_base} - Residual Significance Distribution")
+                plt.yscale('log')
+                plt.grid(True)
+                plt.savefig(f"{base_output_path}_residual_significance_hist.png")
+                plt.close()
+                logger.info(f"Saved Residual Significance histogram plot to: {base_output_path}_residual_significance_hist.png")
+
+
+
+
+
+def plot(obj):
+    if isinstance(obj,models._core_model.base_model):
+        return vis.plot(obj)
+    else:
+        logger.error(f"obj is unsupported {obj}")
+        return NotImplemented
+
+def draw_model(model,**kw):
+    output.draw_model(model,**kw)
+    
+def draw_data(data,**kw):
+    output.draw_data_hu(data,**kw)
+
+def draw(obj,**kw):
+    if isinstance(obj,models._core_model.base_model):
+        output.draw_model(obj,**kw)
+    elif isinstance(obj,datasets.data_hu):
+        output.draw_data_hu(obj,**kw)
+
+
+
 
 
 __all__=["vis","points","powerlaw","powerecut","logparabola","log10parabola","points_hu","formula"]

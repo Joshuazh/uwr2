@@ -1,9 +1,5 @@
+from ._vis import vis
 
-#from ._vis import vis 
+from ._vis import draw,plot,draw_data,draw_model
 
-from ._vis import (
-    vis)
-
-
-
-__all__=["vis"]
+# __all__=["vis"]
