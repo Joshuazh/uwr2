@@ -19,6 +19,7 @@ class fitter_f0(object):
         self.model=copy.deepcopy(model)
         self.data=data 
         self.model_bk=copy.deepcopy(model_bk)
+        
 
     def get_minuits(self,**kw):
         data=self.data
@@ -59,6 +60,7 @@ class fitter_f0(object):
         # vs=np.empty_like(tevs)
         # verrs=np.empty_like(tevs)
         iergests=data.iergests 
+        
         for ibin in range(len(iergests)):
             data_iter=data[ibin,...]
             
@@ -74,7 +76,7 @@ class fitter_f0(object):
             m.fixed[name_f0]=False
             m.migrad(**kw)
             if not m.valid:
-                logger.error(f"fit not valid, bin {ibin} @ {tev}")
+                logger.error(f"fit not valid, bin {iergests[ibin].item()} @ {tev} TeV")
                 
             if outpre is not None:
                 with open(f"{outpre}_{name_f0}_{ibin}.html","w") as f:

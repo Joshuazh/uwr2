@@ -240,9 +240,8 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
 
         # 分析流程 - 使用单一进度条管理
         
-
-            
-        logger.info(f"found task {con_data.task}")
+    
+        #logger.info(f"found task {con_data.task}")
 
         # 创建统一的进度条实例
         result={}

@@ -455,8 +455,8 @@ class tasks(object):
             name_f0=model_item.m_sed.vas.get_names()[0]
             
             outpre_item=outpre+model_item.name  if outpre is not None else None
-            tool=routine.fitter_f0(model_item,data,model_bk=model_bk,outpre=outpre_item)
-            f0,f0err,tev=tool.fit_f0(name_f0)
+            tool=routine.fitter_f0(model_item,data,model_bk=model_bk)
+            f0,f0err,tev=tool.fit_f0(name_f0,outpre=outpre_item)
 
             yield {"tev":(tev),"f0":(f0),"f0err":(f0err)}
 
