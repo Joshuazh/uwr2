@@ -1,2 +1,2 @@
 [console_scripts]
-uwr-cli = uwr.bin.cli:main
+uwr = uwr.__main__:main

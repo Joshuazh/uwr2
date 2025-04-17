@@ -23,7 +23,9 @@ import os
 import yaml
 import json
 
+import uwr 
 from uwr.interface import config_hu
+
 
 @click.command(name='analyse')
 @click.argument('infile_model', type=click.Path(exists=True))
@@ -211,27 +213,30 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
         config_data = yaml.load(open(infile_data), Loader=yaml.FullLoader)    
         con_data = config_hu.config_data(config_data, dataset_wcda, dataset_km2a)
         
-        config_model = yaml.load(open(infile_model), Loader=yaml.FullLoader)
-        con_model = config_hu.config_model(config_model)
-
         # 准备数据
         data_wcda = con_data.data_wcda
         data_km2a = con_data.data_km2a
 
-        # 构建模型
-        model_diff = con_model.pop_diff()
-        model_source = con_model.pop_src()
+        if infile_model.endswith(".yml") or infile_model.endswith(".yaml"):
+            config_model = yaml.load(open(infile_model), Loader=yaml.FullLoader)
+            con_model = config_hu.config_model(config_model)
 
-        if model_diff is None:
-            model=model_source
-        elif model_source is None:
-            model=model_diff+0
-        else:
-            model = model_diff + model_source
-        
+            # 构建模型
+            model_diff = con_model.pop_diff()
+            model_source = con_model.pop_src()
+
+            if model_diff is None:
+                model=model_source
+            elif model_source is None:
+                model=model_diff+0
+            else:
+                model = model_diff + model_source
+        elif infile_model.endswith(".json"):
+            model=uwr.load(infile_model)
+            
+            
         # 设置输出目录
         outdir = outdir or con_data.workdir
-
 
         # 分析流程 - 使用单一进度条管理
         

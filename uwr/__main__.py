@@ -8,6 +8,14 @@ Main entry point for the UWR2 package.
 Imports and executes the command line interface analysis function.
 """
 
+def main():
+
+    cli = click.Group()
+    cli.add_command(convert_cmd)
+    cli.add_command(analyse_cmd)
+    cli.add_command(draw_cmd)
+
+    cli()
 
 if __name__ == "__main__":
     # import sys 
@@ -17,10 +25,4 @@ if __name__ == "__main__":
     # if os.path.exists("outdebug1"):
     #     import shutil
     #     shutil.rmtree("outdebug1")
-
-    cli = click.Group()
-    cli.add_command(convert_cmd)
-    cli.add_command(analyse_cmd)
-    cli.add_command(draw_cmd)
-
-    cli()
+    main()

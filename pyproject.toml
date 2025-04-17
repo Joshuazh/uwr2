@@ -46,7 +46,7 @@ docs = [
 analysis = ["jupyterlab>=3.0", "seaborn>=0.11"]
 
 [project.scripts]
-uwr-cli = "uwr.bin.cli:main"
+uwr = "uwr.__main__:main"
 
 [tool.pytest.ini_options]
 addopts = "-v --cov=uwr --cov-report=term-missing"
