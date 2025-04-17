@@ -259,7 +259,7 @@ class ellipse(base_special):
 
         dra2=dra**2 
         ddec2=ddec**2
-        #draddec=dra*ddec 
+        draddec=dra*ddec 
 
         #(simgax^2 Cos[theta]^2 + sigmay^2 Sin[theta]^2) xx^2
         #(simgay^2 Cos[theta]^2 + sigmax^2 Sin[theta]^2) yy^2
@@ -430,21 +430,41 @@ class template(base):
         width_dec=anp.diff(edge_dec)
         decs=(edge_dec[:-1]+edge_dec[1:])/2
         
-        value_int=(h2d*width_ra[:,None]*width_dec[None,:]*anp.cos(decs[None,:])).sum()
+        value_int=h2d.sum()
+        #value_int=(h2d*width_ra[:,None]*width_dec[None,:]*anp.cos(decs[None,:])).sum()
         h2d=h2d/value_int
+
+        h2d_density=h2d/(width_ra[:,None]*width_dec[None,:]*anp.cos(decs[None,:]))
 
         if self.backend=="torch":
             import torch
-            h2d=torch.asarray(h2d,device=self.device)
+            h2d_density=torch.asarray(h2d_density,device=self.device)
             edge_ra=torch.asarray(edge_ra,device=self.device)
             edge_dec=torch.asarray(edge_dec,device=self.device)
             
-        self._fun=util.fun.fun_hnd(h2d,[edge_ra,edge_dec])
+        
+        self._fun=util.fun.fun_hnd(h2d_density,[edge_ra,edge_dec])
 
 
     def flux(self,ras,decs):
         self._load()
-        return self._fun(ras,decs)
+        backend=autoray.infer_backend(ras)
+        if backend!=self.backend:
+            if self.backend=="torch":
+                import torch 
+                ras=torch.asarray(ras,device=self.device)
+                decs=torch.asarray(decs,device=self.device)
+            else:
+                return NotImplemented
+        
+        vs=self._fun(ras,decs)
+
+        if backend!=self.backend:
+            if backend=="numpy":
+                vs=autoray.to_numpy(vs)
+            else:
+                return NotImplemented
+        return vs
 
 
 

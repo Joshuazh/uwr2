@@ -68,7 +68,7 @@ class fitter_f0(object):
             tev=c_iter.r.tev_percent(0.5)[0]
             
             
-            logger.info(f"fit {model.name} with {data.name}, bin {ibin} @ {tev:.3f} TeV")
+            logger.info(f"fit {model.name} with {data.name}, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
 
             m=fitters.fitter.get_minuit(c_iter)
             m.print_level=print_level
@@ -76,7 +76,7 @@ class fitter_f0(object):
             m.fixed[name_f0]=False
             m.migrad(**kw)
             if not m.valid:
-                logger.error(f"fit not valid, bin {iergests[ibin].item()} @ {tev} TeV")
+                logger.error(f"fit not valid, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
                 
             if outpre is not None:
                 with open(f"{outpre}_{name_f0}_{ibin}.html","w") as f:

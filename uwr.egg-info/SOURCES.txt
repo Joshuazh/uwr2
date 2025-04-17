@@ -7,7 +7,7 @@ uwr.egg-info/dependency_links.txt
 uwr.egg-info/entry_points.txt
 uwr.egg-info/requires.txt
 uwr.egg-info/top_level.txt
-uwr/bin/main.py
+uwr/bin/main_old.py
 uwr/bin/test.py
 uwr/cli/__init__.py
 uwr/cli/analyse_hu.py

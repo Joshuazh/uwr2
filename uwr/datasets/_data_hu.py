@@ -2,6 +2,7 @@ from abc import ABC,abstractmethod
 import copy
 import os 
 import uproot 
+import autoray
 from autoray import numpy as anp
 import numpy as np 
 
@@ -288,7 +289,25 @@ class data_hu(_core.base_data_binned):
         obj._backend=self._backend
         return obj
 
+    def get_json(self):
+        out={}
+        
+        out["path"]=self._path
+        out["name"]=self._name
+        out["selectors"]=copy.deepcopy(self._selectors)
+        return out 
+        
 
+    @classmethod
+    def create_from_json(cls,config):
+        obj=cls(config.pop("path"))
+        obj._name=config.pop("name")
+        obj._selectors=config.pop("selectors")
+        obj._is_selected=False
+        obj._is_include_changed=True
+
+        return obj 
+    
     '''below is new created function'''
     
     @property
@@ -455,6 +474,29 @@ class data_hu(_core.base_data_binned):
         self._is_include_changed=True
         self._selectors["circle_sel"].append([ra0,dec0,dr])
 
+    def set_ergest(self, ergest):
+        ergest=autoray.to_numpy(ergest)
+        ergest=np.sort(ergest)
+
+        if self._detector=="km2a":
+            
+            edge_ergest=np.power(10,np.linspace(0.6,3.4,14+1))
+            iergest=np.searchsorted(edge_ergest,ergest)-1
+
+            assert iergest[-1]<=self._config_nergest-1 and iergest[0]>=0, f"iergest must be in range (0,{self._config_nergest}), {iergest}"
+
+            return self.set_iergest(iergest)
+        elif self._detector=="wcda":
+            # edge_ergest=self._detector_edge_ra_lhaaso
+            # iergest=np.searchsorted(edge_ergest,ergest)-1
+            # assert iergest[-1]<=self._config_nergest-1 and iergest[0]>=0, f"iergest must be in range (0,{self._config_nergest}), {iergest}"
+            # return self.set_iergest(iergest)
+            
+            raise NotImplementedError("wcda not implemented yet")
+        else:
+            raise NotImplementedError("detector not implemented yet")
+
+
     def set_iergest(self,iergest):
         #iergest: list of integer
         self._is_selected=False
@@ -482,7 +524,6 @@ class data_hu(_core.base_data_binned):
         self._selectors["func_sel"]=func
     
 
-    
-        
     def get_center(self):
         return self.center_ra.mean().item(),self.center_dec.mean().item()
+    

@@ -423,9 +423,9 @@ class tasks(object):
         m=fitters.fitter.get_minuit(c)
         m.migrad()
         if not m.valid:
-            logger.error(f"failed")
+            logger.error(f"failed, fit")
         else:
-            logger.info(f"success")
+            logger.info(f"success, fit")
             
         if outpre is not None:
             with open(outpre+"_fit_result.html","w") as f:
@@ -454,7 +454,7 @@ class tasks(object):
             model_bk=sum(model._elements[:i]+model._elements[i+1:])
             name_f0=model_item.m_sed.vas.get_names()[0]
             
-            outpre_item=outpre+model_item.name  if outpre is not None else None
+            outpre_item=outpre+"_"+model_item.name  if outpre is not None else None
             tool=routine.fitter_f0(model_item,data,model_bk=model_bk)
             f0,f0err,tev=tool.fit_f0(name_f0,outpre=outpre_item)
 
@@ -468,7 +468,6 @@ class tasks(object):
         model,data
         '''
         assert isinstance(model,models._core_model.model_sum), f"model must be model_sum, got {type(model)}"
-        logger.info("assumping the first parameters of model_sed is flux")
 
         n=len(model._elements)
 
@@ -494,10 +493,8 @@ class tasks(object):
         model,data
         '''
         assert isinstance(model,models._core_model.model_sum), f"model must be model_sum, got {type(model)}"
-        logger.info("assumping the first parameters of model_sed is flux")
 
         n=len(model._elements)
-        out={}
 
         for i in range(n):
             #model_item=model._elements[i]
@@ -543,16 +540,20 @@ class tasks(object):
                 m.fixed=True 
                 m.fixed[name_f0]=False 
                 m.migrad()
-                m.minos(cl=cl)
-                if not m.valid:
-                    logger.error(f"failed")
-                    v=float("nan")
+                v=float("nan")
+                if m.valid:
+                    m.minos(cl=cl)
+                    if m.valid:
+                        logger.info(f"success, minos, {name_f0} with {data.name}, bin {ie.item()}")
+                        v=m.values[name_f0]+m.merrors[name_f0].upper                 
+                    else:
+                        logger.error(f"failed, minos, {name_f0} with {data.name}, bin {ie.item()}")
                 else:
-                    logger.info(f"success")
-                    v=m.values[name_f0]+m.merrors[name_f0].upper                 
+                    logger.error(f"failed, migrad, {name_f0} with {data.name}, bin {ie.item()}, skip upper limit calculation")
+                
 
                 if outpre is not None:
-                    with open(outpre+"_"+m.name+f"_{ie}.html","w") as f:
+                    with open(outpre+"_"+name_f0+f"_{ie}.html","w") as f:
                         f.write(m._repr_html_())
         
                 out_item.append(v)

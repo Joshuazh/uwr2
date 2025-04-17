@@ -59,17 +59,21 @@ class vis(object):
         '''
         name=kw.pop("name","")
         ax=kw.pop("ax",None)
+
+        h2d=autoray.to_numpy(h2d).astype(np.float64)
         
-        h2d=autoray.to_numpy(h2d)
         if h2d_valid is not None:
             h2d_valid=autoray.to_numpy(h2d_valid)
             h2d=np.ma.array(h2d,mask=~h2d_valid)
 
-        ramax=autoray.to_numpy(ramax)
-        ramin=autoray.to_numpy(ramin)
-        decmax=autoray.to_numpy(decmax)
-        decmin=autoray.to_numpy(decmin)
+        print("---",h2d.max(),h2d.min(),np.isfinite(h2d).all())
 
+        ramax=autoray.to_numpy(ramax).astype(np.float64)
+        ramin=autoray.to_numpy(ramin).astype(np.float64)
+        decmax=autoray.to_numpy(decmax).astype(np.float64)
+        decmin=autoray.to_numpy(decmin).astype(np.float64)
+
+        
         if library not in ["ccrs","ROOT"]:
             logger.error(f"library {library} is unsupported, assumed to be ROOT")
             library="ROOT"
@@ -79,14 +83,20 @@ class vis(object):
                 def __call__(self,x,pos=None):
                     return rf"${x:.1f} \degree $"
             
+            def format_ra(ra):
+                if ra>=np.pi:
+                    ra=ra-2*np.pi
+                elif ra<=-np.pi:
+                    ra=ra+2*np.pi
+
+                return ra 
+            
             ra0=(ramax+ramin)/2
             dec0=(decmax+decmin)/2
 
             xmin,xmax,ymin,ymax=ramin,ramax,decmin,decmax 
 
-            if ax is None:        
-                plt.clf()
-                ax = plt.axes(projection=ccrs.AzimuthalEquidistant(central_longitude=np.rad2deg(ra0),central_latitude=np.rad2deg(dec0)))
+
             
             if ymin*ymax<0:
                 ymin_plot,ymax_plot=ymin,ymax
@@ -101,14 +111,33 @@ class vis(object):
                     ymin_plot=ymin 
                     ymax_plot=ymax+ymore
 
-            ax.set_extent([np.rad2deg(xmin),np.rad2deg(xmax),np.rad2deg(ymin_plot),np.rad2deg(ymax_plot)],crs=ccrs.PlateCarree())
-            pic=ax.imshow(h2d.T,extent=[np.rad2deg(xmin),np.rad2deg(xmax),np.rad2deg(ymin),np.rad2deg(ymax)],origin='lower',transform=ccrs.PlateCarree(),cmap='jet')
+
+            if ax is None:        
+                plt.clf()
+                ax = plt.axes(projection=ccrs.AzimuthalEquidistant(central_longitude=np.rad2deg(format_ra(ra0)),central_latitude=np.rad2deg(dec0)))
+
+            ax.set_extent([np.rad2deg(format_ra(xmin)),np.rad2deg(format_ra(xmax)),np.rad2deg(ymin_plot),np.rad2deg(ymax_plot)],crs=ccrs.PlateCarree())
+            pic=ax.imshow(h2d.T,extent=[np.rad2deg(format_ra(xmin)),np.rad2deg(format_ra(xmax)),np.rad2deg(ymin),np.rad2deg(ymax)],origin='lower',transform=ccrs.PlateCarree(),cmap='jet')
+
             f=plt.gcf()
             f.colorbar(pic)
 
             ax.gridlines(draw_labels=True,xformatter=tick(),yformatter=tick())
-            ax.set_title(name, pad=20)
-            return ax 
+
+            ax.set_title("hah", pad=20)
+            return ax
+
+
+
+            # ax.set_extent([np.rad2deg(xmin),np.rad2deg(xmax),np.rad2deg(ymin_plot),np.rad2deg(ymax_plot)],crs=ccrs.PlateCarree())
+            # pic=ax.imshow(h2d.T,extent=[np.rad2deg(xmin),np.rad2deg(xmax),np.rad2deg(ymin),np.rad2deg(ymax)],origin='lower',transform=ccrs.PlateCarree(),cmap='jet')##+++++++
+
+            # f=plt.gcf()
+            # f.colorbar(pic)
+
+            # ax.gridlines(draw_labels=True,xformatter=tick(),yformatter=tick())
+            # ax.set_title(name, pad=20)
+            # return ax 
        
         elif library=="ROOT":
             h2=util.roottool.hist2th2d(h2d,np.linspace(ramin,ramax,h2d.shape[0]+1,endpoint=True),np.linspace(decmin,decmax,h2d.shape[1]+1,endpoint=True))
@@ -535,10 +564,9 @@ class output(object):
             else:
                 logger.error("data is None and ramin,ramax,decmin,decmax are None")
                 return None
-                
-                
+
+
             fs=model.flux(ras,decs)
-            fs=autoray.to_numpy(fs)
             if data is not None and data.hnd_valid is not ...:
                 h2d_valid=(autoray.to_numpy(data.hnd_valid).sum(axis=0)>0)
             else:
@@ -548,6 +576,7 @@ class output(object):
             plt.savefig(f"{outpre}_space.png")
             logger.info(f"Saved space plot to: {outpre}_space.png")
             plt.close() # Close the figure after saving
+
             return None # Return None as plots are saved internally
 
         else:
@@ -577,7 +606,8 @@ class output(object):
             hnd_valid=None
         # hnd_on=np.ma.array(hnd_on, mask=~hnd_valid)
         # hnd_bk=np.ma.array(hnd_bk, mask=~hnd_valid)
-    
+        radiuss=[]
+
         if model is not None:  
             r = fitters.cost_likelihood(model, data).r
             psf_func = r._load_space()
@@ -589,22 +619,21 @@ class output(object):
             hnd_excess = autoray.to_numpy(hnd_excess)
 
             if isinstance(psf_func, util.fun.fun_psf_wcda):
-                # For WCDA, use the sigma with larger z value
-                
+                # For WCDA, use the sigma with larger z value        
                 zs=autoray.to_numpy(psf_func._zs)
                 sigmas=autoray.to_numpy(psf_func._sigmas)
                 radius_all=np.where(zs[:,0]>zs[:,1],sigmas[:,0],sigmas[:,1])
                 radius_all*=1.51
+                for i,ie in enumerate(data.iergests):
+                    radiuss.append(radius_all[ie])
                 
             elif isinstance(psf_func, util.fun.fun_psf_km2a):
                 # For KM2A, calculate sigma for this energy and dec
-                sigma2 = psf_func._fun_sigma2(ie, dec0)
-                sigma2=autoray.to_numpy(sigma2)
-                radius_all = anp.sqrt(sigma2) * 1.51
-                
-            radiuss=[]
-            for i,ie in enumerate(data.iergests):
-                radiuss.append(radius_all[ie])
+                for i,ie in enumerate(data.iergests):
+                    sigma2 = psf_func._fun_sigma2(ie, dec0)
+                    sigma2=autoray.to_numpy(sigma2)
+                    temp = anp.sqrt(sigma2) * 1.51
+                    radiuss.append(temp)
                 
         else:
             hnd_excess = None

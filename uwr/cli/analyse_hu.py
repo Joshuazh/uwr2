@@ -24,7 +24,7 @@ import yaml
 import json
 
 import uwr 
-from uwr.interface import config_hu
+from uwr.interface import convert_hu
 
 
 @click.command(name='analyse')
@@ -162,19 +162,19 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
             raise click.Abort()
 
         if force_transform:
-            from . import dataset_hu
+            from . import cmd_convert
             path_wcda = os.path.join(outdir, "data_wcda")
             path_km2a = os.path.join(outdir, "data_km2a")
 
-            config_data = dataset_hu.load_yaml_config(infile_data)
+            config_data = cmd_convert.load_yaml_config(infile_data)
             path_root = config_data["WorkDir"]
             infile_yml_wcda = config_data["DataConfig"]["WCDA"]
             infile_yml_km2a = config_data["DataConfig"]["KM2A"]   
             infile_yml_wcda = os.path.join(path_root, infile_yml_wcda)
             infile_yml_km2a = os.path.join(path_root, infile_yml_km2a)
 
-            temp = dataset_hu.load_yaml_config(infile_yml_wcda)
-            dataset_hu.create_directory_structure(
+            temp = cmd_convert.load_yaml_config(infile_yml_wcda)
+            cmd_convert.create_directory_structure(
                 temp,
                 path_wcda,
                 copy_files=False,
@@ -182,8 +182,8 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                 ignore_missing=False,
                 verbose=verbose
             )
-            temp = dataset_hu.load_yaml_config(infile_yml_km2a)
-            dataset_hu.create_directory_structure(
+            temp = cmd_convert.load_yaml_config(infile_yml_km2a)
+            cmd_convert.create_directory_structure(
                 temp,
                 path_km2a,
                 copy_files=False,
@@ -211,7 +211,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
 
 
         config_data = yaml.load(open(infile_data), Loader=yaml.FullLoader)    
-        con_data = config_hu.config_data(config_data, dataset_wcda, dataset_km2a)
+        con_data = convert_hu.config_data(config_data, dataset_wcda, dataset_km2a)
         
         # 准备数据
         data_wcda = con_data.data_wcda
@@ -219,7 +219,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
 
         if infile_model.endswith(".yml") or infile_model.endswith(".yaml"):
             config_model = yaml.load(open(infile_model), Loader=yaml.FullLoader)
-            con_model = config_hu.config_model(config_model)
+            con_model = convert_hu.config_model(config_model)
 
             # 构建模型
             model_diff = con_model.pop_diff()
@@ -267,11 +267,11 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                 if task_name=="fitting":   
                     # 原有fitting逻辑
                     if (data_wcda is not None) and (data_km2a is not None):
-                        model, _ = config_hu.tasks.fit((model, data_wcda), (model, data_km2a), outpre=outdir+"/fitting")
+                        model, _ = convert_hu.tasks.fit((model, data_wcda), (model, data_km2a), outpre=outdir+"/fitting")
                     elif data_wcda is not None:
-                        model, = config_hu.tasks.fit((model, data_wcda), outpre=outdir+"/fitting_wcda")
+                        model, = convert_hu.tasks.fit((model, data_wcda), outpre=outdir+"/fitting_wcda")
                     elif data_km2a is not None:
-                        model, = config_hu.tasks.fit((model, data_km2a), outpre=outdir+"/fitting_km2a")
+                        model, = convert_hu.tasks.fit((model, data_km2a), outpre=outdir+"/fitting_km2a")
                     
                 elif task_name == "fluxpoint":
                     result["fluxpoint"] ={}
@@ -279,9 +279,12 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     names=[item.name for item in model._elements]
                     nmodel=len(names)
                     
+                    if (data_wcda is not None) and (data_km2a is not None):
+                        nmodel*=2
+
                     if data_wcda is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.fit_flux(model, data_wcda,outpre=outdir+"/fluxpoint_wcda")):
+                        for i,flux in enumerate(convert_hu.tasks.fit_flux(model, data_wcda,outpre=outdir+"/fluxpoint_wcda")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -290,7 +293,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_km2a is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.fit_flux(model, data_km2a,outpre=outdir+"/fluxpoint_km2a")):
+                        for i,flux in enumerate(convert_hu.tasks.fit_flux(model, data_km2a,outpre=outdir+"/fluxpoint_km2a")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -302,10 +305,12 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     # 原有fluxpoint逻辑
                     names=[item.name for item in model._elements]
                     nmodel=len(names)
+                    if (data_wcda is not None) and (data_km2a is not None):
+                        nmodel*=2
                     
                     if data_wcda is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.ts_src(model, data_wcda,outpre=outdir+"/ts_src_wcda")):
+                        for i,flux in enumerate(convert_hu.tasks.ts_src(model, data_wcda,outpre=outdir+"/ts_src_wcda")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -314,7 +319,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_km2a is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.ts_src(model, data_km2a,outpre=outdir+"/ts_src_km2a")):
+                        for i,flux in enumerate(convert_hu.tasks.ts_src(model, data_km2a,outpre=outdir+"/ts_src_km2a")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -327,10 +332,12 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     # 原有fluxpoint逻辑
                     names=[item.name for item in model._elements]
                     nmodel=len(names)
+                    if (data_wcda is not None) and (data_km2a is not None):
+                        nmodel*=2
                     
                     if data_wcda is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.ts_bin(model, data_wcda,outpre=outdir+"/ts_bin_wcda")):
+                        for i,flux in enumerate(convert_hu.tasks.ts_bin(model, data_wcda,outpre=outdir+"/ts_bin_wcda")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -339,7 +346,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_km2a is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.ts_bin(model, data_km2a,outpre=outdir+"/ts_bin_km2a")):
+                        for i,flux in enumerate(convert_hu.tasks.ts_bin(model, data_km2a,outpre=outdir+"/ts_bin_km2a")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -351,10 +358,12 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     # 原有fluxpoint逻辑
                     names=[item.name for item in model._elements]
                     nmodel=len(names)
+                    if (data_wcda is not None) and (data_km2a is not None):
+                        nmodel*=2
                     
                     if data_wcda is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.fluxul(model, data_wcda,outpre=outdir+"/fluxul_wcda")):
+                        for i,flux in enumerate(convert_hu.tasks.fluxul(model, data_wcda,outpre=outdir+"/fluxul_wcda")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
@@ -363,7 +372,7 @@ def analyse_cmd(infile_model, infile_data, outdir, dataset_wcda, dataset_km2a, f
                     
                     if data_km2a is not None:
                         temp={}
-                        for i,flux in enumerate(config_hu.tasks.fluxul(model, data_km2a,outpre=outdir+"/fluxul_km2a")):
+                        for i,flux in enumerate(convert_hu.tasks.fluxul(model, data_km2a,outpre=outdir+"/fluxul_km2a")):
                             temp[names[i]] = flux
                             progress.update(main_task, advance=(i+1)/nmodel*100)
 
