@@ -3,7 +3,7 @@ import logging
 import scipy.sparse
 import scipy.stats 
 
-logger=logging.getLogger(__name__)
+
 
 from abc import ABC,abstractmethod
 import os 
@@ -12,7 +12,7 @@ import scipy
 #import numexpr as ne 
 #import gc
 
-import ROOT 
+#import ROOT 
 import uproot 
 import math 
 
@@ -29,7 +29,7 @@ from . import _core
 import torch
 
 
-
+logger=logging.getLogger(__name__)
 
 class base(_core.base):
         
@@ -107,7 +107,7 @@ class sed_space(base):
 
             # psf 
             if not self.enable_psf: 
-                result_space=m.m_space.flux(ras,decs)
+                result_space=m.m_space.flux(ras[:,None],decs[None,:])
             else:
                 if self.force_numeric:
                     result_space=self._space_convolve_numeric(m.m_space)
@@ -286,12 +286,28 @@ class sed_space(base):
 
         name=m_space.name+str(id(m_space))
 
-        # check cache
-        if isinstance(m_space,models.space.template):
-            if name in self._cache:
+        # Check backend and gradients
+        requires_grad = False
+        if self.data._backend == "torch": 
+            vs=m_space._vas.get_input()
+            if len(vs)>0:
+                requires_grad=getattr(vs[0],"requires_grad",False)
+                #requires_grad=vs[0].requires_grad 
+        
+        if not requires_grad and name in self._cache:    
+            # check cache
+            if isinstance(m_space,models.space.template):
+                #print(f"use cache {name} for {m_space}")
                 logger.debug(f"use cached result {name} for {m_space}")
-                return self._cache[name]
-
+                return self._cache[name]["value"]
+            
+            vs=m_space._vas.get_input()
+            if all(item1 == item2 for item1,item2 in zip(vs,self._cache[name]["input"])):
+                #print(f"use cache {name} for {m_space}")
+                logger.debug(f"use cached result {name} for {m_space}")
+                return self._cache[name]["value"]
+                
+        
         # calculate
         if isinstance(m_space,self.special_convolve_model):
             out=self._space_special_convolve(m_space)
@@ -299,8 +315,10 @@ class sed_space(base):
             out=self._space_convolve_numeric(m_space)
         
         # cache
-        if isinstance(m_space,models.space.template):
-            self._cache[name]=out
+        #if isinstance(m_space,models.space.template):
+
+        input=m_space._vas.get_input()
+        self._cache[name]={"value":out,"input":input}
 
         return out 
 
@@ -681,6 +699,7 @@ class sed_space(base):
 
 
         elif self.data._detector=="wcda":#for wcda
+            import ROOT
             fin=ROOT.TFile.Open(infile_mc)
             n=self.data._config_nergest
             #n=len(self.data.config["config"]["edge_ergest"])-1

@@ -7,8 +7,7 @@ import logging
 import autoray
 from autoray import numpy as anp 
 import scipy.integrate 
-
-
+import numbers # Import numbers module to check for float type
 
 import autoray
 import math 
@@ -50,19 +49,32 @@ def calculate_significance(on_map, off_map,alpha):
     return significance
 
 
-def smooth(h2d,ramin,ramax,decmin,decmax,
-           radius,mode='gaus'):
+def smooth(h2d,extent,radius,mode='uniform'):
     '''
-    smooth a 2d histogram
-    h2d: 2d histogram
-    edge_x: x axis edge
-    edge_y: y axis edge
-    sig_x: sigma of x axis
-    sig_y: sigma of y axis
-    mode: gaus or boxcar
-    density: density of the kernel, default is 1.0
-    '''
+    Smooth a 2D histogram using a Gaussian or uniform kernel.
 
+    Parameters:
+    h2d : numpy.ndarray
+        The 2D histogram to be smoothed.
+    extent : tuple
+        The (ramin, ramax, decmin, decmax) extent of the histogram.
+    radius : float
+        The smoothing radius in the same units as the histogram axes.
+    mode : str, optional
+        The smoothing mode, either 'gaus' for Gaussian or 'uniform' for a uniform kernel. Default is 'gaus'.
+
+    Returns:
+    numpy.ndarray
+        The smoothed 2D histogram.
+    '''
+    ramin,ramax,decmin,decmax=extent
+
+    h2d=autoray.to_numpy(h2d)
+    ramin=autoray.to_numpy(ramin)
+    ramax=autoray.to_numpy(ramax)
+    decmin=autoray.to_numpy(decmin)
+    decmax=autoray.to_numpy(decmax)
+    
     dec0=decmin+(decmax-decmin)/2
     width_ra=(ramax-ramin)/h2d.shape[0]
     width_dec=(decmax-decmin)/h2d.shape[1]
@@ -93,7 +105,7 @@ def smooth(h2d,ramin,ramax,decmin,decmax,
         return scipy.ndimage.convolve(h2d, disk_kernel, mode='constant')
 
     else:
-        return ValueError("mode should be gaus or boxcar")
+        raise ValueError("mode should be gaus or boxcar")
     
 
 def integrate_gaus(sigma):
@@ -221,22 +233,44 @@ def filter_by_distance(ras,decs,ra0,dec0,dr):
     '''
     return distance(ras,decs,ra0,dec0)<dr
 
-def distance(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
+@autoray.autojit # Try JIT compilation if available (e.g., with Numba if using numpy backend)
+def distance(ra1,dec1,ra2,dec2):
+    r'''
+    distance between (ra1,dec1) and (ra2,dec2)
+    all paras should be in rad
+    return rad
     '''
-    make sure, ras1_rad array-like
-    '''
-    
-    import autoray 
-    backend=autoray.infer_backend(ras1_rad)
-    if backend=="numpy":
-        s="2*arcsin(sqrt(sin((decs1_rad-decs2_rad)/2)**2+cos(decs1_rad)*cos(decs2_rad)*sin((ras1_rad-ras2_rad)/2)**2))"
-        return ne.evaluate(s)
+    # Check if ra2/dec2 are Python floats and convert them to tensors like ra1 if needed
+    # Use numbers.Real to catch float, int etc.
+    if isinstance(ra2, numbers.Real):
+        ra2_t = autoray.do('array', ra2, like=ra1)
     else:
-        temp1=anp.sin((decs1_rad-decs2_rad)/2)**2
-        temp2=anp.sin((ras1_rad-ras2_rad)/2)**2
-        drs=2*anp.arcsin(anp.sqrt(temp1+anp.cos(decs1_rad)*anp.cos(decs2_rad)*temp2))
-        return drs
+        ra2_t = ra2 # Assume it's already a compatible tensor/array
 
+    if isinstance(dec2, numbers.Real):
+        dec2_t = autoray.do('array', dec2, like=ra1)
+    else:
+        dec2_t = dec2 # Assume it's already a compatible tensor/array
+
+    # Use ra1 and dec1 directly, assuming they are tensors
+    ra1_t = ra1
+    dec1_t = dec1
+
+    # Haversine formula - use potentially converted tensors
+    dra = ra1_t - ra2_t
+    ddec = dec1_t - dec2_t
+
+    a = anp.sin(ddec / 2.0)**2 + anp.cos(dec1_t) * anp.cos(dec2_t) * anp.sin(dra / 2.0)**2
+
+    # Ensure clip bounds are tensors with the same dtype and device as 'a'
+    zero_bound = autoray.do('array', 0.0, like=a)
+    one_bound = autoray.do('array', 1.0, like=a)
+
+    # Clip argument to arcsin using tensor bounds
+    a = anp.clip(a, zero_bound, one_bound)
+
+    c = 2 * anp.arcsin(anp.sqrt(a))
+    return c
 
 def fast_cos(x):
     '''
@@ -267,3 +301,39 @@ def nonzero_slice(hnd):
     
     slices=tuple(slices)
     return slices
+
+
+
+def distance(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
+    '''
+    make sure, ras1_rad array-like
+    '''
+    
+    #xps=[xptool.get_array_module(ras1_rad),xptool.get_array_module(decs1_rad),xptool.get_array_module(ras2_rad),xptool.get_array_module(decs2_rad)]
+    #if all(xp is np for xp in xps):
+    #if xp is np:
+
+    # logger.debug(f"{ras1_rad} {decs1_rad} {ras2_rad} {decs2_rad}")
+    # logger.debug(f"{type(ras1_rad)} {type(decs1_rad)} {type(ras2_rad)} {type(decs2_rad)}")
+    
+    
+    #if xptool.is_contain_cp(ras1_rad,decs1_rad,ras2_rad,decs2_rad):
+        #return 2*np.arcsin(np.sqrt(np.sin((decs1_rad-decs2_rad)/2)**2+np.cos(decs1_rad)*np.cos(decs2_rad)*np.sin((ras1_rad-ras2_rad)/2)**2))
+        # ras1_rad=xptool.ascupy(ras1_rad)
+        # ras2_rad=xptool.ascupy(ras2_rad)
+        # decs1_rad=xptool.ascupy(decs1_rad)
+        # decs2_rad=xptool.ascupy(decs2_rad)
+    
+    import autoray 
+    backend=autoray.infer_backend(ras1_rad)
+    if backend=="numpy":
+        s="2*arcsin(sqrt(sin((decs1_rad-decs2_rad)/2)**2+cos(decs1_rad)*cos(decs2_rad)*sin((ras1_rad-ras2_rad)/2)**2))"
+        return ne.evaluate(s)
+    else:
+        temp1=anp.sin((decs1_rad-decs2_rad)/2)**2
+        temp2=anp.sin((ras1_rad-ras2_rad)/2)**2
+        drs=2*anp.arcsin(anp.sqrt(temp1+anp.cos(decs1_rad)*anp.cos(decs2_rad)*temp2))
+        #print("shape distance",drs.shape)
+        # print("0 element",temp1.flatten()[0],temp2.flatten()[0],drs.flatten()[0])
+        return drs
+

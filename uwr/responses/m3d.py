@@ -30,7 +30,7 @@ class base(_core.base):
         
     @staticmethod
     def is_feasible(model,data):
-        if isinstance(data,datasets.data_hu) and isinstance(model,models._core._core):
+        if isinstance(data,datasets.data_hu) and isinstance(model,models.base_model):
             return True
 
 

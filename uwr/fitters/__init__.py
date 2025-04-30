@@ -7,8 +7,8 @@ from ._fitter import cost_likelihood
 #from ._fitter import cost_empty
 
 from ._fitter import fitter
-#from ._fitter import fitter_f0 
-#from ._fitter import fitter_f0
+#from ._fitter import point_calculator 
+#from ._fitter import point_calculator
 #from ._fitter import fit_f0
 from .. import models
 from iminuit import Minuit
@@ -23,10 +23,10 @@ def get_minuit(cost):
     return fitter.get_minuit(cost)
 
 def get_minuits(model,data,c_class=None,epivs=None,**kw):
-    return fitter_f0.get_minuits(model,data,c_class=c_class,epivs=epivs,**kw)
+    return point_calculator.get_minuits(model,data,c_class=c_class,epivs=epivs,**kw)
 
 def get_flux(model,data,name,c_class=None,**kw):
-    return fitter_f0.get_flux(model,data,name,c_class=c_class,**kw)
+    return point_calculator.get_flux(model,data,name,c_class=c_class,**kw)
 
 
 def vas_transfer(obj1,obj2):    

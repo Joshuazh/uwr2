@@ -23,7 +23,7 @@ logger=logging.getLogger(__name__)
 
 
 
-class _base_model(object):
+class _base_model(json.JSONDecodeError):
     '''
     base class for  models
     '''
@@ -167,7 +167,7 @@ class base_model(_base_model):
     def __add__(self,other):
         if other ==0:
             return model_sum(self)
-
+            
         if not isinstance(other,base_model):
             return  NotImplemented
 
@@ -198,7 +198,7 @@ class base_model(_base_model):
     def __rmul__(self,other):
         return self.__mul__(other)
     
-
+    
     def get_json(self):
         '''model to json'''
         re={
@@ -384,7 +384,10 @@ class model_expr(base_model):
 
         fresh_element(self)
         
-
+    @property
+    def elements(self):
+        return [copy.deepcopy(item) for item in self._elements]
+    
     def __init__(self,*models,**kw):
         _base_model.__init__(self)
 
@@ -686,7 +689,6 @@ class sed_space(model_mul):
 
     def get_center(self):
         return self.m_space.get_center()
-
 
 
 

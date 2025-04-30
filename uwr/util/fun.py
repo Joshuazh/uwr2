@@ -11,7 +11,7 @@ class fun_hnd(object):
     def __init__(self,hnd,edges,discrete=None):
         '''
         hnd: 
-        edges: list of np.ndarray
+        edges: list of NDArray
         discrete=[False,False,...]
         backend: 'numpy' or 'cupy' 
         '''
@@ -72,9 +72,9 @@ class fun_hnd(object):
 class fun_psf_wcda(object):
     def __init__(self,sigmas,zs,volume):
         r'''
-        sigmaxs: np.ndarray, shape: (nergest,2), ->
+        sigmaxs: NDArray, shape: (nergest,2), ->
         and must be: (nergest, (sigmamax, sigmamin))
-        zs: np.ndarray, shape: (nergest)
+        zs: NDArray, shape: (nergest)
         volume: dra * ddec
         output: \frac{d N}{d dra d ddec cos(ddec) } * ( d ra * d dec * cos(dec) )
         so: N= \int output d dra d ddec = \int output d ra_s d dec_s
@@ -100,9 +100,9 @@ class fun_psf_wcda(object):
 
     def __call__(self,ras,decs,dras,ddecs,iergest):
         '''
-        x: np.ndarray
-        z: np.ndarray
-        output: np.ndarray, 
+        x: NDArray
+        z: NDArray
+        output: NDArray, 
 
         # function:
         # input: ras,decs,dras,ddecs,inhit;
@@ -129,7 +129,7 @@ class fun_psf_wcda(object):
 class fun_psf_km2a(object):        
     def __init__(self,sigmas,iergest,edge_dec,volume):
         r'''
-        sigmaxs: np.ndarray, shape: (nergest,ndec)
+        sigmaxs: NDArray, shape: (nergest,ndec)
         volume: dra * ddec
         output: \frac{d N}{d dra d ddec cos(ddec) } * (dra * ddec * cos(dec) )
         so: N= \int output d dra d ddec = \int output d ra_s d dec_s
@@ -271,6 +271,7 @@ class space_convolution(object):
         
 
     def convolve_ellipse(self,ras,decs,iergest,ra0,dec0,sigmax,sigmay,theta):
+        theta=-theta 
         if not isinstance(iergest,int):
             iergest=iergest.item()
 
@@ -302,9 +303,9 @@ class space_convolution(object):
 
             #(simgax^2 Cos[theta]^2 + sigmay^2 Sin[theta]^2) xx^2
             #(simgay^2 Cos[theta]^2 + sigmax^2 Sin[theta]^2) yy^2
-            fxx=sigmax2*anp.cos(theta)**2+sigmay2*anp.sin(theta)**2
-            fyy=sigmay2*anp.cos(theta)**2+sigmax2*anp.sin(theta)**2
-            fxy=anp.sin(2*theta)*(sigmay2-sigmax2)
+            fxx=1/sigmax2*anp.cos(theta)**2+1/sigmay2*anp.sin(theta)**2
+            fyy=1/sigmay2*anp.cos(theta)**2+1/sigmax2*anp.sin(theta)**2
+            fxy=anp.sin(2*theta)*(1/sigmay2-1/sigmax2)
             
             q2=fxx*dra2+fyy*ddec2+fxy*draddec
             vs=anp.exp(-0.5*q2)*factor
@@ -314,17 +315,18 @@ class space_convolution(object):
         elif self._detector=="km2a":
             sigmas2=self._fun_psf._fun_sigma2(iergest,decs)
             volume=self._volume
-            factor=1/(2*math.pi*sigmas2)*volume
+            #factor=1/(2*math.pi*sigmas2)*volume
             
-            sigmas2=self._sigmas2[iergest,:]
-            zs=self._zs[iergest,:]
-            volume=self._volume
+            #sigmas2=self._sigmas2[iergest,:]
+            #zs=self._zs[iergest,:]
+            #volume=self._volume
 
             
             sigmax2=sigmas2+sigmax**2 
             sigmay2=sigmas2+sigmay**2 
 
-            factor=1/(2*math.pi*anp.sqrt(sigmax2*sigmay2))*zs*volume
+            factor=1/(2*math.pi*anp.sqrt(sigmax2*sigmay2))*volume
+            #factor=1/(2*math.pi*anp.sqrt(sigmax2*sigmay2))*zs*volume
             
             dra=ras-ra0 
             ddec=decs-dec0 
@@ -335,12 +337,11 @@ class space_convolution(object):
 
             #(simgax^2 Cos[theta]^2 + sigmay^2 Sin[theta]^2) xx^2
             #(simgay^2 Cos[theta]^2 + sigmax^2 Sin[theta]^2) yy^2
-            fxx=sigmax2*anp.cos(theta)**2+sigmay2*anp.sin(theta)**2
-            fyy=sigmay2*anp.cos(theta)**2+sigmax2*anp.sin(theta)**2
-            fxy=anp.sin(2*theta)*(sigmay2-sigmax2)
+            fxx=1/sigmax2*anp.cos(theta)**2+1/sigmay2*anp.sin(theta)**2
+            fyy=1/sigmay2*anp.cos(theta)**2+1/sigmax2*anp.sin(theta)**2
+            fxy=anp.sin(2*theta)*(1/sigmay2-1/sigmax2)
             
             q2=fxx*dra2+fyy*ddec2+fxy*draddec
             vs=anp.exp(-0.5*q2)*(factor*anp.cos(decs))
             
-            return vs 
-        
+            return vs

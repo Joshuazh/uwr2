@@ -1,7 +1,7 @@
 
 import numpy as np 
 import functools
-import torchquad 
+#import torchquad 
 from autoray import numpy as anp
 import logging
 import math 
@@ -12,67 +12,67 @@ logger = logging.getLogger(__name__)
 #     return flux(tevs,ras,decs,secs)*(width_spaces**2*width_tevs*width_secs)
  
  
-class integrator_less_memory_not_test(object):
-    @staticmethod
-    def integrate(flux,*edges_x,npoint=1001):
-        simp=torchquad.Simpson()
+# class integrator_less_memory_not_test(object):
+#     @staticmethod
+#     def integrate(flux,*edges_x,npoint=1001):
+#         simp=torchquad.Simpson()
         
 
-        dim=len(edges_x)
+#         dim=len(edges_x)
         
-        vs=anp.empty(len(edges_x[0]))
-        N=int(npoint**(1/dim))
-        if N%2==0:
-            N+=1
-        for i,domain in enumerate(zip(*edges_x)):
-            domain=anp.asanyarray(domain)
-            vs[i]=simp.integrate(flux,dim=dim,integration_domain=domain,N=N)
-        return vs
+#         vs=anp.empty(len(edges_x[0]))
+#         N=int(npoint**(1/dim))
+#         if N%2==0:
+#             N+=1
+#         for i,domain in enumerate(zip(*edges_x)):
+#             domain=anp.asanyarray(domain)
+#             vs[i]=simp.integrate(flux,dim=dim,integration_domain=domain,N=N)
+#         return vs
 
-    @staticmethod
-    def integrate_grid(flux,edge_tev=None,edge_ra=None,edge_dec=None,edge_sec=None,npoint=1001):
-        simp=torchquad.Simpson()
-        axis=list(filter(lambda x:x is not None,[edge_tev,edge_ra,edge_dec,edge_sec]))
-        dim=len(axis)
-        shape=tuple(map(lambda item:len(item)-1,axis))
-        vs=np.empty(shape,dtype=edge_tev.dtype)
-        N=int(npoint**(1/dim))
-        if N%2==0:
-            N+=1
+#     @staticmethod
+#     def integrate_grid(flux,edge_tev=None,edge_ra=None,edge_dec=None,edge_sec=None,npoint=1001):
+#         simp=torchquad.Simpson()
+#         axis=list(filter(lambda x:x is not None,[edge_tev,edge_ra,edge_dec,edge_sec]))
+#         dim=len(axis)
+#         shape=tuple(map(lambda item:len(item)-1,axis))
+#         vs=np.empty(shape,dtype=edge_tev.dtype)
+#         N=int(npoint**(1/dim))
+#         if N%2==0:
+#             N+=1
         
-        edges=list(map(lambda item:list(zip(item[:-1],item[1:])),axis))
-        if dim==4:
-            for i,d0 in enumerate(edges[0]):
-                for j,d1 in enumerate(edges[1]):
-                    for k,d2 in enumerate(edges[2]):
-                        for l,d3 in enumerate(edges[3]):
+#         edges=list(map(lambda item:list(zip(item[:-1],item[1:])),axis))
+#         if dim==4:
+#             for i,d0 in enumerate(edges[0]):
+#                 for j,d1 in enumerate(edges[1]):
+#                     for k,d2 in enumerate(edges[2]):
+#                         for l,d3 in enumerate(edges[3]):
                             
-                            vs[i,j,k,l]=simp.integrate(flux,dim=dim,integration_domain=[d0,d1,d2,d3],N=N)
+#                             vs[i,j,k,l]=simp.integrate(flux,dim=dim,integration_domain=[d0,d1,d2,d3],N=N)
 
-        elif dim==3:
-            for i,d0 in enumerate(edges[0]):
-                for j,d1 in enumerate(edges[1]):
-                    for k,d2 in enumerate(edges[2]):
-                        vs[i,j,k]=simp.integrate(flux,dim=dim,integration_domain=[d0,d1,d2],N=N)
+#         elif dim==3:
+#             for i,d0 in enumerate(edges[0]):
+#                 for j,d1 in enumerate(edges[1]):
+#                     for k,d2 in enumerate(edges[2]):
+#                         vs[i,j,k]=simp.integrate(flux,dim=dim,integration_domain=[d0,d1,d2],N=N)
 
-        elif dim==2:
-            for i,d0 in enumerate(edges[0]):
-                for j,d1 in enumerate(edges[1]):
-                    vs[i,j]=simp.integrate(flux,dim=dim,integration_domain=[d0,d1],N=N)
+#         elif dim==2:
+#             for i,d0 in enumerate(edges[0]):
+#                 for j,d1 in enumerate(edges[1]):
+#                     vs[i,j]=simp.integrate(flux,dim=dim,integration_domain=[d0,d1],N=N)
         
-        elif dim==1:
-            for i,d0 in enumerate(edges[0]):
-                vs[i]=simp.integrate(flux,dim=dim,integration_domain=[d0],N=N)
+#         elif dim==1:
+#             for i,d0 in enumerate(edges[0]):
+#                 vs[i]=simp.integrate(flux,dim=dim,integration_domain=[d0],N=N)
                 
-        return vs
+#         return vs
 
 
-    @staticmethod
-    def integrate_sed(flux,epivs,width_log10tev):
-        k_scake=10**width_log10tev
-        fun=functools.partial(flux,epiv=epivs)
-        simp=torchquad.Simpson()
-        return simp.integrate(fun,dim=1,integration_domain=[[1,k_scake]],N=1001)
+#     @staticmethod
+#     def integrate_sed(flux,epivs,width_log10tev):
+#         k_scake=10**width_log10tev
+#         fun=functools.partial(flux,epiv=epivs)
+#         simp=torchquad.Simpson()
+#         return simp.integrate(fun,dim=1,integration_domain=[[1,k_scake]],N=1001)
 
 
 class integrator(object):
@@ -102,7 +102,7 @@ class integrator(object):
         xs=[anp.reshape(x,shape) for x,shape in zip(xs,shapes)]
         
         fs=flux(*xs)#shape: (nsample,ks[0],ks[1],...)
-        logger.debug(f"fs shape: {fs.shape} -> {math.prod(fs.shape)}")
+        #logger.debug(f"fs shape: {fs.shape} -> {math.prod(fs.shape)}")
         
         widths=[(axis[i][...,1]-axis[i][...,0])/(ks[i]-1) for i in range(dim)]
         factor=anp.array([widths[i]/3 for i in range(dim)],like=axis[0])
@@ -170,7 +170,7 @@ class integrator(object):
                     ks[i]=3
                     
         
-        logger.debug(f"npoint: {nsample*math.prod(ks)}, sample: {shape_sample}, ks: {ks}")
+        #logger.debug(f"npoint: {nsample*math.prod(ks)}, sample: {shape_sample}, ks: {ks}")
         return integrator._integrate(flux,edges_x,ks)
 
 

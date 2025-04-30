@@ -148,8 +148,13 @@ class variable(variable_base):
         self._low=low 
         self._up=up 
         
-        for key,value in kw.items():
-            setattr(self,key,value)
+        self.kw={
+            "fixed":False,
+        }
+        self.kw.update(**kw)
+        
+        # for key,value in kw.items():
+        #     setattr(self,key,value)
         #self.fixed=False 
 
     # def __float__(self):
@@ -171,13 +176,20 @@ class variable(variable_base):
             "error":self.error,
             "low":self.low,
             "up":self.up,
+            "kw":self.kw
             
         }
         return re
 
     @classmethod
     def create_from_json(cls,kw):
-        return cls(**kw)
+        name=kw.pop("name")
+        value=kw.pop("value")
+        error=kw.pop("error")
+        low=kw.pop("low")
+        up=kw.pop("up")
+        kw_other=kw.pop("kw")
+        return cls(name,value,error,low,up,**kw_other)
     
     def __call__(self):
         return self.value 
@@ -265,23 +277,38 @@ class variable_expr(variable_base):
     def get_output_error(self):
         input=self.get_input()
         error=self.get_input_error()
-
+        error=list(0 if item is None else item for item in error)
         out_err=[]
+        vas_tmp=copy.deepcopy(self)
         for i in range(len(input)):
+
             temp=input.copy()
             temp[i]+=error[i]
-            self.set_input(temp)
-            out1=self.get_output()
+            vas_tmp.set_input(temp)
+            out1=vas_tmp.get_output()
 
             temp=input.copy()
             temp[i]-=error[i]
-            self.set_input(temp)
-            out2=self.get_output()
+            vas_tmp.set_input(temp)
+            out2=vas_tmp.get_output()
+ 
+            # out1=list(0 if item is None else item for item in out1)
+            # out2=list(0 if item is None else item for item in out2)
+            out_err.append((np.array(out1)-np.array(out2))/2)
 
-            out_err.append(np.abs(out1-out2)/2)
-        
+            # self.set_input(temp)
+            # out1=self.get_output()
+
+            # temp=input.copy()
+            # temp[i]-=error[i]
+            # self.set_input(temp)
+            # out2=self.get_output()
+
+            # out_err.append(np.abs(out1-out2)/2)
         out_err=np.stack(out_err,axis=-1)
-        return np.sum(out_err**2,axis=-1)
+        
+        out_err=np.sqrt(np.sum(out_err**2,axis=-1))
+        return [item for item in out_err]
          
     def __getitem__(self,key):
         return self._map[key]
@@ -316,7 +343,7 @@ class variable_expr(variable_base):
     def get_json(self):
         re={
             "__class__.__name__":self.__class__.__name__,
-            "elements":[]
+            "elements":[],
             }
         for ele in self._elements_output:
             if isinstance(ele,variable_base):
@@ -335,7 +362,8 @@ class variable_expr(variable_base):
             classname=info.pop("__class__.__name__")
             for item in util.py.all_subclasses(variable_base):
                 if item.__name__==classname:
-                    models.append(item(**info))
+                    models.append(item.create_from_json(info))
+                    #models.append(item(**info))
                     break;
 
         return cls(*models)

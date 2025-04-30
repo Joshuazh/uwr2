@@ -9,7 +9,7 @@ import matplotlib
 matplotlib.use('Agg')
 
 from uwr import models
-from uwr import visuals
+from uwr import visualizer
 from uwr.models.base_variable import variable # 导入 variable
 
 # 创建测试输出目录
@@ -33,7 +33,7 @@ def test_plot_sed_powerlaw():
                                    epiv=1.0) # epiv 通常是固定的，不需要包装
 
     # 调用 plot 函数
-    ax = visuals.vis.plot(model_sed)
+    ax = visualizer.vis.plot(model_sed)
 
     # 检查返回的是否是 Axes 对象
     assert isinstance(ax, plt.Axes)
@@ -58,7 +58,7 @@ def test_plot_sed_logparabola():
                                       epiv=1.0) # epiv 通常是固定的，不需要包装
 
     # 调用 plot 函数
-    ax = visuals.vis.plot(model_sed)
+    ax = visualizer.vis.plot(model_sed)
 
     # 检查返回的是否是 Axes 对象
     assert isinstance(ax, plt.Axes)
@@ -89,7 +89,10 @@ def test_plot_space_gaus_ccrs():
     # 注意：plot 内部会调用 plot_space
     try:
         import cartopy.crs # 检查 cartopy 是否可用
-        ax = visuals.vis.plot(model_space, ramin=ramin, ramax=ramax, decmin=decmin, decmax=decmax, library="ccrs")
+        # 调用 plot 函数 (使用 ccrs 库)
+        # 注意：plot 内部会调用 plot_space
+        extent = (ramin, ramax, decmin, decmax) # Create extent tuple
+        ax = visualizer.output.draw_model(model_space, extent=extent, library="ccrs") # Call draw_model with extent
 
         # 检查返回的是否是 Axes 对象 (或 GeoAxes)
         assert isinstance(ax, plt.Axes) # cartopy Axes 继承自 matplotlib Axes

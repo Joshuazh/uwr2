@@ -2,45 +2,51 @@ import copy
 import numpy as np 
 import logging
 import autoray
-
+from autoray import numpy as anp
+import scipy
 
 logger=logging.getLogger(__name__)
 
 
 from .. import datasets,models,fitters,responses,util
 
-class fitter_f0(object):
-    def __init__(self,model,data,model_bk=None):
+
+class point_calculator(object):
+    def __init__(self,model,data,name_f0,model_other=None):
         
         # assert isinstance(model,models.base_model.sed_space), f"model must be sed_space {model}"
 
-        assert isinstance(data,datasets._core.base_data_binned), f"model must be instance of base_data_binned {data}"
+        assert isinstance(data,datasets._core.base_data_binned), f"data must be instance of base_data_binned {data}"
 
         self.model=copy.deepcopy(model)
         self.data=data 
-        self.model_bk=copy.deepcopy(model_bk)
+        self.model_other=copy.deepcopy(model_other)
+        self.name_f0=name_f0
         
 
     def get_minuits(self,**kw):
         data=self.data
         model=self.model
-        model_bk=self.model_bk
+        model_other=self.model_other
+        model_total=model+model_other
         ms=[]
-        if isinstance(self.model,models._core_model.sed_space) and isinstance(self.data,datasets.data_hu):
+        if isinstance(self.data,datasets.data_hu):
             iergests=data.iergests 
             for ibin in range(len(iergests)):
                 data_iter=data[ibin,...]
                 
-                c_iter=fitters.cost_likelihood(model,data_iter,model_bk=model_bk)
+                c_iter=fitters.cost_likelihood(model_total,data_iter)
                 
                 m=fitters.fitter.get_minuit(c_iter)
+                m.fixed=True
+                m.fixed[self.name_f0]=False
                 ms.append(m)
         else:
             raise NotImplementedError
         return ms 
 
 
-    def _fit_f0_sed_space(self,name_f0,outpre=None,**kw):
+    def _fit_f0_sed_space(self,outpre=None,**kw):
         verbose=kw.pop('verbose',"info")
 
         # for migrad
@@ -51,7 +57,8 @@ class fitter_f0(object):
         
         data=self.data 
         model=self.model
-        model_bk=self.model_bk
+        model_other=self.model_other
+        name_f0=self.name_f0
 
         tevs=[]
         vs=[]
@@ -60,46 +67,64 @@ class fitter_f0(object):
         # vs=np.empty_like(tevs)
         # verrs=np.empty_like(tevs)
         iergests=data.iergests 
-        
+        model_total=model+model_other
         for ibin in range(len(iergests)):
             data_iter=data[ibin,...]
-            
-            c_iter=fitters.cost_likelihood(model,data_iter,model_bk=model_bk)
-            tev=c_iter.r.tev_percent(0.5)[0]
-            
+            #breakpoint()
+            c_temp=fitters.cost_likelihood(model,data_iter,model_bk=model_other)
+            tev=c_temp.r.tev_percent(0.5)[0]
             
             logger.info(f"fit {model.name} with {data.name}, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
+
+            c_iter=fitters.cost_likelihood(model_total,data_iter)
 
             m=fitters.fitter.get_minuit(c_iter)
             m.print_level=print_level
             m.fixed=True 
             m.fixed[name_f0]=False
-            m.migrad(**kw)
-            if not m.valid:
-                logger.error(f"fit not valid, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
-                
+
+            try:
+                m.migrad(**kw)
+            except RuntimeError as e:
+                logger.error(f"fit failed {model} {data_iter}, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
+                logger.error(e)
+                tevs.append(float(tev))
+                vs.append(float("nan"))
+                verrs.append(float("nan"))
+                continue
+
+
             if outpre is not None:
                 with open(f"{outpre}_{name_f0}_{ibin}.html","w") as f:
                     f.write(m._repr_html_())
-                
-            v,verr=m.values[name_f0],m.errors[name_f0]
 
-            ratio=(model.m_sed.flux(tevs=autoray.to_numpy(tev).reshape(-1))/model.m_sed.flux(tevs=autoray.to_numpy([model.epiv])))[0]
+            if m.valid:
+                
+                v,verr=m.values[name_f0],m.errors[name_f0]
+                
+                ratio=(model.m_sed.flux(tevs=autoray.to_numpy(tev).reshape(-1))/model.m_sed.flux(tevs=autoray.to_numpy([model.epiv])))[0]
+                v=float(v*ratio*model.unit)
+                verr=float(verr*ratio*model.unit)
+
+            else:
+                logger.error(f"fit not valid, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
+                v=float("nan")
+                verr=float("nan")
 
             tevs.append(float(tev))
-            vs.append(float(v*ratio*model.unit))
-            verrs.append(float(verr*ratio*model.unit))
+            vs.append(v)
+            verrs.append(verr)
         
         return tevs,vs,verrs
 
-    def fit_f0(self,name_f0,outpre=None,**kw):
+    def __call__(self,outpre=None,**kw):
         #if isinstance(self.data,datasets.base_data_binned):
             #if isinstance(self.data,datasets.data_hu):
         if isinstance(self.data,datasets.data_hu):
-            if isinstance(self.model,models._core_model.sed_space):
-                return self._fit_f0_sed_space(name_f0,outpre=outpre,**kw)
-            elif isinstance(self.model,models._core_model.model_sum):
-                pass 
+            #if isinstance(self.model,models.sed_space):
+            return self._fit_f0_sed_space(outpre=outpre,**kw)
+            # elif isinstance(self.model,models.model_sum):
+            #     pass 
         
         return NotImplemented 
 
@@ -282,3 +307,32 @@ class fitter_f0(object):
             
             return tevs,vs,verrs
     
+class ts_calcuator(object):
+    def __init__(self,model,data,model_bk=None):
+        self.model=copy.deepcopy(model)
+        self.data=data 
+        self.model_bk=copy.deepcopy(model_bk)
+
+    def get_minuit(self):
+        c=fitters.cost_likelihood(self.model,self.data,model_bk=self.model_bk)
+        m=fitters.fitter.get_minuit(c)
+        return m
+
+    def __call__(self):
+        r'''
+        model,data
+        '''
+        c=fitters.cost_likelihood(self.model,self.data,model_bk=self.model_bk)
+
+        excess=c.r.resp()[c.hnd_valid]
+        bks=c.bks
+        ons=c.ons
+
+        if c.r.data.backend=="torch":
+            ts=-2*(anp.sum(anp.xlogy(ons,bks/(bks+excess))+excess))
+        else:
+            ts=-2*(scipy.special.xlogy(ons,bks/(bks+excess))+excess).sum()
+
+        ts=autoray.to_numpy(ts).item()
+        return ts 
+

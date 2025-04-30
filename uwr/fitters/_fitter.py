@@ -1,21 +1,51 @@
 
+"""
+Cost functions and fitters for model optimization in the UWR package.
+This module implements various cost functions for model fitting and provides
+interfaces to optimization algorithms. It's designed to work with model and
+data objects from the UWR package.
+Classes
+-------
+cost_base
+    Base abstract class for all cost functions.
+cost
+    Main cost function class that uses response classes to evaluate model-data fit.
+    Supports automatic differentiation with PyTorch when available.
+cost_sum
+    Combines multiple cost functions into a single cost by summation.
+    Preserves gradient information when using PyTorch.
+cost_empty
+    A null cost function that always returns 0.
+cost_chi2
+    Cost function implementing chi-squared statistics for model fitting.
+    Accounts for background, signal and their uncertainties.
+cost_likelihood
+    Cost function implementing likelihood statistics for model fitting.
+    Suitable for Poisson-distributed data.
+fitter_base
+    Base abstract class for fitting implementations.
+fitter
+    Main fitter class that interfaces with the iminuit Minuit optimizer.
+    Provides methods to transfer variable states between models and optimizers.
+Dependencies
+-----------
+- iminuit: For Minuit optimization
+- numpy/autoray: For numerical operations
+- torch: Optional, for automatic differentiation
+- scipy: For special functions in likelihood calculations
+Notes
+-----
+The module supports both NumPy and PyTorch backends through the autoray package.
+When using PyTorch, automatic gradient calculation is enabled for optimization.
+"""
 
 
 import math 
 import numpy as np 
 
 from iminuit import Minuit 
-import matplotlib.pyplot as plt
 
 import scipy 
-
-
-#import pandas as pd 
-#import uproot 
-#import gc
-# import os 
-# import sys
-#import torch
 
 import logging 
 
@@ -23,9 +53,6 @@ import copy
 from autoray import numpy as anp 
 
 
-from IPython.display import display 
-
-from .. import datasets
 from .. import responses
 from .. import models
 
@@ -183,7 +210,7 @@ class cost_sum(cost_base):
         if all([hasattr(c,"ndata") for c in self.cs]):
             self.ndata=sum([c.ndata for c in self.cs])
 
-        self.vas=models.base_variable.variable_expr(*[c.vas for c in cs])
+        self.vas=models.variable_expr(*[c.vas for c in cs])
 
         names=self._vas.get_names()
         index_parameters=[]
@@ -269,25 +296,6 @@ class cost_sum(cost_base):
 
 
 
-# class cost_chi2(cost):
-#     '''
-#     consider on,bk,    bias, sometime serious
-#     '''
-#     def __init__(self,*args,**kw):
-#         super().__init__(*args,**kw)
-#         self.ndata=self.data.h2d_on.size
-
-#         logger.info("bias, sometime serious")
-
-#     def chi2(self):
-#         #s,s_err2=self.r.resp_with_err2()
-#         s=self.r.resp()
-#         b,b_err2=self.r.data.hnd_bk,self.r.data.hnd_bk_err2
-#         exps=s+b 
-#         exps_err2=b_err2 
-#         chi2=np.sum((self.r.data.hnd_on-exps)**2/(self.r.data.hnd_on+exps_err2))
-#         return chi2
-
 class cost_empty(cost):
     def __init__(self):
         pass 
@@ -330,14 +338,10 @@ class cost_chi2(cost):
         if not isinstance(s_err2,(int,float)):
             s_err2=s_err2[self.hnd_valid]
 
-        #b,b_err2=self.r.data.hnd_bk,self.r.data.hnd_bk_err2
         exps=s+self.bks 
         exps_err2=s_err2+self.bks_err2 
         err2=self.ons+exps_err2
 
-        # logger.debug(f"nan {np.isnan(exps).any()}")
-        # logger.debug(f"inf {np.isinf(exps).any()}  ")
-        # with np.errstate(divide='ignore', invalid='ignore'):
         chi2=anp.nansum((self.ons-exps)**2/err2)
 
         return chi2
@@ -434,7 +438,14 @@ class fitter(fitter_base):
         for name in names:
             if vas[name].error is not None:
                 m.errors[name]=vas[name].error
-        
+
+        for name in names:
+            fixed=vas[name].kw.get("fixed",False)
+            m.fixed[name]=fixed
+
+        if logger.isEnabledFor(logging.DEBUG):
+            m.throw_nan = True
+        m.throw_nan=True ###++++++++++++==
         return m
     
     @staticmethod

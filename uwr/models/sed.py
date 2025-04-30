@@ -4,8 +4,7 @@ import numpy as np
 from autoray import numpy as anp 
 import scipy 
 import math
-import matplotlib.pyplot as plt 
-import functools
+
 import scipy.special 
 
 

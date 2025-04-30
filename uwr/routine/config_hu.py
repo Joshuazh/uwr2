@@ -14,8 +14,6 @@ from autoray import numpy as anp
 
 logger=logging.getLogger(__name__)
 
-from IPython.display import display
-import json 
 
 import ROOT
 ROOT.gROOT.SetBatch(True);
@@ -24,15 +22,9 @@ ROOT.gROOT.SetBatch(True);
 from .. import models
 from .. import fitters
 from .. import datasets
-from .. import visuals
 
-from . import routine 
 
-# from .. import models 
-# from .. import fitters
-# from .. import datasets
-# from .. import util 
-# from .. import visuals
+from . import fit_routine 
 
 logger=logging.getLogger(__name__)
 
@@ -267,7 +259,8 @@ class config_model(object):
         assert config.pop("Tempfile")==temp, f"only Tempfile={temp} is supported"
         config.pop("TempHist", None)
 
-        m_space = models.space.dust()
+        #m_space = models.space.dust()
+        m_space=models.space.dust()
         
         config_sed=config.pop("SEDModel")
         m_sed=config_model._pop_sed(config_sed)
@@ -362,9 +355,11 @@ class config_model(object):
                 value=v,
                 error=None,
                 low=low,
-                up=up
-            )        
-            param.fixed = fixed == 1
+                up=up,
+                fixed=(fixed==1)
+            )  
+            
+            #param.fixed = fixed == 1
             params.append(param)
             
         model = model_map[model_type](*params)
@@ -395,14 +390,16 @@ class config_model(object):
         for param_name in list(config_space.keys()):
             v, low, up, fixed = config_space.pop(param_name)
             
-            param = models.base_variable.variable(
+            param = models.variable(
                 name=param_name,
                 value=v,
                 error=None,
                 low=low,
-                up=up
+                up=up,
+                fixed=(fixed==1)
             )
-            param.fixed = fixed == 1
+            
+            
             params.append(param)
             
         assert config_space=={}, f"config not regonized: {config_space}"
@@ -418,25 +415,25 @@ class tasks(object):
         r'''
         (model,data)*n 
         '''
-        mods=[pair[0] for pair in pairs]
+        mods=[copy.deepcopy(pair[0]) for pair in pairs]
         c=sum(fitters.cost_likelihood(pair[0], pair[1]) for pair in pairs)
         m=fitters.fitter.get_minuit(c)
         m.migrad()
         if not m.valid:
-            logger.error(f"failed, fit")
+            logger.error(f"failed, fit {pairs}")
         else:
-            logger.info(f"success, fit")
+            logger.info(f"success, fit {pairs}")
             
         if outpre is not None:
             with open(outpre+"_fit_result.html","w") as f:
                 f.write(m._repr_html_())
                 
+        
         for mod in mods:
             fitters.vas_transfer(m,mod)
-
             if outpre is not None:
-                models.save(outpre+mod.name+".json",mod)
-        
+                models.save(outpre+"_"+mod.name+".json",mod)
+    
         return mods
 
     @staticmethod
@@ -449,14 +446,17 @@ class tasks(object):
 
         n=len(model._elements)
 
+        
+            
         for i in range(n):
-            model_item=model._elements[i]
-            model_bk=sum(model._elements[:i]+model._elements[i+1:])
+            model_item=model.elements[i]
             name_f0=model_item.m_sed.vas.get_names()[0]
+
+            model_other=sum(model.elements[:i]+model.elements[i+1:])
             
             outpre_item=outpre+"_"+model_item.name  if outpre is not None else None
-            tool=routine.fitter_f0(model_item,data,model_bk=model_bk)
-            f0,f0err,tev=tool.fit_f0(name_f0,outpre=outpre_item)
+            tool=fit_routine.point_calculator(model,data,name_f0=name_f0,model_other=model_other)
+            f0,f0err,tev=tool(outpre=outpre_item)
 
             yield {"tev":(tev),"f0":(f0),"f0err":(f0err)}
 
@@ -472,6 +472,7 @@ class tasks(object):
         n=len(model._elements)
 
         for i in range(n):
+            
             #model_item=model._elements[i]
             model_bk=sum(model._elements[:i]+model._elements[i+1:])
             c=fitters.cost_likelihood(model,data,model_bk=model_bk)
@@ -527,11 +528,14 @@ class tasks(object):
         nmodel=len(model._elements)
 
         for i in range(nmodel):
-            model_item=model._elements[i]
-            model_bk=sum(model._elements[:i]+model._elements[i+1:])
+            #model_bk=sum(model._elements[:i]+model._elements[i+1:])
+
+            model_item=model.elements[i]
             name_f0=model_item.m_sed.vas.get_names()[0]
 
-            tool=routine.fitter_f0(model_item,data,model_bk=model_bk)
+            model_other=sum(model.elements[:i]+model.elements[i+1:])
+
+            tool=fit_routine.point_calculator(model,data=data,name_f0=name_f0,model_other=model_other)
             ms=tool.get_minuits()
             
             out_item=[]
@@ -553,7 +557,7 @@ class tasks(object):
                 
 
                 if outpre is not None:
-                    with open(outpre+"_"+name_f0+f"_{ie}.html","w") as f:
+                    with open(outpre+"_"+name_f0+f"_segment{ie}.html","w") as f:
                         f.write(m._repr_html_())
         
                 out_item.append(v)

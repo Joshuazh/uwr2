@@ -25,11 +25,12 @@ from .models import (
 # 服务层：高级功能模块
 from . import fitters
 from . import responses
-from . import visuals
+from . import visualizer
 
 
 # 工具层：地理相关工具（最后导入）
-from .util import geo
+#from .util import geo
+from . import util 
 
 # 模型子模块导入
 from .models import (
@@ -53,7 +54,7 @@ from .fitters import (
 )
 
 # 可视化子模块导入
-from .visuals import vis as visualizer
+#from .visualizer import vis
 
 
 # 日志配置
@@ -80,32 +81,40 @@ def load(infile,**kw):
     read infile and return the object
     obj may be dataset, or model
     '''
+    out=None 
+
     out=datasets.load(infile,**kw)
     if out is not None:
         return out
     
+
     if not os.path.exists(infile):
         return None
     
     if not os.path.isfile(infile):
         return None 
     
-
-    with open(infile,"r") as f:
-        config=json.load(f)
+    if infile.endswith(".json"):
+        with open(infile,"r") as f:
+            config=json.load(f)
+        
+        out=models.create(config,**kw)
+        if out is not None:
+            return out 
     
-    out=models.create(config,**kw)
-    if out is not None:
-        return out 
-    
+        out=visualizer.create(config,**kw)
+        if out is not None:
+            return out 
 
-    out=visuals.create(config,**kw)
-    if out is not None:
-        return out 
-
-    if out is None:
-        logger.error(f"can not load {infile} with {kw}")
-
+    else:
+        import pickle
+        with open(infile,"rb") as f:
+            try:
+                out=pickle.load(f)
+            except Exception as e:
+                logger.error(f"load {infile} failed: {e}")
+                return None
+            
     return out 
     
 
@@ -113,8 +122,14 @@ def save(outfile,obj,**kw):
     '''
     save obj to outfile,only model supported
     '''
-    return obj.save(outfile,**kw)
-
+    if hasattr(obj,"save"):
+        return obj.save(outfile,**kw)
+    else:
+        import pickle
+        with open(outfile,"wb") as f:
+            pickle.dump(obj,f)
+        return outfile
+    
 
 # 依赖检查
 try:
@@ -146,16 +161,16 @@ def display(obj):
     '''
     from IPython.display import display as idisplay 
     if isinstance(obj,models._core_model.base_model):
-        from .visuals.ipython import create_widget_from_model
+        from .visualizer.ipython import create_widget_from_model
         #from visuals.ipython import create_widget_from_model
-        return idisplay(visuals.ipython.create_widget_from_model(obj))
+        return idisplay(visualizer.ipython.create_widget_from_model(obj))
     # elif isinstance(obj,datasets.dataset_grb):
     #     return idisplay(obj)
     else:
         return idisplay(obj)
         
 def plot(obj):
-    from .visuals import plot 
+    from .visualizer import plot 
     plot(obj)
 
 
@@ -176,7 +191,7 @@ __all__ = [
     
     # 主要模块
     "datasets", "models", "fitters", 
-    "visuals", "util", "responses",
+    "visualizer", "util", "responses",
     "tests"
 ]
 

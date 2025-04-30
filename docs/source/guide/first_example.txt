@@ -106,8 +106,8 @@ After model definition and data choosing, we create the cost function with :ref:
     :no-index:
     
 
-.. _fitter_f0:
-.. autoclass:: uwr.fitter_f0
+.. _point_calculator:
+.. autoclass:: uwr.point_calculator
     :no-index:
     :members: fit_f0 
 
