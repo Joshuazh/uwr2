@@ -7,7 +7,7 @@ from .util import constants, py
 
 # 数据层：数据相关基础模块
 from . import datasets
-
+from . import interface
 # 模型层：核心模型定义
 from .models import (
     variable as v,
