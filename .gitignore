@@ -4,6 +4,8 @@
 /uwr/dataset_lib
 /work
 /data
+/others 
+/experiments
 
 # Python 编译文件
 *.py[cod]
