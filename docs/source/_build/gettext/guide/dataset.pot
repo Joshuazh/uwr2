@@ -1,0 +1,29 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2024, Y. Huang
+# This file is distributed under the same license as the uwr package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: uwr \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-05-06 17:53+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../../guide/dataset.ipynb:9
+msgid "Region selection"
+msgstr ""
+
+#: ../../guide/dataset.ipynb:137
+msgid "You could select ROI (region of interest) with a function, see example below. Ignore the detailed implemented, I just define a region representing characters 'LHAASO'."
+msgstr ""
+
+#: ../../guide/dataset.ipynb:1185
+msgid "Results are insistent with each other."
+msgstr ""

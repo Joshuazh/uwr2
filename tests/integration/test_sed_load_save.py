@@ -4,8 +4,7 @@ from IPython.display import display
 def test_m3d():
         
     import sys 
-    sys.path.append('/home/normal/code/uwr')
-
+    
 
     import uwr 
     import numpy as np

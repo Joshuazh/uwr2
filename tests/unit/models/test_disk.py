@@ -1,8 +1,8 @@
 # %%
 def test_m3d():
         
-    import sys 
-    sys.path.append('/home/normal/code/uwr')
+    import sys
+    import os
 
 
     import uwr 

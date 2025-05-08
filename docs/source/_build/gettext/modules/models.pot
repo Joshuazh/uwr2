@@ -1,0 +1,865 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2024, Y. Huang
+# This file is distributed under the same license as the uwr package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: uwr \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-05-06 17:53+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ../../modules/models.rst:2
+msgid "models"
+msgstr ""
+
+#: ../../modules/models.rst:5
+msgid "variable"
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:1
+msgid "Base class for expressions involving one or more variables or constants."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:3
+msgid "Represents a derived quantity whose value depends on other `variable` or `variable_expr` instances. It manages the underlying unique variables and provides methods to get/set their values and calculate the expression's output and error."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:10
+msgid "The original sequence of variables/constants/expressions passed during initialization."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:0
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_customize:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:0
+msgid "type"
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:12
+msgid "tuple"
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:16
+msgid "A list of unique `variable` instances involved in the expression."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:18
+msgid "list"
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:22
+msgid "A mapping from variable names to the unique `variable` instances."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:24
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time:13
+msgid "dict"
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:28
+msgid "Keys of additional keyword arguments passed during initialization."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr:30
+msgid "dict_keys"
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.create_from_json:1
+msgid "Creates an expression instance from a JSON dictionary."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.create_from_json:3
+msgid "Recursively reconstructs elements based on their stored class names."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.create_from_json:0
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.set_input:0
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.set_names:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.eval:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux_inte:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.eval:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux_inte:0
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.is_source_region:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template.flux:0
+msgid "Parameters"
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.create_from_json:5
+msgid "The dictionary containing expression attributes."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.create_from_json:0
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_json:0
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_output_error:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.eval:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux_inte:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.eval:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux_inte:0
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.get_center:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.is_source_region:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.get_center:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.get_center:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.get_center:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template.flux:0
+msgid "Returns"
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.create_from_json:8
+msgid "A new instance of the expression class."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.create_from_json:0
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_json:0
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_output_error:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.eval:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux_inte:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.eval:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux:0
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux_inte:0
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.get_center:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.is_source_region:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.get_center:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.get_center:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.flux:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.get_center:0
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template.flux:0
+msgid "Return type"
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_input:1
+msgid "Returns the current values of the unique underlying variables."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_input_error:1
+msgid "Returns the errors of the unique underlying variables."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_json:1
+msgid "Serializes the expression state into a JSON-compatible dictionary."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_json:3
+msgid "Recursively serializes the elements within `_elements_output`."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_json:5
+msgid "A dictionary containing the expression's class name and serialized elements."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_names:1
+msgid "Returns the names of the unique underlying variables."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_output:1
+msgid "Calculates and returns the current value of the expression."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_output:3
+msgid "Delegates to the `__call__` method."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_output_error:1
+msgid "Estimates the error of the expression's output using error propagation."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_output_error:3
+msgid "Uses a numerical differentiation approach (finite differences) based on the input errors. Assumes input errors are standard deviations and uncorrelated."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_output_error:6
+msgid "A list containing the estimated error(s) for the output(s).       Returns NaN where input errors are None or zero."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_output_error:8
+msgid "A list containing the estimated error(s) for the output(s)."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.get_output_error:9
+msgid "Returns NaN where input errors are None or zero."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.set_input:1
+msgid "Sets the values of the unique underlying variables."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.set_input:3
+msgid "A list of new values corresponding to the order in `_elements`."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.set_names:1
+msgid "Sets the names of the unique underlying variables."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.set_names:3
+msgid "Warning: Renaming might break consistency if names are used elsewhere."
+msgstr ""
+
+#: ../../../../src/uwr/models/base_variable.py:docstring of uwr.models.base_variable.variable_expr.set_names:5
+msgid "A list of new names corresponding to the order in `_elements`."
+msgstr ""
+
+#: ../../modules/models.rst:19
+msgid "modeling frame"
+msgstr ""
+
+#: ../../modules/models.rst:39
+msgid "Predefined models"
+msgstr ""
+
+#: ../../modules/models.rst:42
+msgid "space"
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space:1
+msgid "Defines spatial models used in astrophysical source modeling."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space:3
+msgid "This module provides various classes representing different spatial distributions for astronomical sources, such as point sources, Gaussian distributions, disks, ellipses, and template-based models (e.g., for dust emission). These models calculate the spatial flux distribution given sky coordinates (Right Ascension, Declination)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space:1
+msgid "A constant spatial model, representing uniform emission across the sky."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space:3
+msgid "This model returns a constant flux value of 1 for all input coordinates, effectively representing a spatially flat distribution."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space.flux:1
+msgid "Calculate the flux at given sky coordinates."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space.flux:3
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.flux:7
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.is_source_region:3
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu.flux:6
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.flux:5
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.flux:6
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.flux:7
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template.flux:6
+msgid "Right Ascension coordinates (in radians)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space.flux:5
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.flux:9
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.is_source_region:5
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu.flux:8
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.flux:7
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.flux:8
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.flux:9
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template.flux:8
+msgid "Declination coordinates (in radians)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed.flux:5
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux:5
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux_inte:7
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut.flux:6
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux:5
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux_inte:7
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space.flux:7
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.flux:11
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.flux:9
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.flux:10
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.flux:11
+msgid "Additional keyword arguments (ignored)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.const_space.flux:9
+msgid "An array of ones with the broadcasted shape of ras and decs."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk:1
+msgid "Represents a uniform disk spatial distribution."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk:5
+msgid "Right Ascension of the disk center (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk:7
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk:13
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk:19
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:7
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:13
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:19
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:25
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:33
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus:7
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus:13
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus:20
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point:10
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point:16
+msgid "base_variable.variable"
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk:11
+msgid "Declination of the disk center (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk:17
+msgid "Radius of the disk (degrees). Only the absolute value is used."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.flux:1
+msgid "Calculate the normalized flux density for the uniform disk."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.flux:3
+msgid "Flux density is 1 / solid_angle inside the disk and 0 outside. Solid angle of a spherical cap: 2 * pi * (1 - cos(radius)). For small angles (radius << 1 rad), solid_angle ≈ pi * radius^2."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.flux:13
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.flux:11
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.flux:12
+msgid "Normalized flux density array."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.get_center:1
+msgid "Get the center coordinates of the disk."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.get_center:3
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.get_center:3
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.get_center:3
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.get_center:3
+msgid "(ra0, dec0) in radians."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.is_source_region:1
+msgid "Check if given coordinates are within the disk radius."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.disk.is_source_region:8
+msgid "Boolean array indicating if points are inside the disk."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust:1
+msgid "A specific template model for Galactic diffuse emission (dust) based on a predefined Fermi-LAT model file."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust:4
+msgid "Inherits from `template_special` and hardcodes the input file path."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local:1
+msgid "A dust template model where emission within a specified radius around a central point is masked (set to zero)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local:4
+msgid "Useful for modeling diffuse emission while excluding a central source region."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local:8
+msgid "Right Ascension of the exclusion region center (radians)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local:10
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local:16
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local:22
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu:13
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu:19
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu:25
+msgid "float"
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local:14
+msgid "Declination of the exclusion region center (radians)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local:20
+msgid "Radius of the exclusion region (radians)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu:1
+msgid "A dust template model representing emission ONLY within a specified radius around a central point (inverse of dust_local)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu:4
+msgid "The flux density within the region is based on the original dust template, but the overall normalization is adjusted. The interpretation of the normalization parameter (f0) associated with this model might change. The comment suggests f0 represents flux / dOmega (intensity)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu:11
+msgid "Right Ascension of the region center (radians)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu:17
+msgid "Declination of the region center (radians)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu:23
+msgid "Radius of the region (radians)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu.flux:1
+msgid "Calculate flux density using the loaded and processed local dust template."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu.flux:3
+msgid "Overrides the base implementation only to ensure the correct _load method is called. The actual calculation logic is handled by the `template.flux` method."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.dust_local_hu.flux:11
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template.flux:11
+msgid "Interpolated flux density array."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:1
+msgid "Represents an elliptical 2D Gaussian spatial distribution."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:5
+msgid "Right Ascension of the ellipse center (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:11
+msgid "Declination of the ellipse center (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:17
+msgid "Standard deviation along the major axis (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:23
+msgid "Standard deviation along the minor axis (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse:29
+msgid "Position angle of the major axis (degrees), measured East of North (counter-clockwise from North). The internal calculation uses clockwise from x-axis."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.flux:1
+msgid "Calculate the normalized flux density of the elliptical Gaussian distribution."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.flux:3
+msgid "Uses the standard formula for a rotated 2D Gaussian."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.ellipse.get_center:1
+msgid "Get the center coordinates of the ellipse."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus:1
+msgid "Represents a symmetric 2D Gaussian spatial distribution."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus:5
+msgid "Right Ascension of the Gaussian center (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus:11
+msgid "Declination of the Gaussian center (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus:17
+msgid "Standard deviation (width) of the Gaussian (degrees). Only the absolute value is considered."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.flux:1
+msgid "Calculate the normalized flux density of the Gaussian distribution."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.flux:3
+msgid "The flux is calculated as exp(-0.5 * drs^2 / sigma^2) / normalization_integral, where drs is the angular distance from the center."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.gaus.get_center:1
+msgid "Get the center coordinates of the Gaussian."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point:1
+msgid "Represents an idealized point source in the sky."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point:3
+msgid "Due to binning in analysis, this is often represented as a flat distribution within the single bin containing the source coordinates."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point:8
+msgid "Right Ascension of the source center (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point:14
+msgid "Declination of the source center (degrees)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.flux:1
+msgid "Calculate the flux distribution for the point source."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.flux:3
+msgid "Represents the point source as a flat distribution within a small 0.1 x 0.1 degree bin centered on (ra0, dec0). The flux density within this bin is 1 / bin_volume."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.flux:13
+msgid "Flux density array. Non-zero only within the source bin."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.point.get_center:1
+msgid "Get the center coordinates of the point source."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template:1
+msgid "Abstract base class for spatial models defined by a template map (histogram)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template:3
+msgid "Subclasses must implement the loading and processing of the template data. Provides a generic `flux` method that uses an interpolation function (`_fun`) derived from the template histogram. Handles backend conversion (e.g., numpy to torch)."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template:9
+msgid "The preferred computation backend ('numpy', 'torch')."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template:11
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template:17
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:11
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:17
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:23
+msgid "str"
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template:15
+msgid "The device for torch tensors ('cpu', 'cuda')."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template:21
+msgid "Interpolation function created from the histogram."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template:23
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_customize:7
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:29
+msgid "callable"
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template.flux:1
+msgid "Calculate flux density based on the interpolated template map."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template.flux:3
+msgid "Ensures the template is loaded and performs interpolation using `self._fun`. Handles input/output array backend conversions if necessary."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_customize:1
+msgid "A template model initialized directly from a histogram object."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_customize:5
+msgid "Interpolation function created from the provided histogram."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:1
+msgid "A template model loaded from a ROOT file containing a TH2 histogram."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:3
+msgid "Handles reading the histogram, extracting relevant slices, normalizing it to represent a probability density over solid angle (integral dOmega = 1), and creating the interpolation function."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:9
+msgid "Path to the ROOT file and histogram (e.g., 'path/to/file.root:hist_name')."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:15
+msgid "Preferred backend ('torch' or 'numpy')."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:21
+msgid "Device for torch tensors ('cpu' or 'cuda')."
+msgstr ""
+
+#: ../../../../src/uwr/models/space.py:docstring of uwr.models.space.template_special:27
+msgid "Interpolation function created from the loaded histogram."
+msgstr ""
+
+#: ../../modules/models.rst:48
+msgid "sed"
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed:1
+msgid "Defines various Spectral Energy Distribution (SED) models."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed:3
+msgid "This module provides classes for common SED models used in astrophysics, inheriting from the base SED class in _core_model. Each class represents a specific spectral shape and implements methods to calculate the differential flux (`flux`) and optionally the integrated flux (`flux_inte`)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed:8
+msgid "Available models: - const_sed: A constant flux model. - powerlaw: A simple power-law model. - logparabola: A log-parabolic model. - powerecut: A power-law model with an exponential cutoff."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed:1
+msgid "Represents a constant Spectral Energy Distribution (SED)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed:3
+msgid "The flux is constant across all energies."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed:5
+msgid "The constant flux value. If None, defaults to a variable named \"f0\" with value 1, bounds (0, inf)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed:8
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola:18
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut:19
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw:15
+msgid "Additional keyword arguments passed to the base class constructor."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed.flux:1
+msgid "Calculate the differential flux at given energies."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed.flux:3
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux:3
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut.flux:4
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux:3
+msgid "Energies (in TeV) at which to calculate the flux."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.const_sed.flux:8
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux:8
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut.flux:9
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux:8
+msgid "The differential flux at the given energies."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola:1
+msgid "Represents a log-parabola Spectral Energy Distribution (SED)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola:3
+msgid "The flux is defined as: F(E) = f0 * (E / epiv)^(-alpha - beta * log(E / epiv))"
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola:5
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut:6
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw:5
+msgid "The normalization flux at the pivot energy `epiv`. If None, defaults to a variable named \"f0\" with value 100, bounds (0, inf)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola:8
+msgid "The spectral index parameter. If None, defaults to a variable named \"alpha\" with value 2.5, bounds (0, 5)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola:11
+msgid "The curvature parameter. If None, defaults to a variable named \"beta\" with value 0.1, bounds (0, 1)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola:14
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut:15
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw:11
+msgid "The pivot energy (in TeV). Defaults to the value in the base class."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola:16
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut:17
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw:13
+msgid "A scaling unit for the flux. Defaults to the value in the base class."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.eval:1
+msgid "Evaluate the log-parabola function."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.eval:3
+msgid "F(E) = f0 * (E / epiv)^(-alpha - beta * log(E / epiv))"
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.eval:5
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.eval:5
+msgid "Energies (in TeV)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.eval:7
+msgid "Model parameters (f0, alpha, beta)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.eval:10
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.eval:10
+msgid "The calculated flux values."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux:1
+msgid "Calculate the differential flux at given energies using the log-parabola model."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux_inte:1
+msgid "Calculate the integrated flux over energy bins using the log-parabola model."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux_inte:3
+msgid "Uses analytical integration involving special functions (erfcx, dawsn)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux_inte:5
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux_inte:5
+msgid "Array of energy bin edges (in TeV). Each row contains [E_min, E_max]."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.logparabola.flux_inte:10
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux_inte:10
+msgid "The integrated flux within each energy bin."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut:1
+msgid "Represents a power-law with exponential cutoff Spectral Energy Distribution (SED)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut:3
+msgid "Also known as ExpCutoffPowerLaw (ECPL). The flux is defined as: F(E) = f0 * (E / epiv)^(-alpha) * exp(-E / ecut)"
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut:9
+msgid "The spectral index of the power law part. If None, defaults to a variable named \"alpha\" with value 2.6, bounds (1, 5)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut:12
+msgid "The cutoff energy (in TeV). If None, defaults to a variable named \"ecut\" with value 50, bounds (0.1, inf)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerecut.flux:1
+msgid "Calculate the differential flux at given energies using the power-law with exponential cutoff model."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw:1
+msgid "Represents a power-law Spectral Energy Distribution (SED)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw:3
+msgid "The flux is defined as: F(E) = f0 * (E / epiv)^(-alpha)"
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw:8
+msgid "The spectral index of the power law. If None, defaults to a variable named \"alpha\" with value 2.5, bounds (0, 5)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.eval:1
+msgid "Evaluate the power-law function."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.eval:3
+msgid "F(E) = f0 * (E / epiv)^(-alpha)"
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.eval:7
+msgid "Model parameters (f0, alpha)."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux:1
+msgid "Calculate the differential flux at given energies using the power-law model."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux_inte:1
+msgid "Calculate the integrated flux over energy bins using the power-law model."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed.py:docstring of uwr.models.sed.powerlaw.flux_inte:3
+msgid "Integral of F(E) dE = f0 * epiv^alpha * [E^(1-alpha) / (1-alpha)]"
+msgstr ""
+
+#: ../../modules/models.rst:57
+msgid "sed_time"
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time:1
+msgid "Module defining the base class for time-dependent Spectral Energy Distribution (SED) models."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time:3
+msgid "This module provides the abstract base class `base_sed_time` which serves as a foundation for implementing specific time-evolving SED models used in astrophysical analysis. It inherits from `_core_model.base_model` and defines the basic structure and required methods for such models."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time:1
+msgid "Abstract base class for time-dependent Spectral Energy Distribution (SED) models."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time:3
+msgid "This class provides a common interface for models describing the flux of an astrophysical source as a function of both energy and time. It handles common configuration parameters like flux units and pivot energy."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time:9
+msgid "Configuration dictionary storing model parameters. Inherited from `base_model` and updated with defaults for 'unit' and 'epiv'."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:1
+msgid "Calculate the differential or integral flux at given energies and times."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:3
+msgid "This is an abstract method that must be implemented by subclasses. It should return the flux based on the specific time-dependent SED model. The time component is typically handled implicitly through model parameters that might vary with time or by evaluating the model at specific time points defined elsewhere."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:9
+msgid "Array of energy points (in TeV) at which to calculate the differential flux. If provided, the method should return the flux density (e.g., in ph / (TeV cm^2 s))."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:13
+msgid "Array of energy bin edges (shape (N, 2), in TeV) over which to calculate the integral flux. If provided, the method should return the integrated flux within each bin (e.g., in ph / (cm^2 s))."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:19
+msgid "The calculated differential or integral flux values."
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:0
+msgid "Raises"
+msgstr ""
+
+#: ../../../../src/uwr/models/sed_time.py:docstring of uwr.models.sed_time.base_sed_time.flux:22
+msgid "If the subclass does not implement this method."
+msgstr ""

@@ -1,0 +1,43 @@
+# uwr
+
+
+# Installation for Local Development
+
+This project uses `pyproject.toml` for dependency management. The recommended way to install for local development is using `pip` in editable mode within a dedicated conda environment.
+
+1.  **Ensure you have a conda environment named `uwr_dev`.** If not, create one suitable for this project.
+2.  **Activate the environment:**
+    ```bash
+    conda activate uwr_dev
+    ```
+3.  **Install the package in editable mode:** Navigate to the project root directory (`/home/normal/code/uwr2`) in your terminal and run:
+    ```bash
+    pip install -e .
+    ```
+This command installs the package such that changes in the source code are immediately reflected without needing reinstallation.
+
+
+# usage:
+
+import uwr 
+
+
+# update
+
+new version, 
+
+support torch, numpy, cupy backend
+support any 3-d (enregy, ra, dec) function model
+
+
+# documents
+
+see ./docs/build/html/index.html, open it with browser
+
+
+
+env:
+
+uwr2: deploy 
+
+uwr2_dev: development

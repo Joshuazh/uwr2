@@ -1,0 +1,774 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) 2024, Y. Huang
+# This file is distributed under the same license as the uwr package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: uwr \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-05-06 17:53+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh\n"
+"Language-Team: zh <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.16.0\n"
+
+#: ../../modules/fitters.rst:2
+msgid "fitters"
+msgstr ""
+
+#: of uwr.fitters._fitter:1
+msgid "Cost functions and fitters for model optimization in the UWR package."
+msgstr ""
+
+#: of uwr.fitters._fitter:3
+msgid ""
+"This module implements various cost functions (statistics) for model "
+"fitting and provides interfaces to optimization backends like Minuit. It "
+"is designed to work seamlessly with model and data objects defined within"
+" the UWR package."
+msgstr ""
+
+#: of uwr.fitters._fitter:16
+msgid "Classes:"
+msgstr ""
+
+#: of uwr.fitters._fitter:8
+msgid ""
+"cost_base: Abstract base class for all cost functions. cost: Core cost "
+"function class using response objects to evaluate model-data fit."
+msgstr ""
+
+#: of uwr.fitters._fitter:10
+msgid "Supports automatic differentiation via PyTorch if available."
+msgstr ""
+
+#: of uwr.fitters._fitter:11
+msgid ""
+"cost_sum: Combines multiple cost functions by summation. Preserves "
+"gradients. cost_empty: A null cost function that always returns 0. Useful"
+" as a placeholder. cost_chi2: Implements chi-squared statistics, "
+"considering data, background, and errors. cost_likelihood: Implements "
+"Poisson likelihood statistics, suitable for count data. fitter_base: "
+"Abstract base class for fitter implementations. fitter: Main fitter class"
+" interfacing with the iminuit Minuit optimizer."
+msgstr ""
+
+#: of uwr.fitters._fitter:22
+msgid "Dependencies:"
+msgstr ""
+
+#: of uwr.fitters._fitter:19
+msgid "iminuit: For the Minuit optimization algorithm."
+msgstr ""
+
+#: of uwr.fitters._fitter:20
+msgid "numpy/autoray: For numerical operations, supporting different backends."
+msgstr ""
+
+#: of uwr.fitters._fitter:21
+msgid "torch (optional): For automatic differentiation capabilities."
+msgstr ""
+
+#: of uwr.fitters._fitter:22
+msgid "scipy: For special functions (e.g., in likelihood calculations)."
+msgstr ""
+
+#: of uwr.fitters._fitter:25
+msgid "Notes"
+msgstr ""
+
+#: of uwr.fitters._fitter:26
+msgid "The module leverages `autoray` to support both NumPy and PyTorch backends."
+msgstr ""
+
+#: of uwr.fitters._fitter:27
+msgid ""
+"Automatic gradient calculation is enabled when using the PyTorch backend,"
+" which can accelerate optimization."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:1 uwr.fitters._fitter.cost_sum:1
+msgid "Bases: :py:class:`~uwr.fitters._fitter.cost_base`"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:1
+msgid "Core cost function class based on a model, data, and a response class."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:3
+msgid ""
+"This class calculates a cost (statistic) value representing the goodness-"
+"of-fit between a model prediction and observed data, using a specified "
+"response class to handle the interaction between model and data "
+"structures. It can optionally include a background model."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:10
+msgid "The primary model being fitted."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost uwr.fitters._fitter.cost:22
+#: uwr.fitters._fitter.cost_chi2 uwr.fitters._fitter.cost_likelihood
+#: uwr.fitters._fitter.cost_sum
+msgid "type"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:12
+msgid "models.base_model"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:16
+msgid "The data object being fitted to."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:20
+msgid "The response class used to calculate model predictions for the data."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:26
+msgid "A background model. Defaults to None."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:28
+msgid "models.base_model, optional"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:32
+msgid "An instance of the response class."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:34
+msgid "responses.response_base"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:38
+msgid "Pre-calculated response from the background model."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:40 uwr.fitters._fitter.cost_chi2:22
+#: uwr.fitters._fitter.cost_chi2:28 uwr.fitters._fitter.cost_chi2:34
+#: uwr.fitters._fitter.cost_chi2:40 uwr.fitters._fitter.cost_likelihood:26
+#: uwr.fitters._fitter.cost_likelihood:32
+#: uwr.fitters._fitter.cost_likelihood:38
+msgid "array-like"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:44
+msgid "Names of the parameters involved in the fit."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:46 uwr.fitters._fitter.cost_sum:20
+#: uwr.fitters._fitter.cost_sum:33 uwr.fitters._fitter.cost_sum:39
+msgid "list"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:50
+msgid "Gradient function (available if using PyTorch backend)."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost:52 uwr.fitters._fitter.cost_sum:45
+msgid "callable, optional"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.__add__:1
+msgid "Adds this cost function to another, returning a cost_sum object."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.__call__:1
+msgid "Evaluates the cost function for the given parameters."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.__call__ uwr.fitters._fitter.cost_sum.__call__
+#: uwr.fitters._fitter.fitter.get_minuit
+#: uwr.fitters._fitter.fitter.model2optimizer
+#: uwr.fitters._fitter.fitter.optimizer2model
+#: uwr.fitters._fitter.fitter.vas_transfer
+msgid "Parameters"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.__call__:3
+msgid "Numerical values of the parameters."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.__call__ uwr.fitters._fitter.cost_chi2.chi2
+#: uwr.fitters._fitter.cost_likelihood.chi2
+#: uwr.fitters._fitter.cost_sum.__call__ uwr.fitters._fitter.fitter.get_minuit
+#: uwr.fitters._fitter.fitter.model2optimizer
+#: uwr.fitters._fitter.fitter.optimizer2model
+#: uwr.fitters._fitter.fitter.vas_transfer
+msgid "Returns"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.__call__:6
+msgid "The calculated cost value (e.g., chi-squared or -2*log-likelihood)."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.__call__ uwr.fitters._fitter.cost_chi2.chi2
+#: uwr.fitters._fitter.cost_likelihood.chi2
+#: uwr.fitters._fitter.cost_sum.__call__ uwr.fitters._fitter.fitter.get_minuit
+#: uwr.fitters._fitter.fitter.model2optimizer
+#: uwr.fitters._fitter.fitter.optimizer2model
+#: uwr.fitters._fitter.fitter.vas_transfer
+msgid "Return type"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.__deepcopy__:1
+msgid "Custom deepcopy implementation to recreate the cost object."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.__radd__:1
+msgid ""
+"Handles addition when this cost object is on the right side (e.g., 0 + "
+"cost)."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.chi2:1
+msgid ""
+"Placeholder for the actual cost statistic calculation. Subclasses "
+"(cost_chi2, cost_likelihood) must override this method."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost.vas:1 uwr.fitters._fitter.cost_chi2.vas:1
+#: uwr.fitters._fitter.cost_empty.vas:1
+#: uwr.fitters._fitter.cost_likelihood.vas:1
+msgid "Variables associated with the primary model."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_base:1 uwr.fitters._fitter.fitter_base:1
+msgid "Bases: :py:class:`object`"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_base:1
+msgid "Abstract base class for cost functions."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_base:3
+msgid ""
+"This class defines the interface that all cost functions must implement. "
+"Cost functions evaluate the goodness-of-fit between model predictions and"
+" observed data, returning a scalar value that quantifies the fit quality."
+" Lower values typically indicate better fits."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_base:8
+msgid ""
+"Subclasses must implement: - vas property: Returns the variables "
+"associated with the cost function - __call__ method: Evaluates the cost "
+"function for given parameter values"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_base.__call__:1
+msgid "Evaluate the cost function for the given parameters."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_base.vas:1
+msgid "Get the variables associated with this cost function."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:1 uwr.fitters._fitter.cost_empty:1
+#: uwr.fitters._fitter.cost_likelihood:1
+msgid "Bases: :py:class:`~uwr.fitters._fitter.cost`"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:1
+msgid "Cost function implementing chi-squared statistics."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:3
+msgid ""
+"Calculates the chi-squared value based on observed data (`on`), expected "
+"signal (`s`), background (`bk`), and their associated errors. It assumes "
+"Gaussian errors."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:6
+msgid ""
+"Formula: sum(((on - (s + bk))^2) / (on_err^2 + s_err^2 + bk_err^2)) where"
+" on_err^2 is often approximated by `on` for Poisson data, and bk_err^2 "
+"and s_err^2 are provided or calculated."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:10
+msgid ""
+"Chi-squared statistics are most appropriate when: 1. Data counts are "
+"sufficiently high (typically > 10 per bin) 2. Errors are approximately "
+"Gaussian-distributed 3. The model is linear in its parameters or can be "
+"approximated as such"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:15
+msgid ""
+"This implementation handles both data and model backgrounds, and properly"
+" accounts for errors from all sources (data, signal model, and "
+"background)."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:20 uwr.fitters._fitter.cost_likelihood:24
+msgid "Boolean mask indicating valid data bins."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:26 uwr.fitters._fitter.cost_likelihood:30
+msgid "Observed data counts in valid bins."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:32 uwr.fitters._fitter.cost_likelihood:36
+msgid "Background counts (data background + model background) in valid bins."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:38
+msgid "Squared error on the background counts in valid bins."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:44 uwr.fitters._fitter.cost_likelihood:48
+msgid "Number of valid data points (bins) used in the calculation."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2:46 uwr.fitters._fitter.cost_likelihood:50
+msgid "int"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2.chi2:1
+msgid "Calculates the chi-squared statistic."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2.chi2:3
+msgid ""
+"This method implements the chi-squared formula: χ² = Σ[(observed - "
+"expected)² / variance]"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2.chi2:6
+msgid ""
+"where: - observed is the data count in each bin - expected is the model "
+"prediction (signal + background) - variance includes contributions from "
+"data, signal, and background errors"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2.chi2:11
+msgid ""
+"The chi-squared statistic assumes approximately Gaussian-distributed "
+"errors. For low-count data (< 10 counts per bin), the likelihood "
+"statistic may be more appropriate."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_chi2.chi2:15
+msgid "The calculated chi-squared value."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty:1
+msgid "A null cost function that always returns zero and has no parameters."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty:3
+msgid ""
+"This class serves as a placeholder or identity element for cost "
+"summation. It's useful in several scenarios:"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty:6
+msgid "As a default or initial value when building cost functions dynamically"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty:7
+msgid "As a no-op element in cost_sum operations (cost_empty + cost = cost)"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty:8
+msgid ""
+"For testing or debugging when you need a cost function that doesn't "
+"affect results"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty:9
+msgid ""
+"As a structural element in complex fitting scenarios where some "
+"components might be conditionally included"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty:12
+msgid ""
+"All operations with cost_empty preserve the identity property, making it "
+"safe to use in any cost function context."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty.__add__:1
+msgid "Adding an empty cost to another cost returns the other cost."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty.__call__:1
+msgid "Evaluates the cost, always returning 0."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty.__deepcopy__:1
+msgid "Deepcopy returns a new instance of cost_empty."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty.__radd__:1
+msgid "Handles addition when empty cost is on the right."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_empty.chi2:1
+msgid "Returns the cost value, which is always 0."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood:1
+msgid "Cost function implementing Poisson likelihood statistics (Cash statistic)."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood:3
+msgid ""
+"Calculates -2 * log(Likelihood) assuming Poisson distributed observed "
+"counts (`on`). Suitable for low-count data where chi-squared might be "
+"biased."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood:6
+msgid ""
+"Formula: -2 * sum(on * log(exp) - exp - (on * log(on) - on)) The (on * "
+"log(on) - on) part is constant for a given dataset and is included in the"
+" `offset` for efficiency. `exp` is the total expected count (signal + "
+"background)."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood:10
+msgid ""
+"Likelihood statistics are particularly appropriate when: 1. Data counts "
+"are low (< 10 per bin) 2. Data follows a Poisson distribution (typical "
+"for count data) 3. Maximum likelihood estimation is desired"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood:15
+msgid ""
+"This implementation uses the Cash statistic, which is -2 times the log-"
+"likelihood ratio. The factor of -2 makes the statistic approximately "
+"follow a chi-squared distribution, facilitating confidence interval "
+"estimation."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood:19
+msgid ""
+"The implementation handles both data and model backgrounds, and uses "
+"special functions (xlogy) to properly handle bins with zero counts."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood:42
+msgid "Pre-calculated constant part of the likelihood formula."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood:44
+msgid "float"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood.chi2:1
+msgid "Calculates the likelihood statistic (-2 * logL)."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood.chi2:4
+msgid "Note: Despite the method name, it calculates the likelihood statistic,"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood.chi2:4
+msgid "not chi-squared, for compatibility with the fitter interface."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood.chi2:6
+msgid ""
+"This method implements the Cash statistic (Poisson likelihood): -2 * logL"
+" = -2 * Σ[observed * log(expected) - expected - (observed * log(observed)"
+" - observed)]"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood.chi2:9
+msgid ""
+"where: - observed is the data count in each bin - expected is the model "
+"prediction (signal + background) - The last term (observed * "
+"log(observed) - observed) is constant for a given dataset"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood.chi2:13
+msgid "and is pre-calculated in the constructor as the 'offset'"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood.chi2:15
+msgid ""
+"The likelihood statistic is particularly suitable for low-count data "
+"where the chi-squared statistic may be biased."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_likelihood.chi2:18
+msgid "The calculated -2 * logL value."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:1
+msgid "Combines multiple cost functions by summing their values."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:3
+msgid ""
+"This class takes multiple cost objects and creates a single cost function"
+" whose value is the sum of the individual costs. It handles the combined "
+"set of parameters and correctly maps them to the individual cost "
+"functions. Gradient calculation is supported if the underlying cost "
+"functions use PyTorch."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:8
+msgid ""
+"This is particularly useful for: 1. Fitting a model to multiple datasets "
+"simultaneously 2. Combining different types of constraints (e.g., chi-"
+"squared + regularization) 3. Implementing complex fitting scenarios with "
+"multiple components"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:13
+msgid ""
+"The class intelligently manages parameter mapping, ensuring that each "
+"sub-cost function receives only its relevant parameters during "
+"evaluation."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:18
+msgid "List of the individual cost objects."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:24
+msgid "Combined variables from all cost objects."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:26
+msgid "models.variable_expr"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:30
+msgid ""
+"List of index arrays mapping combined parameters to each individual cost "
+"function's parameters."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:37
+msgid "Names of the combined parameters."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:43
+msgid "Combined gradient function (if using PyTorch)."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:49
+msgid "Total number of data points if available from all sub-costs."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum:51
+msgid "int, optional"
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum.__add__:1
+msgid "Adds another cost function or cost_sum to this one."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum.__call__:1
+msgid "Evaluates the summed cost function for the given combined parameters."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum.__call__:3
+msgid "Numerical values of the combined parameters."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum.__call__:6
+msgid "The total calculated cost value."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum.__deepcopy__:1
+msgid "Custom deepcopy for cost_sum."
+msgstr ""
+
+#: of uwr.fitters._fitter.cost_sum.vas:1
+msgid "Combined variables from all summed cost functions (returns a deep copy)."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter:1
+msgid "Bases: :py:class:`~uwr.fitters._fitter.fitter_base`"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter:1
+msgid "Fitter class that interfaces with the iminuit Minuit optimizer."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter:3
+msgid ""
+"Provides static methods to: 1. Create a `Minuit` object from a UWR cost "
+"function (`get_minuit`). 2. Transfer parameter states (values, errors, "
+"limits, fixed status)"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter:6
+msgid ""
+"between UWR model objects and `Minuit` optimizer objects (`vas_transfer`,"
+" `model2optimizer`, `optimizer2model`)."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:1
+msgid "Creates and configures an iminuit.Minuit object from a cost function."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:3
+msgid ""
+"This method sets up a Minuit optimizer with the appropriate configuration"
+" for minimizing the provided cost function. It handles:"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:6
+msgid "Parameter initialization with values from the cost function's variables"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:7
+msgid "Setting parameter names, step sizes/errors, and limits"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:8
+msgid "Configuring fixed/free status for each parameter"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:9
+msgid ""
+"Setting the appropriate error definition (1.0 for chi-squared, 0.5 for "
+"likelihood)"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:10
+msgid "Configuring gradient calculation if available"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:12
+msgid ""
+"The resulting Minuit object is ready to be used for optimization with "
+"methods like migrad(), hesse(), minos(), etc."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:15
+msgid ""
+"The cost function object (e.g., cost_chi2, cost_likelihood, cost_sum). A "
+"deep copy is made to avoid modifying the original."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.get_minuit:19
+msgid "A configured Minuit optimizer instance ready for fitting."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.model2optimizer:1
+msgid "Transfers parameter states from a UWR model to a Minuit optimizer."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.model2optimizer:3
+msgid ""
+"Updates the optimizer's parameter values, errors (step sizes), limits, "
+"and fixed status based on the model's current variable states."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.model2optimizer:6
+msgid ""
+"This method is typically used to: 1. Initialize a Minuit optimizer with "
+"updated parameter values from a model 2. Ensure consistency between model"
+" and optimizer parameter states 3. Prepare for a new fit with modified "
+"parameter constraints"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.model2optimizer:11
+msgid ""
+"The method checks for parameter name consistency between the model and "
+"optimizer, and logs warnings if there are mismatches."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.model2optimizer:14
+msgid "The source UWR model."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.model2optimizer:16
+msgid "The destination Minuit optimizer object."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.model2optimizer:19
+#: uwr.fitters._fitter.fitter.optimizer2model:20
+msgid "True if transfer was successful."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.optimizer2model:1
+msgid "Transfers parameter states from a Minuit optimizer back to a UWR model."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.optimizer2model:3
+msgid ""
+"Updates the model's variable values and errors based on the optimizer's "
+"state, typically after a fit has been performed. Limits and fixed status "
+"are usually not transferred back as they are properties of the fit setup."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.optimizer2model:7
+msgid ""
+"This method is typically used to: 1. Update a model with optimized "
+"parameter values after fitting 2. Retrieve parameter uncertainties "
+"estimated by the optimizer 3. Prepare the model for evaluation with the "
+"best-fit parameters"
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.optimizer2model:12
+msgid ""
+"The method handles parameter name mismatches gracefully, transferring "
+"only the parameters that exist in both the optimizer and model."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.optimizer2model:15
+msgid "The source Minuit optimizer object."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.optimizer2model:17
+msgid "The destination UWR model."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.vas_transfer:1
+msgid "Transfers variable states between a UWR model and an optimizer object."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.vas_transfer:3
+msgid ""
+"Dispatches to either `model2optimizer` or `optimizer2model` based on the "
+"types of the input objects."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.vas_transfer:6
+msgid "The source object (model or optimizer)."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.vas_transfer:7
+msgid "The destination object (optimizer or model)."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter.vas_transfer:9
+msgid "True if transfer was successful, False or NotImplemented otherwise."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter_base:1
+msgid "Abstract base class for fitter implementations."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter_base:3
+msgid ""
+"This class serves as a common interface for different optimization "
+"backends that can be used to minimize cost functions. Concrete "
+"implementations like the `fitter` class provide specific optimization "
+"algorithms."
+msgstr ""
+
+#: of uwr.fitters._fitter.fitter_base:7
+msgid ""
+"Fitters are responsible for: 1. Configuring optimizers with model "
+"parameters 2. Executing the optimization process 3. Transferring "
+"optimized parameters back to models"
+msgstr ""
+

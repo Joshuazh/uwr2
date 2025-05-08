@@ -2,8 +2,9 @@ import pytest
 import numpy as np
 import scipy.integrate
 
-import sys 
-sys.path.append('/home/normal/code/uwr')
+import sys
+import os 
+
 from uwr.util.integrate import integrator
 #, integrator_less_memory
 

@@ -1,0 +1,1489 @@
+# Chinese translations for PROJECT.
+# Copyright (C) 2025 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2025.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2025-05-06 17:04+0800\n"
+"PO-Revision-Date: 2025-05-06 15:29+0800\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh\n"
+"Language-Team: zh <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
+
+#: src/uwr/__init__.py:204
+#, python-format
+msgid "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+msgstr "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+#: src/uwr/__init__.py:209
+msgid "Logging handler added with level {level_name}."
+msgstr "已添加日志处理器，级别为 {level_name}。"
+
+#: src/uwr/__init__.py:213
+msgid "Logging level updated to {level_name}."
+msgstr "日志级别已更新为 {level_name}。"
+
+#: src/uwr/__init__.py:257
+msgid "Successfully loaded '{file}' as a dataset."
+msgstr "成功加载 '{file}' 为数据集。"
+
+#: src/uwr/__init__.py:261
+msgid "Failed to load '{file}' as dataset (will try other types): {error}"
+msgstr "加载 '{file}' 为数据集失败（将尝试其他类型）：{error}"
+
+#: src/uwr/__init__.py:265
+msgid "File not found: {file}"
+msgstr "文件未找到：{file}"
+
+#: src/uwr/__init__.py:268
+msgid "Input path is not a file: {file}"
+msgstr "输入路径不是文件：{file}"
+
+#: src/uwr/__init__.py:273
+msgid "Attempting to load '{file}' as JSON."
+msgstr "尝试加载 '{file}' 为 JSON。"
+
+#: src/uwr/__init__.py:283
+msgid "Loaded '{file}' as a model from JSON."
+msgstr "从 JSON 加载 '{file}' 为模型。"
+
+#: src/uwr/__init__.py:289
+msgid "Loaded '{file}' as a visualizer from JSON."
+msgstr "从 JSON 加载 '{file}' 为可视化工具。"
+
+#: src/uwr/__init__.py:293
+msgid ""
+"JSON file '{file}' loaded but did not match known model or visualizer "
+"structure."
+msgstr "JSON 文件 '{file}' 已加载，但与已知的模型或可视化工具结构不匹配。"
+
+#: src/uwr/__init__.py:296
+msgid "Failed to decode JSON from '{file}': {error}"
+msgstr "从 '{file}' 解码 JSON 失败：{error}"
+
+#: src/uwr/__init__.py:300
+msgid "Error processing JSON file '{file}': {error}"
+msgstr "处理 JSON 文件 '{file}' 时出错：{error}"
+
+#: src/uwr/__init__.py:305
+msgid "Attempting to load '{file}' as a pickled object (fallback)."
+msgstr "尝试加载 '{file}' 为 pickled 对象（回退）。"
+
+#: src/uwr/__init__.py:311
+msgid "Successfully loaded pickled object from '{file}'."
+msgstr "成功从 '{file}' 加载 pickled 对象。"
+
+#: src/uwr/__init__.py:314
+msgid "Failed to unpickle object from '{file}': {error}"
+msgstr "从 '{file}' unpickle 对象失败：{error}"
+
+#: src/uwr/__init__.py:317
+msgid "File not found during pickle load attempt: {file}"
+msgstr "pickle 加载尝试期间文件未找到：{file}"
+
+#: src/uwr/__init__.py:321
+msgid "Error loading pickled file '{file}': {error}"
+msgstr "加载 pickled 文件 '{file}' 时出错：{error}"
+
+#: src/uwr/__init__.py:325
+msgid ""
+"Could not determine object type or failed to load '{file}' using "
+"available methods."
+msgstr "无法确定对象类型或使用可用方法加载 '{file}' 失败。"
+
+#: src/uwr/__init__.py:352
+msgid "Object saved to '{file}' using its custom save method."
+msgstr "对象已使用其自定义保存方法保存到 '{file}'。"
+
+#: src/uwr/__init__.py:357
+msgid "Object's custom save method failed for '{file}': {error}"
+msgstr "对象的自定义保存方法对 '{file}' 失败：{error}"
+
+#: src/uwr/__init__.py:362
+msgid ""
+"Object of type {type} has no custom 'save' method. Using pickle as "
+"fallback."
+msgstr "类型为 {type} 的对象没有自定义“保存”方法。使用 pickle 作为回退。"
+
+#: src/uwr/__init__.py:368
+msgid "Object successfully pickled to '{file}'."
+msgstr "对象成功 pickled 到 '{file}'。"
+
+#: src/uwr/__init__.py:371
+msgid "Failed to pickle object to '{file}': {error}"
+msgstr "pickle 对象到 '{file}' 失败：{error}"
+
+#: src/uwr/__init__.py:375
+msgid "Error saving file '{file}' using pickle: {error}"
+msgstr "使用 pickle 保存文件 '{file}' 时出错：{error}"
+
+#: src/uwr/__init__.py:384
+msgid "Optional dependency 'iminuit' found and imported successfully."
+msgstr "可选依赖项 'iminuit' 已找到并成功导入。"
+
+#: src/uwr/__init__.py:387
+msgid ""
+"Optional dependency 'iminuit' not found: {error}. Fitting features "
+"relying on Minuit will be unavailable."
+msgstr "未找到可选依赖项 'iminuit'：{error}。依赖 Minuit 的拟合功能将不可用。"
+
+#: src/uwr/__init__.py:423
+msgid "Performing model-to-model variable transfer between {type1} and {type2}."
+msgstr "正在执行 {type1} 和 {type2} 之间的模型到模型变量传输。"
+
+#: src/uwr/__init__.py:433
+msgid "Performing Minuit-to-model variable transfer (to {type})."
+msgstr "正在执行 Minuit 到模型变量传输（到 {type}）。"
+
+#: src/uwr/__init__.py:438
+msgid "Performing model-to-Minuit variable transfer (from {type})."
+msgstr "正在执行模型到 Minuit 变量传输（从 {type}）。"
+
+#: src/uwr/__init__.py:446
+msgid "Variable transfer not supported between types {type1} and {type2}{status}."
+msgstr "不支持类型 {type1} 和 {type2} 之间的变量传输{status}。"
+
+#: src/uwr/__init__.py:474
+msgid "Attempting to display object of type {type} using IPython."
+msgstr "尝试使用 IPython 显示类型为 {type} 的对象。"
+
+#: src/uwr/__init__.py:479
+msgid "Object is a model. Using visualizer.ipython to create interactive widget."
+msgstr "对象是一个模型。使用 visualizer.ipython 创建交互式小部件。"
+
+#: src/uwr/__init__.py:485
+msgid ""
+"Failed to find 'create_widget_from_model' in visualizer.ipython. Falling "
+"back to default display."
+msgstr "在 visualizer.ipython 中未找到 'create_widget_from_model'。回退到默认显示。"
+
+#: src/uwr/__init__.py:488
+msgid ""
+"Error creating visualizer widget for model: {error}. Falling back to "
+"default display."
+msgstr "为模型创建可视化小部件时出错：{error}。回退到默认显示。"
+
+#: src/uwr/__init__.py:497
+msgid "Using default IPython display for object."
+msgstr "对对象使用默认 IPython 显示。"
+
+#: src/uwr/__init__.py:502
+msgid ""
+"IPython.display not found. Cannot provide rich display. Printing object "
+"representation instead."
+msgstr "未找到 IPython.display。无法提供富显示。改为打印对象表示。"
+
+#: src/uwr/__init__.py:506
+msgid "An unexpected error occurred during display of object {obj}: {error}"
+msgstr "显示对象 {obj} 时发生意外错误：{error}"
+
+#: src/uwr/__init__.py:528
+msgid "Calling visualizer.plot for object of type {type}."
+msgstr "为类型为 {type} 的对象调用 visualizer.plot。"
+
+#: src/uwr/__init__.py:532
+msgid ""
+"Failed to import the 'plot' function from the 'uwr.visualizer' submodule."
+" Plotting is unavailable."
+msgstr "从 'uwr.visualizer' 子模块导入 'plot' 函数失败。绘图功能不可用。"
+
+#: src/uwr/__init__.py:535
+msgid "An error occurred during plotting of object {obj}: {error}"
+msgstr "绘制对象 {obj} 时发生错误：{error}"
+
+#: src/uwr/__init__.py:589
+msgid ""
+"\n"
+"uwr: A Unified Wrapper for scientific data fitting and visualization.\n"
+"\n"
+"This package provides a framework for loading scientific data (especially"
+"\n"
+"astronomical data), defining complex physical models, performing "
+"statistical fits\n"
+"using various optimization backends (like iminuit), and visualizing the "
+"data,\n"
+"models, and fit results.\n"
+msgstr ""
+"\n"
+"uwr：一个用于科学数据拟合和可视化的统一封装器。\n"
+"\n"
+"该软件包提供了一个框架，用于加载科学数据（特别是天文学数据）、\n"
+"定义复杂的物理模型、使用各种优化后端（如 iminuit）执行统计拟合，\n"
+"以及可视化数据、模型和拟合结果。\n"
+
+#: src/uwr/__init__.py:602
+msgid "uwr package initialized. Default logging configured."
+msgstr "uwr 包已初始化。默认日志记录已配置。"
+
+#: src/uwr/__main__.py:30
+msgid "Warning: Could not import commands from uwr.cli: {error}"
+msgstr "警告：无法从 uwr.cli 导入命令：{error}"
+
+#: src/uwr/__main__.py:32
+msgid ""
+"Please ensure command functions (cmd_*) are defined in src/uwr/cli.py or "
+"src/uwr/cli/__init__.py."
+msgstr "请确保命令函数 (cmd_*) 定义在 src/uwr/cli.py 或 src/uwr/cli/__init__.py 中。"
+
+#: src/uwr/__main__.py:34
+msgid "Using placeholder commands instead."
+msgstr "改为使用占位符命令。"
+
+#: src/uwr/__main__.py:59
+msgid "Error: Command '{name}' is unavailable due to import errors."
+msgstr "错误：命令 '{name}' 因导入错误而不可用。"
+
+#: src/uwr/__main__.py:80
+msgid "Unified Wrapper CLI for scientific modeling and analysis."
+msgstr "用于科学建模和分析的统一封装器命令行界面。"
+
+#: src/uwr/__main__.py:90
+msgid "Perform analysis tasks."
+msgstr "执行分析任务。"
+
+#: src/uwr/__main__.py:91
+msgid "Perform specific analysis tasks from Hu."
+msgstr "执行来自 Hu 的特定分析任务。"
+
+#: src/uwr/__main__.py:92
+msgid "Convert dataset formats."
+msgstr "转换数据集格式。"
+
+#: src/uwr/__main__.py:93
+msgid "Convert model formats."
+msgstr "转换模型格式。"
+
+#: src/uwr/__main__.py:94
+msgid "Draw analysis results."
+msgstr "绘制分析结果。"
+
+#: src/uwr/__main__.py:95
+msgid "List available models."
+msgstr "列出可用模型。"
+
+#: src/uwr/__main__.py:99 src/uwr/cli/cmd_setting.py:5
+msgid "Manage uwr settings."
+msgstr "管理 uwr 设置。"
+
+#: src/uwr/cli/cmd_analyse.py:90
+msgid "[bold yellow]日志警告[/bold yellow]"
+msgstr "[bold yellow]日志警告[/bold yellow]"
+
+#: src/uwr/cli/cmd_analyse.py:416
+msgid "Path to the input model file (JSON or YAML format)."
+msgstr "输入模型文件的路径（JSON 或 YAML 格式）。"
+
+#: src/uwr/cli/cmd_analyse.py:420
+msgid ""
+"List of paths to input data files. Must all be Pickle (.dat) OR all be "
+"other supported dataset formats."
+msgstr "输入数据文件路径列表。必须全部是 Pickle (.dat) 文件，或者全部是其他支持的数据集格式。"
+
+#: src/uwr/cli/cmd_analyse.py:428 src/uwr/cli/cmd_analyse_hu.py:181
+msgid "Path to the output directory."
+msgstr "输出目录的路径。"
+
+#: src/uwr/cli/cmd_analyse.py:433
+msgid ""
+"Right Ascension (RA) of the analysis region center (degrees). Required "
+"only if path_data contains non-Pickle (.dat) datasets."
+msgstr "分析区域中心的赤经 (RA)（度）。仅当 path_data 包含非 Pickle (.dat) 数据集时需要。"
+
+#: src/uwr/cli/cmd_analyse.py:438
+msgid ""
+"Declination (Dec) of the analysis region center (degrees). Required only "
+"if path_data contains non-Pickle (.dat) datasets."
+msgstr "分析区域中心的赤纬 (Dec)（度）。仅当 path_data 包含非 Pickle (.dat) 数据集时需要。"
+
+#: src/uwr/cli/cmd_analyse.py:443
+msgid ""
+"Radius of the circular analysis region (degrees). Required only if "
+"path_data contains non-Pickle (.dat) datasets."
+msgstr "圆形分析区域的半径（度）。仅当 path_data 包含非 Pickle (.dat) 数据集时需要。"
+
+#: src/uwr/cli/cmd_analyse.py:448
+msgid ""
+"List of energy bin selection strings (e.g., '0,1,5-7') for each non-"
+"Pickle (.dat) data file. The number of strings must match the number of "
+"non-Pickle files in path_data."
+msgstr ""
+"每个非 Pickle (.dat) "
+"数据文件的能量分箱选择字符串列表（例如，'0,1,5-7'）。字符串的数量必须与 path_data 中的非 "
+"Pickle 文件数量匹配。"
+
+#: src/uwr/cli/cmd_analyse.py:453
+msgid "If set, delete and recreate the output directory if it already exists."
+msgstr "如果设置，则在输出目录已存在时删除并重新创建它。"
+
+#: src/uwr/cli/cmd_analyse.py:458 src/uwr/cli/cmd_analyse_hu.py:215
+msgid "Set the logging verbosity level."
+msgstr "设置日志详细级别。"
+
+#: src/uwr/cli/cmd_analyse.py:489 src/uwr/cli/cmd_analyse.py:511
+msgid "[bold red]文件系统错误[/bold red]"
+msgstr "[bold red]文件系统错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:496
+msgid "[bold red]目录冲突[/bold red]"
+msgstr "[bold red]目录冲突[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:528
+msgid "[bold red]文件类型错误[/bold red]"
+msgstr "[bold red]文件类型错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:544
+msgid "错误: 必须至少提供一个输入数据文件。"
+msgstr "错误: 必须至少提供一个输入数据文件。"
+
+#: src/uwr/cli/cmd_analyse.py:545
+msgid "[bold red]输入错误[/bold red]"
+msgstr "[bold red]输入错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:577
+msgid ""
+"错误: 以下输入数据文件不存在:\n"
+" - "
+msgstr ""
+"错误: 以下输入数据文件不存在:\n"
+" - "
+
+#: src/uwr/cli/cmd_analyse.py:579
+msgid "[bold red]数据文件错误[/bold red]"
+msgstr "[bold red]数据文件错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:592
+msgid ""
+"错误: 输入数据文件类型不一致。\n"
+"必须全部是 Pickle 文件 (.dat) 或全部是非 Pickle 数据集文件。"
+msgstr ""
+"错误: 输入数据文件类型不一致。\n"
+"必须全部是 Pickle 文件 (.dat) 或全部是非 Pickle 数据集文件。"
+
+#: src/uwr/cli/cmd_analyse.py:593
+msgid "[bold red]文件类型不一致[/bold red]"
+msgstr "[bold red]文件类型不一致[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:612
+msgid ""
+"错误: 检测到非 Pickle (.dat) 数据集文件。\n"
+"当使用非 Pickle 数据集文件时, 必须同时提供 `--ra`, `--dec`, 和 `--radius` 参数。"
+msgstr ""
+"错误: 检测到非 Pickle (.dat) 数据集文件。\n"
+"当使用非 Pickle 数据集文件时, 必须同时提供 `--ra`, `--dec`, 和 `--radius` 参数。"
+
+#: src/uwr/cli/cmd_analyse.py:613
+msgid "[bold red]缺少区域参数[/bold red]"
+msgstr "[bold red]缺少区域参数[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:637
+msgid ""
+"错误: 检测到非 Pickle (.dat) 数据集文件。\n"
+"当使用非 Pickle 数据集文件时, 必须提供 `--iergest` 参数。"
+msgstr ""
+"错误: 检测到非 Pickle (.dat) 数据集文件。\n"
+"当使用非 Pickle 数据集文件时, 必须提供 `--iergest` 参数。"
+
+#: src/uwr/cli/cmd_analyse.py:638
+msgid "[bold red]缺少 iergest 参数[/bold red]"
+msgstr "[bold red]缺少 iergest 参数[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:651
+msgid "[bold red]参数数量不匹配[/bold red]"
+msgstr "[bold red]参数数量不匹配[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:677
+msgid "[bold red]模型加载失败[/bold red]"
+msgstr "[bold red]模型加载失败[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:700
+msgid "[bold red]iergest 解析错误[/bold red]"
+msgstr "[bold red]iergest 解析错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:744
+msgid "[bold red]iergest 设置错误[/bold red]"
+msgstr "[bold red]iergest 设置错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:777
+msgid "analyse.log"
+msgstr "analyse.log"
+
+#: src/uwr/cli/cmd_analyse.py:778
+msgid "[bold red]数据处理失败[/bold red]"
+msgstr "[bold red]数据处理失败[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:789
+msgid "错误: 未能成功加载或处理任何数据文件。"
+msgstr "错误: 未能成功加载或处理任何数据文件。"
+
+#: src/uwr/cli/cmd_analyse.py:790
+msgid "[bold red]数据加载失败[/bold red]"
+msgstr "[bold red]数据加载失败[/bold red]"
+
+#: src/uwr/cli/cmd_analyse.py:823
+msgid "Success"
+msgstr "成功"
+
+#: src/uwr/cli/cmd_analyse.py:837
+msgid "[bold red]意外错误[/bold red]"
+msgstr "[bold red]意外错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:170
+msgid "Path to the input model file (JSON model or YAML config)."
+msgstr "输入模型文件的路径（JSON 模型或 YAML 配置）。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:176
+msgid ""
+"Path to the input data source: YAML config for data generation/loading, "
+"or a pickled data tuple (.dat)."
+msgstr "输入数据源的路径：用于数据生成/加载的 YAML 配置，或 pickled 数据元组 (.dat)。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:188
+msgid ""
+"Path to the task configuration file (YAML). Required if 'path_data' is a "
+"pickle file (.dat)."
+msgstr "任务配置文件 (YAML) 的路径。如果 'path_data' 是 pickle 文件 (.dat)，则此项为必需。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:194
+msgid ""
+"Path to an existing WCDA dataset directory. Mutually exclusive with "
+"--force-transform and pickled 'path_data'."
+msgstr "现有 WCDA 数据集目录的路径。与 --force-transform 和 pickled 'path_data' 互斥。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:200
+msgid ""
+"Path to an existing KM2A dataset directory. Mutually exclusive with "
+"--force-transform and pickled 'path_data'."
+msgstr "现有 KM2A 数据集目录的路径。与 --force-transform 和 pickled 'path_data' 互斥。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:206
+msgid ""
+"Force dataset generation based on the 'path_data' YAML config. Mutually "
+"exclusive with --dataset-* options and pickled 'path_data'."
+msgstr "基于 'path_data' YAML 配置强制生成数据集。与 --dataset-* 选项和 pickled 'path_data' 互斥。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:211
+msgid ""
+"Recreate the output directory if it already exists (deletes existing "
+"content)."
+msgstr "如果输出目录已存在，则重新创建它（删除现有内容）。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:286
+msgid "[bold red]Directory Conflict[/bold red]"
+msgstr "[bold red]目录冲突[/bold red]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:300
+msgid "[bold red]Filesystem Error[/bold red]"
+msgstr "[bold red]文件系统错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:327
+msgid "[bold yellow]Logging Warning[/bold yellow]"
+msgstr "[bold yellow]日志警告[/bold yellow]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:342
+msgid ""
+"Error: The '--force-transform' option is mutually exclusive with "
+"'--dataset-wcda'/'--dataset-km2a'.\n"
+"Please specify data either via generation or existing paths, not both."
+msgstr ""
+"错误：'--force-transform' 选项与 '--dataset-wcda'/'--dataset-km2a' 互斥。\n"
+"请通过生成或现有路径指定数据，而不是两者都指定。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:343 src/uwr/cli/cmd_analyse_hu.py:355
+msgid "[bold red]Parameter Conflict[/bold red]"
+msgstr "[bold red]参数冲突[/bold red]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:354
+msgid ""
+"Error: When providing pickled data (.dat) via 'path_data', do not use "
+"'--force-transform' or '--dataset-*' options."
+msgstr ""
+"错误：通过 'path_data' 提供 pickled 数据 (.dat)"
+" 时，请勿使用 '--force-transform' 或 '--"
+"dataset-*' 选项。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:366
+msgid ""
+"Error: A data source must be provided.\n"
+"Use '--force-transform' to generate datasets from the 'path_data' config,"
+" or specify existing datasets using '--dataset-wcda'/'--dataset-km2a'."
+msgstr ""
+"错误：必须提供数据源。\n"
+"使用 '--force-transform' 从 'path_data' "
+"配置生成数据集，或使用 '--dataset-wcda'/'--dataset-km2a' "
+"指定现有数据集。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:367 src/uwr/cli/cmd_analyse_hu.py:379
+msgid "[bold red]缺少参数[/bold red]"
+msgstr "[bold red]缺少参数[/bold red]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:378
+msgid ""
+"Error: The '--task-config' parameter is required when 'path_data' is a "
+"pickle file (.dat)."
+msgstr "错误：当 'path_data' 是 pickle 文件 (.dat) 时，需要 '--task-config' 参数。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:418
+msgid "[bold red]Data Load Error[/bold red]"
+msgstr "[bold red]数据加载错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:520
+msgid "Generation Complete"
+msgstr "生成完成"
+
+#: src/uwr/cli/cmd_analyse_hu.py:533
+msgid "[bold red]Generation Error[/bold red]"
+msgstr "[bold red]生成错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:607
+msgid "[bold red]Model Load Failed[/bold red]"
+msgstr "[bold red]模型加载失败[/bold red]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:640
+msgid "[bold red]Config Load Error[/bold red]"
+msgstr "[bold red]配置加载错误[/bold red]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:659
+msgid "[bold green]Success[/bold green]"
+msgstr "[bold green]成功[/bold green]"
+
+#: src/uwr/cli/cmd_analyse_hu.py:665
+msgid "Execution aborted due to validation errors or user request."
+msgstr "由于验证错误或用户请求，执行已中止。"
+
+#: src/uwr/cli/cmd_analyse_hu.py:682
+msgid "Unexpected Error Details"
+msgstr "意外错误详情"
+
+#: src/uwr/cli/cmd_analyse_hu.py:699
+msgid "Debug Traceback"
+msgstr "调试回溯"
+
+#: src/uwr/cli/cmd_convert_dataset.py:61
+msgid "Version"
+msgstr "版本"
+
+#: src/uwr/cli/cmd_convert_dataset.py:65
+msgid "Could not determine detector type from config keys. Returning 'Unknown'."
+msgstr "无法从配置键确定探测器类型。返回 'Unknown'。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:137
+msgid "'Mapfile' key not found in configuration."
+msgstr "在配置中未找到 'Mapfile' 键。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:147
+msgid "'Responsefile' key not found in configuration for km2a."
+msgstr "在 km2a 的配置中未找到 'Responsefile' 键。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:170
+msgid ""
+"No 'Responsefile' or 'Responsefile[1-9]' entries found in configuration "
+"for WCDA."
+msgstr "在 WCDA 的配置中未找到 'Responsefile' 或 'Responsefile[1-9]' 条目。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:177
+msgid "The following required source files do not exist:\n"
+msgstr "以下必需的源文件不存在：\n"
+
+#: src/uwr/cli/cmd_convert_dataset.py:183
+msgid "Proceeding despite missing files due to --ignore-missing flag."
+msgstr "由于设置了 --ignore-missing 标志，即使缺少文件也继续进行。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:243
+msgid "Missing required key 'Nhit' for WCDA edge_ergest calculation."
+msgstr "缺少用于 WCDA edge_ergest 计算的必需键 'Nhit'。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:337
+msgid "Source YAML path ('infile_yml') not found in config, cannot copy."
+msgstr "在配置中未找到源 YAML 路径 ('infile_yml')，无法复制。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:477
+msgid "Path to the input YAML configuration file (Hu's format)."
+msgstr "输入 YAML 配置文件（Hu 的格式）的路径。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:485
+msgid "Path to the output directory where the dataset structure will be created."
+msgstr "将在其中创建数据集结构的输出目录的路径。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:490
+msgid "Copy source files instead of creating symbolic links."
+msgstr "复制源文件而不是创建符号链接。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:496
+msgid "Overwrite the output directory if it already exists."
+msgstr "如果输出目录已存在，则覆盖它。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:502
+msgid "Enable detailed verbose output."
+msgstr "启用详细的详细输出。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:508
+msgid ""
+"Ignore missing source files and proceed with dataset creation (use with "
+"caution)."
+msgstr "忽略缺少的源文件并继续创建数据集（请谨慎使用）。"
+
+#: src/uwr/cli/cmd_convert_dataset.py:536
+msgid "Verbose mode enabled."
+msgstr "详细模式已启用。"
+
+#: src/uwr/cli/cmd_convert_model.py:23
+msgid "Path to the input YAML/YML model file."
+msgstr "输入 YAML/YML 模型文件的路径。"
+
+#: src/uwr/cli/cmd_convert_model.py:27
+msgid ""
+"Path for the output JSON file. Defaults to the input filename with a "
+".json extension."
+msgstr "输出 JSON 文件的路径。默认为带有 .json 扩展名的输入文件名。"
+
+#: src/uwr/cli/cmd_convert_model.py:30
+msgid "Overwrite the output JSON file if it already exists."
+msgstr "如果输出 JSON 文件已存在，则覆盖它。"
+
+#: src/uwr/cli/cmd_convert_model.py:32
+msgid "Enable detailed output."
+msgstr "启用详细输出。"
+
+#: src/uwr/cli/cmd_draw.py:53
+msgid "保存输出图的目录。"
+msgstr "保存输出图的目录。"
+
+#: src/uwr/cli/cmd_draw.py:57
+msgid "一个或多个输入 JSON 或 YAML 模型文件的路径 (.json, .yaml, .yml)。"
+msgstr "一个或多个输入 JSON 或 YAML 模型文件的路径 (.json, .yaml, .yml)。"
+
+#: src/uwr/cli/cmd_draw.py:60
+msgid "如果输出目录已存在，则强制删除并重新创建它。"
+msgstr "如果输出目录已存在，则强制删除并重新创建它。"
+
+#: src/uwr/cli/cmd_draw.py:65
+msgid "可选的一个或多个天空图文件路径 (*.dat, *.yaml, *.yml 或者数据集路径）"
+msgstr "可选的一个或多个天空图文件路径 (*.dat, *.yaml, *.yml 或者数据集路径）"
+
+#: src/uwr/cli/cmd_draw.py:68
+msgid "源中心的赤经 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+msgstr "源中心的赤经 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+
+#: src/uwr/cli/cmd_draw.py:71
+msgid "源中心的赤纬 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+msgstr "源中心的赤纬 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+
+#: src/uwr/cli/cmd_draw.py:76
+msgid "围绕源中心的数据绘图半径 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+msgstr "围绕源中心的数据绘图半径 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+
+#: src/uwr/cli/cmd_draw.py:79
+msgid "用于显著性和残差计算的归一化因子 (alpha, 默认: 0.003)。"
+msgstr "用于显著性和残差计算的归一化因子 (alpha, 默认: 0.003)。"
+
+#: src/uwr/cli/cmd_draw.py:84
+msgid "设置控制台输出的日志级别 (默认: info)"
+msgstr "设置控制台输出的日志级别 (默认: info)"
+
+#: src/uwr/cli/cmd_draw.py:89
+msgid "可选的日志文件路径，用于保存日志。"
+msgstr "可选的日志文件路径，用于保存日志。"
+
+#: src/uwr/cli/cmd_draw.py:93
+msgid "绘制单个模型的 SED 图。"
+msgstr "绘制单个模型的 SED 图。"
+
+#: src/uwr/cli/cmd_draw.py:96
+msgid "绘制单个模型的空间分布图。"
+msgstr "绘制单个模型的空间分布图。"
+
+#: src/uwr/cli/cmd_draw.py:99
+msgid "绘制多个模型的参数比较图。"
+msgstr "绘制多个模型的参数比较图。"
+
+#: src/uwr/cli/cmd_draw.py:102
+msgid "绘制输入数据的空间分布图。"
+msgstr "绘制输入数据的空间分布图。"
+
+#: src/uwr/cli/cmd_draw.py:105
+msgid "绘制模型与数据的分段残差图。"
+msgstr "绘制模型与数据的分段残差图。"
+
+#: src/uwr/cli/cmd_draw.py:108
+msgid "绘制模型与数据的元素残差图。"
+msgstr "绘制模型与数据的元素残差图。"
+
+#: src/uwr/cli/cmd_draw.py:190
+msgid ""
+"Parameter '--ra' is required when providing non-.dat/.yaml/.yml data "
+"files."
+msgstr "当提供非 .dat/.yaml/.yml 数据文件时，需要参数 '--ra'。"
+
+#: src/uwr/cli/cmd_draw.py:195
+msgid ""
+"Parameter '--dec' is required when providing non-.dat/.yaml/.yml data "
+"files."
+msgstr "当提供非 .dat/.yaml/.yml 数据文件时，需要参数 '--dec'。"
+
+#: src/uwr/cli/cmd_draw.py:200
+msgid ""
+"Parameter '--radius' is required when providing non-.dat/.yaml/.yml data "
+"files."
+msgstr "当提供非 .dat/.yaml/.yml 数据文件时，需要参数 '--radius'。"
+
+#: src/uwr/cli/cmd_draw.py:377
+msgid ""
+"Coordinates not provided via CLI. Attempting to determine bounds from "
+"loaded data."
+msgstr "未通过命令行提供坐标。尝试从加载的数据中确定边界。"
+
+#: src/uwr/cli/cmd_draw.py:444
+msgid ""
+"Could not determine coordinate bounds from any loaded data object. Plots "
+"requiring bounds will be skipped."
+msgstr "无法从任何加载的数据对象确定坐标边界。需要边界的绘图将被跳过。"
+
+#: src/uwr/cli/cmd_draw.py:453
+msgid ""
+"Coordinates not provided and no data loaded. Cannot determine plotting "
+"bounds. Plots requiring bounds will be skipped."
+msgstr "未提供坐标且未加载数据。无法确定绘图边界。需要边界的绘图将被跳过。"
+
+#: src/uwr/cli/cmd_draw.py:467
+msgid "Model files were provided, but failed to load any models from them."
+msgstr "提供了模型文件，但未能从中加载任何模型。"
+
+#: src/uwr/cli/cmd_draw.py:473
+msgid "No model input files provided (--model)."
+msgstr "未提供模型输入文件 (--model)。"
+
+#: src/uwr/cli/cmd_draw.py:477
+msgid ""
+"Error: Must provide at least one model file (--model) or one data file "
+"(--data)."
+msgstr "错误：必须至少提供一个模型文件 (--model) 或一个数据文件 (--data)。"
+
+#: src/uwr/cli/cmd_draw.py:484
+msgid "Internal error: bounds_determined is True but bounds contain None values."
+msgstr "内部错误：bounds_determined 为 True 但边界包含 None 值。"
+
+#: src/uwr/cli/cmd_draw.py:487
+msgid ""
+"Resetting bounds_determined to False due to internal error. Plots "
+"requiring bounds will be skipped."
+msgstr "由于内部错误，将 bounds_determined 重置为 False。需要边界的绘图将被跳过。"
+
+#: src/uwr/cli/cmd_draw.py:494
+msgid ""
+"Plotting bounds were not determined. Plots requiring bounds will be "
+"skipped."
+msgstr "未确定绘图边界。需要边界的绘图将被跳过。"
+
+#: src/uwr/cli/cmd_draw.py:652
+msgid "No data loaded or provided, skipping data plotting and residual steps."
+msgstr "未加载或提供数据，跳过数据绘图和残差步骤。"
+
+#: src/uwr/cli/cmd_draw.py:654
+msgid "Drawing script finished."
+msgstr "绘图脚本已完成。"
+
+#: src/uwr/cli/cmd_list_predefined_models.py:37
+msgid "Predefined Models"
+msgstr "预定义模型"
+
+#: src/uwr/cli/cmd_list_predefined_models.py:40
+msgid "Model Name"
+msgstr "模型名称"
+
+#: src/uwr/cli/cmd_list_predefined_models.py:41
+msgid "Description"
+msgstr "描述"
+
+#: src/uwr/cli/cmd_list_predefined_models.py:46
+msgid "No description"
+msgstr "无描述"
+
+#: src/uwr/cli/cmd_setting.py:13
+msgid "Listing all settings... (Not yet implemented)"
+msgstr "列出所有设置... (尚未实现)"
+
+#: src/uwr/cli/cmd_setting.py:20
+msgid "Getting setting: {setting_name} (Not yet implemented)"
+msgstr "获取设置: {setting_name} (尚未实现)"
+
+#: src/uwr/cli/cmd_setting.py:27
+msgid "Setting {setting_name} to {value}... (Not yet implemented)"
+msgstr "设置 {setting_name} 为 {value}... (尚未实现)"
+
+#~ msgid "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+#~ msgstr "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+#~ msgid "Logging handler added with level {level_name}."
+#~ msgstr "已添加日志处理器，级别为 {level_name}。"
+
+#~ msgid "Logging level updated to {level_name}."
+#~ msgstr "日志级别已更新为 {level_name}。"
+
+#~ msgid "Successfully loaded '{file}' as a dataset."
+#~ msgstr "成功加载 '{file}' 为数据集。"
+
+#~ msgid "Failed to load '{file}' as dataset (will try other types): {error}"
+#~ msgstr "加载 '{file}' 为数据集失败（将尝试其他类型）：{error}"
+
+#~ msgid "File not found: {file}"
+#~ msgstr "文件未找到：{file}"
+
+#~ msgid "Input path is not a file: {file}"
+#~ msgstr "输入路径不是文件：{file}"
+
+#~ msgid "Attempting to load '{file}' as JSON."
+#~ msgstr "尝试加载 '{file}' 为 JSON。"
+
+#~ msgid "Loaded '{file}' as a model from JSON."
+#~ msgstr "从 JSON 加载 '{file}' 为模型。"
+
+#~ msgid "Loaded '{file}' as a visualizer from JSON."
+#~ msgstr "从 JSON 加载 '{file}' 为可视化工具。"
+
+#~ msgid ""
+#~ "JSON file '{file}' loaded but did "
+#~ "not match known model or visualizer "
+#~ "structure."
+#~ msgstr "JSON 文件 '{file}' 已加载，但与已知的模型或可视化工具结构不匹配。"
+
+#~ msgid "Failed to decode JSON from '{file}': {error}"
+#~ msgstr "从 '{file}' 解码 JSON 失败：{error}"
+
+#~ msgid "Error processing JSON file '{file}': {error}"
+#~ msgstr "处理 JSON 文件 '{file}' 时出错：{error}"
+
+#~ msgid "Attempting to load '{file}' as a pickled object (fallback)."
+#~ msgstr "尝试加载 '{file}' 为 pickled 对象（回退）。"
+
+#~ msgid "Successfully loaded pickled object from '{file}'."
+#~ msgstr "成功从 '{file}' 加载 pickled 对象。"
+
+#~ msgid "Failed to unpickle object from '{file}': {error}"
+#~ msgstr "从 '{file}' unpickle 对象失败：{error}"
+
+#~ msgid "File not found during pickle load attempt: {file}"
+#~ msgstr "pickle 加载尝试期间文件未找到：{file}"
+
+#~ msgid "Error loading pickled file '{file}': {error}"
+#~ msgstr "加载 pickled 文件 '{file}' 时出错：{error}"
+
+#~ msgid ""
+#~ "Could not determine object type or "
+#~ "failed to load '{file}' using available"
+#~ " methods."
+#~ msgstr "无法确定对象类型或使用可用方法加载 '{file}' 失败。"
+
+#~ msgid "Object saved to '{file}' using its custom save method."
+#~ msgstr "对象已使用其自定义保存方法保存到 '{file}'。"
+
+#~ msgid "Object's custom save method failed for '{file}': {error}"
+#~ msgstr "对象的自定义保存方法对 '{file}' 失败：{error}"
+
+#~ msgid ""
+#~ "Object of type {type} has no "
+#~ "custom 'save' method. Using pickle as"
+#~ " fallback."
+#~ msgstr "类型为 {type} 的对象没有自定义“保存”方法。使用 pickle 作为回退。"
+
+#~ msgid "Object successfully pickled to '{file}'."
+#~ msgstr "对象成功 pickled 到 '{file}'。"
+
+#~ msgid "Failed to pickle object to '{file}': {error}"
+#~ msgstr "pickle 对象到 '{file}' 失败：{error}"
+
+#~ msgid "Error saving file '{file}' using pickle: {error}"
+#~ msgstr "使用 pickle 保存文件 '{file}' 时出错：{error}"
+
+#~ msgid "Optional dependency 'iminuit' found and imported successfully."
+#~ msgstr "可选依赖项 'iminuit' 已找到并成功导入。"
+
+#~ msgid ""
+#~ "Optional dependency 'iminuit' not found: "
+#~ "{error}. Fitting features relying on "
+#~ "Minuit will be unavailable."
+#~ msgstr "未找到可选依赖项 'iminuit'：{error}。依赖 Minuit 的拟合功能将不可用。"
+
+#~ msgid ""
+#~ "Performing model-to-model variable "
+#~ "transfer between {type1} and {type2}."
+#~ msgstr "正在执行 {type1} 和 {type2} 之间的模型到模型变量传输。"
+
+#~ msgid "Performing Minuit-to-model variable transfer (to {type})."
+#~ msgstr "正在执行 Minuit 到模型变量传输（到 {type}）。"
+
+#~ msgid "Performing model-to-Minuit variable transfer (from {type})."
+#~ msgstr "正在执行模型到 Minuit 变量传输（从 {type}）。"
+
+#~ msgid ""
+#~ "Variable transfer not supported between "
+#~ "types {type1} and {type2}{status}."
+#~ msgstr "不支持类型 {type1} 和 {type2} 之间的变量传输{status}。"
+
+#~ msgid "Attempting to display object of type {type} using IPython."
+#~ msgstr "尝试使用 IPython 显示类型为 {type} 的对象。"
+
+#~ msgid ""
+#~ "Object is a model. Using "
+#~ "visualizer.ipython to create interactive "
+#~ "widget."
+#~ msgstr "对象是一个模型。使用 visualizer.ipython 创建交互式小部件。"
+
+#~ msgid ""
+#~ "Failed to find 'create_widget_from_model' in"
+#~ " visualizer.ipython. Falling back to "
+#~ "default display."
+#~ msgstr "在 visualizer.ipython 中未找到 'create_widget_from_model'。回退到默认显示。"
+
+#~ msgid ""
+#~ "Error creating visualizer widget for "
+#~ "model: {error}. Falling back to default"
+#~ " display."
+#~ msgstr "为模型创建可视化小部件时出错：{error}。回退到默认显示。"
+
+#~ msgid "Using default IPython display for object."
+#~ msgstr "对对象使用默认 IPython 显示。"
+
+#~ msgid ""
+#~ "IPython.display not found. Cannot provide "
+#~ "rich display. Printing object representation"
+#~ " instead."
+#~ msgstr "未找到 IPython.display。无法提供富显示。改为打印对象表示。"
+
+#~ msgid "An unexpected error occurred during display of object {obj}: {error}"
+#~ msgstr "显示对象 {obj} 时发生意外错误：{error}"
+
+#~ msgid "Calling visualizer.plot for object of type {type}."
+#~ msgstr "为类型为 {type} 的对象调用 visualizer.plot。"
+
+#~ msgid ""
+#~ "Failed to import the 'plot' function "
+#~ "from the 'uwr.visualizer' submodule. Plotting"
+#~ " is unavailable."
+#~ msgstr "从 'uwr.visualizer' 子模块导入 'plot' 函数失败。绘图功能不可用。"
+
+#~ msgid "An error occurred during plotting of object {obj}: {error}"
+#~ msgstr "绘制对象 {obj} 时发生错误：{error}"
+
+#~ msgid ""
+#~ "\n"
+#~ "uwr: A Unified Wrapper for scientific data fitting and visualization.\n"
+#~ "\n"
+#~ "This package provides a framework for"
+#~ " loading scientific data (especially\n"
+#~ "astronomical data), defining complex physical"
+#~ " models, performing statistical fits\n"
+#~ "using various optimization backends (like "
+#~ "iminuit), and visualizing the data,\n"
+#~ "models, and fit results.\n"
+#~ msgstr ""
+#~ "\n"
+#~ "uwr：一个用于科学数据拟合和可视化的统一封装器。\n"
+#~ "\n"
+#~ "该软件包提供了一个框架，用于加载科学数据（特别是天文学数据）、\n"
+#~ "定义复杂的物理模型、使用各种优化后端（如 iminuit）执行统计拟合，\n"
+#~ "以及可视化数据、模型和拟合结果。\n"
+
+#~ msgid "uwr package initialized. Default logging configured."
+#~ msgstr "uwr 包已初始化。默认日志记录已配置。"
+
+#~ msgid "Warning: Could not import commands from uwr.cli: {error}"
+#~ msgstr "警告：无法从 uwr.cli 导入命令：{error}"
+
+#~ msgid ""
+#~ "Please ensure command functions (cmd_*) "
+#~ "are defined in src/uwr/cli.py or "
+#~ "src/uwr/cli/__init__.py."
+#~ msgstr "请确保命令函数 (cmd_*) 定义在 src/uwr/cli.py 或 src/uwr/cli/__init__.py 中。"
+
+#~ msgid "Using placeholder commands instead."
+#~ msgstr "改为使用占位符命令。"
+
+#~ msgid "Error: Command '{name}' is unavailable due to import errors."
+#~ msgstr "错误：命令 '{name}' 因导入错误而不可用。"
+
+#~ msgid "Unified Wrapper CLI for scientific modeling and analysis."
+#~ msgstr "用于科学建模和分析的统一封装器命令行界面。"
+
+#~ msgid "Perform analysis tasks."
+#~ msgstr "执行分析任务。"
+
+#~ msgid "Perform specific analysis tasks from Hu."
+#~ msgstr "执行来自 Hu 的特定分析任务。"
+
+#~ msgid "Convert dataset formats."
+#~ msgstr "转换数据集格式。"
+
+#~ msgid "Convert model formats."
+#~ msgstr "转换模型格式。"
+
+#~ msgid "Draw analysis results."
+#~ msgstr "绘制分析结果。"
+
+#~ msgid "List available models."
+#~ msgstr "列出可用模型。"
+
+#~ msgid "Manage uwr settings."
+#~ msgstr "管理 uwr 设置。"
+
+#~ msgid "[bold yellow]日志警告[/bold yellow]"
+#~ msgstr "[bold yellow]日志警告[/bold yellow]"
+
+#~ msgid "Path to the input model file (JSON or YAML format)."
+#~ msgstr "输入模型文件的路径（JSON 或 YAML 格式）。"
+
+#~ msgid ""
+#~ "List of paths to input data files."
+#~ " Must all be Pickle (.dat) OR "
+#~ "all be other supported dataset formats."
+#~ msgstr "输入数据文件路径列表。必须全部是 Pickle (.dat) 文件，或者全部是其他支持的数据集格式。"
+
+#~ msgid "Path to the output directory."
+#~ msgstr "输出目录的路径。"
+
+#~ msgid ""
+#~ "Right Ascension (RA) of the analysis "
+#~ "region center (degrees). Required only "
+#~ "if path_data contains non-Pickle (.dat)"
+#~ " datasets."
+#~ msgstr "分析区域中心的赤经 (RA)（度）。仅当 path_data 包含非 Pickle (.dat) 数据集时需要。"
+
+#~ msgid ""
+#~ "Declination (Dec) of the analysis region"
+#~ " center (degrees). Required only if "
+#~ "path_data contains non-Pickle (.dat) "
+#~ "datasets."
+#~ msgstr "分析区域中心的赤纬 (Dec)（度）。仅当 path_data 包含非 Pickle (.dat) 数据集时需要。"
+
+#~ msgid ""
+#~ "Radius of the circular analysis region"
+#~ " (degrees). Required only if path_data "
+#~ "contains non-Pickle (.dat) datasets."
+#~ msgstr "圆形分析区域的半径（度）。仅当 path_data 包含非 Pickle (.dat) 数据集时需要。"
+
+#~ msgid ""
+#~ "List of energy bin selection strings "
+#~ "(e.g., '0,1,5-7') for each non-Pickle"
+#~ " (.dat) data file. The number of "
+#~ "strings must match the number of "
+#~ "non-Pickle files in path_data."
+#~ msgstr ""
+#~ "每个非 Pickle (.dat) "
+#~ "数据文件的能量分箱选择字符串列表（例如，'0,1,5-7'）。字符串的数量必须与 path_data 中的非 "
+#~ "Pickle 文件数量匹配。"
+
+#~ msgid "If set, delete and recreate the output directory if it already exists."
+#~ msgstr "如果设置，则在输出目录已存在时删除并重新创建它。"
+
+#~ msgid "Set the logging verbosity level."
+#~ msgstr "设置日志详细级别。"
+
+#~ msgid "[bold red]文件系统错误[/bold red]"
+#~ msgstr "[bold red]文件系统错误[/bold red]"
+
+#~ msgid "[bold red]目录冲突[/bold red]"
+#~ msgstr "[bold red]目录冲突[/bold red]"
+
+#~ msgid "[bold red]文件类型错误[/bold red]"
+#~ msgstr "[bold red]文件类型错误[/bold red]"
+
+#~ msgid "错误: 必须至少提供一个输入数据文件。"
+#~ msgstr "错误: 必须至少提供一个输入数据文件。"
+
+#~ msgid "[bold red]输入错误[/bold red]"
+#~ msgstr "[bold red]输入错误[/bold red]"
+
+#~ msgid ""
+#~ "错误: 以下输入数据文件不存在:\n"
+#~ " - "
+#~ msgstr ""
+#~ "错误: 以下输入数据文件不存在:\n"
+#~ " - "
+
+#~ msgid "[bold red]数据文件错误[/bold red]"
+#~ msgstr "[bold red]数据文件错误[/bold red]"
+
+#~ msgid ""
+#~ "错误: 输入数据文件类型不一致。\n"
+#~ "必须全部是 Pickle 文件 (.dat) 或全部是非 Pickle 数据集文件。"
+#~ msgstr ""
+#~ "错误: 输入数据文件类型不一致。\n"
+#~ "必须全部是 Pickle 文件 (.dat) 或全部是非 Pickle 数据集文件。"
+
+#~ msgid "[bold red]文件类型不一致[/bold red]"
+#~ msgstr "[bold red]文件类型不一致[/bold red]"
+
+#~ msgid ""
+#~ "错误: 检测到非 Pickle (.dat) 数据集文件。\n"
+#~ "当使用非 Pickle 数据集文件时, 必须同时提供 `--ra`, `--dec`, 和 `--radius` 参数。"
+#~ msgstr ""
+#~ "错误: 检测到非 Pickle (.dat) 数据集文件。\n"
+#~ "当使用非 Pickle 数据集文件时, 必须同时提供 `--ra`, `--dec`, 和 `--radius` 参数。"
+
+#~ msgid "[bold red]缺少区域参数[/bold red]"
+#~ msgstr "[bold red]缺少区域参数[/bold red]"
+
+#~ msgid ""
+#~ "错误: 检测到非 Pickle (.dat) 数据集文件。\n"
+#~ "当使用非 Pickle 数据集文件时, 必须提供 `--iergest` 参数。"
+#~ msgstr ""
+#~ "错误: 检测到非 Pickle (.dat) 数据集文件。\n"
+#~ "当使用非 Pickle 数据集文件时, 必须提供 `--iergest` 参数。"
+
+#~ msgid "[bold red]缺少 iergest 参数[/bold red]"
+#~ msgstr "[bold red]缺少 iergest 参数[/bold red]"
+
+#~ msgid "[bold red]参数数量不匹配[/bold red]"
+#~ msgstr "[bold red]参数数量不匹配[/bold red]"
+
+#~ msgid "[bold red]模型加载失败[/bold red]"
+#~ msgstr "[bold red]模型加载失败[/bold red]"
+
+#~ msgid "[bold red]iergest 解析错误[/bold red]"
+#~ msgstr "[bold red]iergest 解析错误[/bold red]"
+
+#~ msgid "[bold red]iergest 设置错误[/bold red]"
+#~ msgstr "[bold red]iergest 设置错误[/bold red]"
+
+#~ msgid "analyse.log"
+#~ msgstr "analyse.log"
+
+#~ msgid "[bold red]数据处理失败[/bold red]"
+#~ msgstr "[bold red]数据处理失败[/bold red]"
+
+#~ msgid "错误: 未能成功加载或处理任何数据文件。"
+#~ msgstr "错误: 未能成功加载或处理任何数据文件。"
+
+#~ msgid "[bold red]数据加载失败[/bold red]"
+#~ msgstr "[bold red]数据加载失败[/bold red]"
+
+#~ msgid "Success"
+#~ msgstr "成功"
+
+#~ msgid "[bold red]意外错误[/bold red]"
+#~ msgstr "[bold red]意外错误[/bold red]"
+
+#~ msgid "Path to the input model file (JSON model or YAML config)."
+#~ msgstr "输入模型文件的路径（JSON 模型或 YAML 配置）。"
+
+#~ msgid ""
+#~ "Path to the input data source: "
+#~ "YAML config for data generation/loading, "
+#~ "or a pickled data tuple (.dat)."
+#~ msgstr "输入数据源的路径：用于数据生成/加载的 YAML 配置，或 pickled 数据元组 (.dat)。"
+
+#~ msgid ""
+#~ "Path to the task configuration file "
+#~ "(YAML). Required if 'path_data' is a "
+#~ "pickle file (.dat)."
+#~ msgstr "任务配置文件 (YAML) 的路径。如果 'path_data' 是 pickle 文件 (.dat)，则此项为必需。"
+
+#~ msgid ""
+#~ "Path to an existing WCDA dataset "
+#~ "directory. Mutually exclusive with --force-"
+#~ "transform and pickled 'path_data'."
+#~ msgstr "现有 WCDA 数据集目录的路径。与 --force-transform 和 pickled 'path_data' 互斥。"
+
+#~ msgid ""
+#~ "Path to an existing KM2A dataset "
+#~ "directory. Mutually exclusive with --force-"
+#~ "transform and pickled 'path_data'."
+#~ msgstr "现有 KM2A 数据集目录的路径。与 --force-transform 和 pickled 'path_data' 互斥。"
+
+#~ msgid ""
+#~ "Force dataset generation based on the"
+#~ " 'path_data' YAML config. Mutually "
+#~ "exclusive with --dataset-* options and "
+#~ "pickled 'path_data'."
+#~ msgstr "基于 'path_data' YAML 配置强制生成数据集。与 --dataset-* 选项和 pickled 'path_data' 互斥。"
+
+#~ msgid ""
+#~ "Recreate the output directory if it "
+#~ "already exists (deletes existing content)."
+#~ msgstr "如果输出目录已存在，则重新创建它（删除现有内容）。"
+
+#~ msgid "[bold red]Directory Conflict[/bold red]"
+#~ msgstr "[bold red]目录冲突[/bold red]"
+
+#~ msgid "[bold red]Filesystem Error[/bold red]"
+#~ msgstr "[bold red]文件系统错误[/bold red]"
+
+#~ msgid "[bold yellow]Logging Warning[/bold yellow]"
+#~ msgstr "[bold yellow]日志警告[/bold yellow]"
+
+#~ msgid ""
+#~ "Error: The '--force-transform' option is"
+#~ " mutually exclusive with '--dataset-wcda"
+#~ "'/'--dataset-km2a'.\n"
+#~ "Please specify data either via generation or existing paths, not both."
+#~ msgstr ""
+#~ "错误：'--force-transform' 选项与 '--dataset-wcda'/'--dataset-km2a' 互斥。\n"
+#~ "请通过生成或现有路径指定数据，而不是两者都指定。"
+
+#~ msgid "[bold red]Parameter Conflict[/bold red]"
+#~ msgstr "[bold red]参数冲突[/bold red]"
+
+#~ msgid ""
+#~ "Error: When providing pickled data "
+#~ "(.dat) via 'path_data', do not use "
+#~ "'--force-transform' or '--dataset-*' "
+#~ "options."
+#~ msgstr ""
+#~ "错误：通过 'path_data' 提供 pickled 数据 (.dat)"
+#~ " 时，请勿使用 '--force-transform' 或 '--"
+#~ "dataset-*' 选项。"
+
+#~ msgid ""
+#~ "Error: A data source must be provided.\n"
+#~ "Use '--force-transform' to generate "
+#~ "datasets from the 'path_data' config, or"
+#~ " specify existing datasets using "
+#~ "'--dataset-wcda'/'--dataset-km2a'."
+#~ msgstr ""
+#~ "错误：必须提供数据源。\n"
+#~ "使用 '--force-transform' 从 'path_data' "
+#~ "配置生成数据集，或使用 '--dataset-wcda'/'--dataset-km2a' "
+#~ "指定现有数据集。"
+
+#~ msgid "[bold red]Missing Parameter[/bold red]"
+#~ msgstr "[bold red]缺少参数[/bold red]"
+
+#~ msgid ""
+#~ "Error: The '--task-config' parameter is"
+#~ " required when 'path_data' is a "
+#~ "pickle file (.dat)."
+#~ msgstr "错误：当 'path_data' 是 pickle 文件 (.dat) 时，需要 '--task-config' 参数。"
+
+#~ msgid "[bold red]Data Load Error[/bold red]"
+#~ msgstr "[bold red]数据加载错误[/bold red]"
+
+#~ msgid "Generation Complete"
+#~ msgstr "生成完成"
+
+#~ msgid "[bold red]Generation Error[/bold red]"
+#~ msgstr "[bold red]生成错误[/bold red]"
+
+#~ msgid "[bold red]Model Load Failed[/bold red]"
+#~ msgstr "[bold red]模型加载失败[/bold red]"
+
+#~ msgid "[bold red]Config Load Error[/bold red]"
+#~ msgstr "[bold red]配置加载错误[/bold red]"
+
+#~ msgid "[bold green]Success[/bold green]"
+#~ msgstr "[bold green]成功[/bold green]"
+
+#~ msgid "Execution aborted due to validation errors or user request."
+#~ msgstr "由于验证错误或用户请求，执行已中止。"
+
+#~ msgid "Unexpected Error Details"
+#~ msgstr "意外错误详情"
+
+#~ msgid "Debug Traceback"
+#~ msgstr "调试回溯"
+
+#~ msgid "Version"
+#~ msgstr "版本"
+
+#~ msgid ""
+#~ "Could not determine detector type from"
+#~ " config keys. Returning 'Unknown'."
+#~ msgstr "无法从配置键确定探测器类型。返回 'Unknown'。"
+
+#~ msgid "'Mapfile' key not found in configuration."
+#~ msgstr "在配置中未找到 'Mapfile' 键。"
+
+#~ msgid "'Responsefile' key not found in configuration for km2a."
+#~ msgstr "在 km2a 的配置中未找到 'Responsefile' 键。"
+
+#~ msgid ""
+#~ "No 'Responsefile' or 'Responsefile[1-9]' "
+#~ "entries found in configuration for WCDA."
+#~ msgstr "在 WCDA 的配置中未找到 'Responsefile' 或 'Responsefile[1-9]' 条目。"
+
+#~ msgid "The following required source files do not exist:\n"
+#~ msgstr "以下必需的源文件不存在：\n"
+
+#~ msgid "Proceeding despite missing files due to --ignore-missing flag."
+#~ msgstr "由于设置了 --ignore-missing 标志，即使缺少文件也继续进行。"
+
+#~ msgid "Missing required key 'Nhit' for WCDA edge_ergest calculation."
+#~ msgstr "缺少用于 WCDA edge_ergest 计算的必需键 'Nhit'。"
+
+#~ msgid "Source YAML path ('infile_yml') not found in config, cannot copy."
+#~ msgstr "在配置中未找到源 YAML 路径 ('infile_yml')，无法复制。"
+
+#~ msgid "Path to the input YAML configuration file (Hu's format)."
+#~ msgstr "输入 YAML 配置文件（Hu 的格式）的路径。"
+
+#~ msgid ""
+#~ "Path to the output directory where "
+#~ "the dataset structure will be created."
+#~ msgstr "将在其中创建数据集结构的输出目录的路径。"
+
+#~ msgid "Copy source files instead of creating symbolic links."
+#~ msgstr "复制源文件而不是创建符号链接。"
+
+#~ msgid "Overwrite the output directory if it already exists."
+#~ msgstr "如果输出目录已存在，则覆盖它。"
+
+#~ msgid "Enable detailed verbose output."
+#~ msgstr "启用详细的详细输出。"
+
+#~ msgid ""
+#~ "Ignore missing source files and proceed"
+#~ " with dataset creation (use with "
+#~ "caution)."
+#~ msgstr "忽略缺少的源文件并继续创建数据集（请谨慎使用）。"
+
+#~ msgid "Verbose mode enabled."
+#~ msgstr "详细模式已启用。"
+
+#~ msgid "Path to the input YAML/YML model file."
+#~ msgstr "输入 YAML/YML 模型文件的路径。"
+
+#~ msgid ""
+#~ "Path for the output JSON file. "
+#~ "Defaults to the input filename with "
+#~ "a .json extension."
+#~ msgstr "输出 JSON 文件的路径。默认为带有 .json 扩展名的输入文件名。"
+
+#~ msgid "Overwrite the output JSON file if it already exists."
+#~ msgstr "如果输出 JSON 文件已存在，则覆盖它。"
+
+#~ msgid "Enable detailed output."
+#~ msgstr "启用详细输出。"
+
+#~ msgid "保存输出图的目录。"
+#~ msgstr "保存输出图的目录。"
+
+#~ msgid "一个或多个输入 JSON 或 YAML 模型文件的路径 (.json, .yaml, .yml)。"
+#~ msgstr "一个或多个输入 JSON 或 YAML 模型文件的路径 (.json, .yaml, .yml)。"
+
+#~ msgid "如果输出目录已存在，则强制删除并重新创建它。"
+#~ msgstr "如果输出目录已存在，则强制删除并重新创建它。"
+
+#~ msgid "可选的一个或多个天空图文件路径 (*.dat, *.yaml, *.yml 或者数据集路径）"
+#~ msgstr "可选的一个或多个天空图文件路径 (*.dat, *.yaml, *.yml 或者数据集路径）"
+
+#~ msgid "源中心的赤经 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+#~ msgstr "源中心的赤经 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+
+#~ msgid "源中心的赤纬 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+#~ msgstr "源中心的赤纬 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+
+#~ msgid "围绕源中心的数据绘图半径 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+#~ msgstr "围绕源中心的数据绘图半径 (度)。当提供非 .dat/.yaml/.yml 数据时需要。"
+
+#~ msgid "用于显著性和残差计算的归一化因子 (alpha, 默认: 0.003)。"
+#~ msgstr "用于显著性和残差计算的归一化因子 (alpha, 默认: 0.003)。"
+
+#~ msgid "设置控制台输出的日志级别 (默认: info)"
+#~ msgstr "设置控制台输出的日志级别 (默认: info)"
+
+#~ msgid "可选的日志文件路径，用于保存日志。"
+#~ msgstr "可选的日志文件路径，用于保存日志。"
+
+#~ msgid "绘制单个模型的 SED 图。"
+#~ msgstr "绘制单个模型的 SED 图。"
+
+#~ msgid "绘制单个模型的空间分布图。"
+#~ msgstr "绘制单个模型的空间分布图。"
+
+#~ msgid "绘制多个模型的参数比较图。"
+#~ msgstr "绘制多个模型的参数比较图。"
+
+#~ msgid "绘制输入数据的空间分布图。"
+#~ msgstr "绘制输入数据的空间分布图。"
+
+#~ msgid "绘制模型与数据的分段残差图。"
+#~ msgstr "绘制模型与数据的分段残差图。"
+
+#~ msgid "绘制模型与数据的元素残差图。"
+#~ msgstr "绘制模型与数据的元素残差图。"
+
+#~ msgid ""
+#~ "Parameter '--ra' is required when "
+#~ "providing non-.dat/.yaml/.yml data files."
+#~ msgstr "当提供非 .dat/.yaml/.yml 数据文件时，需要参数 '--ra'。"
+
+#~ msgid ""
+#~ "Parameter '--dec' is required when "
+#~ "providing non-.dat/.yaml/.yml data files."
+#~ msgstr "当提供非 .dat/.yaml/.yml 数据文件时，需要参数 '--dec'。"
+
+#~ msgid ""
+#~ "Parameter '--radius' is required when"
+#~ " providing non-.dat/.yaml/.yml data files."
+#~ msgstr "当提供非 .dat/.yaml/.yml 数据文件时，需要参数 '--radius'。"
+
+#~ msgid ""
+#~ "Coordinates not provided via CLI. "
+#~ "Attempting to determine bounds from "
+#~ "loaded data."
+#~ msgstr "未通过命令行提供坐标。尝试从加载的数据中确定边界。"
+
+#~ msgid ""
+#~ "Could not determine coordinate bounds "
+#~ "from any loaded data object. Plots "
+#~ "requiring bounds will be skipped."
+#~ msgstr "无法从任何加载的数据对象确定坐标边界。需要边界的绘图将被跳过。"
+
+#~ msgid ""
+#~ "Coordinates not provided and no data "
+#~ "loaded. Cannot determine plotting bounds. "
+#~ "Plots requiring bounds will be skipped."
+#~ msgstr "未提供坐标且未加载数据。无法确定绘图边界。需要边界的绘图将被跳过。"
+
+#~ msgid "Model files were provided, but failed to load any models from them."
+#~ msgstr "提供了模型文件，但未能从中加载任何模型。"
+
+#~ msgid "No model input files provided (--model)."
+#~ msgstr "未提供模型输入文件 (--model)。"
+
+#~ msgid ""
+#~ "Error: Must provide at least one "
+#~ "model file (--model) or one data "
+#~ "file (--data)."
+#~ msgstr "错误：必须至少提供一个模型文件 (--model) 或一个数据文件 (--data)。"
+
+#~ msgid ""
+#~ "Internal error: bounds_determined is True "
+#~ "but bounds contain None values."
+#~ msgstr "内部错误：bounds_determined 为 True 但边界包含 None 值。"
+
+#~ msgid ""
+#~ "Resetting bounds_determined to False due "
+#~ "to internal error. Plots requiring "
+#~ "bounds will be skipped."
+#~ msgstr "由于内部错误，将 bounds_determined 重置为 False。需要边界的绘图将被跳过。"
+
+#~ msgid ""
+#~ "Plotting bounds were not determined. "
+#~ "Plots requiring bounds will be skipped."
+#~ msgstr "未确定绘图边界。需要边界的绘图将被跳过。"
+
+#~ msgid "No data loaded or provided, skipping data plotting and residual steps."
+#~ msgstr "未加载或提供数据，跳过数据绘图和残差步骤。"
+
+#~ msgid "Drawing script finished."
+#~ msgstr "绘图脚本已完成。"
+
+#~ msgid "Predefined Models"
+#~ msgstr ""
+
+#~ msgid "Model Name"
+#~ msgstr ""
+
+#~ msgid "Description"
+#~ msgstr ""
+
+#~ msgid "No description"
+#~ msgstr ""
+

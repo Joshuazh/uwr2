@@ -27,7 +27,15 @@ dependencies = [
     "astropy>=5.0",
     "iminuit>=2.0; python_version >= '3.8'",
     "IPython>=8.0",
-    "tqdm>=4.0",
+    "autoray",
+    "numexpr",
+    "uproot",
+    "Babel>=2.9.0",
+    "fastapi>=0.109.1",
+    "uvicorn>=0.27.0",
+    "python-multipart>=0.0.6",
+    "pydantic>=2.6.4",
+    "websockets>=12.0",
 ]
 
 [project.optional-dependencies]
@@ -41,7 +49,8 @@ dev = [
 docs = [
     "sphinx>=5.0",
     "nbsphinx>=0.8",
-    "sphinx-rtd-theme>=1.0"
+    "sphinx-rtd-theme>=1.0",
+    "furo"
 ]
 analysis = ["jupyterlab>=3.0", "seaborn>=0.11"]
 
@@ -49,15 +58,18 @@ analysis = ["jupyterlab>=3.0", "seaborn>=0.11"]
 uwr = "uwr.__main__:main"
 
 [tool.pytest.ini_options]
-addopts = "-v --cov=uwr --cov-report=term-missing"
-testpaths = ["uwr/tests"]
+addopts = "-v --cov=src.uwr --cov-report=term-missing"
+testpaths = ["tests"]
 python_files = "test_*.py"
 
 
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+
 [tool.setuptools.packages.find]
 # All the following settings are optional:
-
+where = ["src"]
 include=["uwr*"]
 exclude = ["uwr.util.src*"]  # empty by default
 

@@ -3,27 +3,27 @@ visuals
 
 
 
-.. autoclass:: uwr.visuals.vis
+.. autoclass:: uwr.visualizer._vis.vis
    :members: 
 
-.. autoclass:: uwr.visuals.points
-   :members: 
-
-   
-.. autoclass:: uwr.visuals.powerlaw
+.. autoclass:: uwr.visualizer._vis.points
    :members: 
 
    
-.. autoclass:: uwr.visuals.powerecut
+.. autoclass:: uwr.visualizer._vis.powerlaw
    :members: 
 
    
-.. autoclass:: uwr.visuals.logparabola
+.. autoclass:: uwr.visualizer._vis.powerecut
+   :members: 
+
+   
+.. autoclass:: uwr.visualizer._vis.logparabola
    :members: 
 
 
-.. autoclass:: uwr.visuals.log10parabola
+.. autoclass:: uwr.visualizer._vis.log10parabola
    :members: 
    
-.. autoclass:: uwr.visuals.formula
+.. autoclass:: uwr.visualizer._vis.formula
    :members: 

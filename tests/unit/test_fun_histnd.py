@@ -1,8 +1,9 @@
 
 import pytest
 import numpy as np
-import sys 
-sys.path.append('/home/normal/code/uwr')
+import sys
+import os 
+
 from uwr.util.fun import fun_hnd
 
 def test_funnd_init():
