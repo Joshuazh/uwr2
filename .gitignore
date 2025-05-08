@@ -3,6 +3,7 @@
 /uwr/dataset_lib.zip 
 /uwr/dataset_lib
 /work
+/data
 
 # Python 编译文件
 *.py[cod]
