@@ -4,14 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uwr"
-version = "2.1.0b0"
+version = "2.2.0"
 authors = [
   { name="Joshua", email="Joshua.zh@qq.com" },
 ]
 description = "Unified Wrapper for scientific modeling and analysis"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0-or-later" }
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
@@ -27,37 +26,48 @@ dependencies = [
     "astropy>=5.0",
     "iminuit>=2.0; python_version >= '3.8'",
     "IPython>=8.0",
-    "tqdm>=4.0",
+    "autoray",
+    "numexpr",
+    "uproot",
+    "Babel>=2.9.0",
+    "python-multipart>=0.0.6",
+    "pydantic>=2.6.4",
+    "lazy_loader"
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=7.0", 
+    "pytest>=7.0",
     "coverage[toml]>=6.0",
     "flake8>=4.0",
     "pytest-cov>=3.0",
     "black>=22.0"
 ]
+torch = ["torch"]
 docs = [
     "sphinx>=5.0",
     "nbsphinx>=0.8",
-    "sphinx-rtd-theme>=1.0"
+    "sphinx-rtd-theme>=1.0",
+    "furo"
 ]
-analysis = ["jupyterlab>=3.0", "seaborn>=0.11"]
+analysis = ["jupyterlab>=3.0"]
 
 [project.scripts]
 uwr = "uwr.__main__:main"
 
 [tool.pytest.ini_options]
-addopts = "-v --cov=uwr --cov-report=term-missing"
-testpaths = ["uwr/tests"]
+addopts = "-v --cov=src.uwr --cov-report=term-missing"
+testpaths = ["tests"]
 python_files = "test_*.py"
 
 
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+
 [tool.setuptools.packages.find]
 # All the following settings are optional:
-
+where = ["src"]
 include=["uwr*"]
 exclude = ["uwr.util.src*"]  # empty by default
 
