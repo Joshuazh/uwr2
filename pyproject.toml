@@ -16,6 +16,7 @@ dependencies = [
     "lazy_loader",
     "matplotlib",
     "numpy",
+    "numexpr",
     "pandas",
     "PyYAML",
     "rich",
@@ -28,8 +29,11 @@ requires-python = ">=3.12"
 readme = "README.md"
 license = {text = "no"}
 
+[project.scripts]
+uwr = "uwr.__main__:main"
+
 [project.optional-dependencies]
-accelerated = ["cupy", "numexpr", "torch"]
+accelerated = ["cupy",  "torch"]
 
 [build-system]
 requires = ["hatchling"]

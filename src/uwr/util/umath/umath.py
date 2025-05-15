@@ -1,11 +1,8 @@
 import scipy
 import numpy as np
-try:
-    import numexpr as ne
-    HAS_NUMEXPR = True
-except ImportError:
-    HAS_NUMEXPR = False
-    ne = None
+
+import numexpr as ne
+
 import warnings
 import logging
 import autoray
