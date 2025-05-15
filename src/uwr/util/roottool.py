@@ -1,4 +1,7 @@
-import ROOT
+import lazy_loader
+import numpy as np
+from array import array
+
 import numpy as np
 from array import array
 
@@ -26,6 +29,15 @@ class roottool(object):
         )
         h2d = array("d", h2d.reshape(-1))
 
+        try:
+            import ROOT 
+        except ImportError:
+            raise RuntimeError(
+                "ROOT is required for this functionality but not found. "
+                "Please install ROOT with: pip install ROOT "
+                "(or follow installation instructions in pyproject.toml)"
+            )
+            
         h2 = ROOT.TH2D(
             f"h2_{cls.name}_{id_th2d}",
             f"{cls.name}_{id_th2d}",
@@ -67,6 +79,15 @@ class roottool(object):
 
         h1d = np.concatenate([np.array([0]), h1d, np.array([0])], axis=1)
 
+        try:
+            import ROOT 
+        except ImportError:
+            raise RuntimeError(
+                "ROOT is required for this functionality but not found. "
+                "Please install ROOT with: pip install ROOT "
+                "(or follow installation instructions in pyproject.toml)"
+            )
+            
         h1 = ROOT.TH2D(
             f"h1_{cls.name}_{id_th1d}",
             f"{cls.name}_{id_th1d}",

@@ -1,6 +1,13 @@
 import gettext
 from typing import Optional, Any, Union
 # -*- coding: utf-8 -*-
+import importlib.metadata
+
+try:
+    __version__ = importlib.metadata.version("uwr")
+except importlib.metadata.PackageNotFoundError:
+    # Fallback if the package is not installed, e.g., when running from source
+    __version__ = "2.1.0-dev"  # Matches pyproject.toml version
 """
 Entry point for the uwr package.
 

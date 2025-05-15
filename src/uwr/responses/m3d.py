@@ -1,3 +1,10 @@
+try:
+    import torch
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+    torch = None
+
 """
 Module for handling 3D instrument responses (M3D).
 
@@ -15,8 +22,10 @@ import os
 # import gc
 # import numexpr as ne
 import numpy as np
+import lazy_loader
+
 try:
-    import ROOT  # Assuming ROOT is used for data reading or specific calculations
+    import ROOT 
 except ImportError:
     ROOT = None # Or handle the absence of ROOT in a way that allows the program to continue
     logger.warning("ROOT module not found. Some functionalities might be unavailable.")
@@ -559,7 +568,8 @@ class m3d(base):
 
         # Initialize the result array (filled later in resp())
         if self.data._backend == "torch":
-            import torch
+            if not HAS_TORCH:
+                raise ImportError("torch is required for this functionality")
             self._resp_result = torch.zeros(size=shape_obs, device=self.data._device)
         else:
             self._resp_result = anp.zeros(shape=shape_obs, like=ras)

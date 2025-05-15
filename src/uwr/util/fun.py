@@ -11,6 +11,7 @@ import autoray
 import math
 import copy
 import numpy as np
+import lazy_loader
 
 from . import umath
 
@@ -64,7 +65,8 @@ class fun_hnd(object):
                 )
                 index_max = anp.max(edge_).item()
                 if backend == "torch":
-                    import torch
+                    if not HAS_TORCH:
+                        raise ImportError("torch is not available. Please install with: pip install uwr[accelerated]")
 
                     ibin = torch.full(
                         size=(index_max + 1,),

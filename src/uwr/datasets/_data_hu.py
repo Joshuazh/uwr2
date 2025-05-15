@@ -24,6 +24,7 @@ from autoray import numpy as anp
 import numpy as np
 import logging
 import json
+import lazy_loader
 from typing import (
     Type,
     TypeVar,
@@ -35,6 +36,14 @@ from typing import (
     Callable, # Added Callable for func_sel type hint
     List,     # Added List for selector type hints
 )
+
+# Use try-except for optional torch import
+try:
+    import torch
+    _torch_available = True
+except ImportError:
+    _torch_available = False
+    torch = None # Define torch as None if not available
 
 from .. import util
 from . import _core
@@ -146,7 +155,6 @@ def _nonzero_space_torch(
         A tuple containing two torch tensors: (index_ra, index_dec).
     """
     # Note: Assuming util.umath.distance works correctly with torch tensors via autoray
-    import torch # Import torch locally for this function
 
     shape = torch.broadcast_shapes(ras.shape, decs.shape)
 
@@ -224,7 +232,7 @@ class data_hu(_core.base_data_binned):
                                          for [energy, RA, Dec]. Initialized/updated in _load_data.
         _hnd_on (Optional[NDArray]): Loaded 'on' counts histogram (lazy-loaded).
         _hnd_bk (Optional[NDArray]): Loaded background counts histogram (lazy-loaded).
-        _hnd_valid (Union[NDArray, Ellipsis]): Validity mask indicating selected/valid bins (lazy-loaded).
+        _hnd_valid (Union[NDArray, Any]): Validity mask indicating selected/valid bins (lazy-loaded).
                                                Ellipsis means all bins are initially valid before selection.
         _hnd_bk_err2 (Optional[NDArray]): Squared error of the background counts (lazy-loaded).
         _selectors (Dict[str, Any]): Dictionary storing selection criteria:
@@ -268,7 +276,7 @@ class data_hu(_core.base_data_binned):
         self._hnd_on: Optional[NDArray] = None
         self._hnd_bk: Optional[NDArray] = None
         # Use Ellipsis as a sentinel value indicating "all valid initially" before selection
-        self._hnd_valid: Union[NDArray, Ellipsis] = ...
+        self._hnd_valid: Union[NDArray, Any] = ...
         self._hnd_bk_err2: Optional[NDArray] = None
 
         # --- Selection Attributes ---
@@ -535,7 +543,10 @@ class data_hu(_core.base_data_binned):
 
         # --- Convert to Target Backend and Store ---
         if self._backend == "torch":
-            import torch
+            if not _torch_available:
+                raise RuntimeError(
+                    "Torch backend selected or required, but torch is not available."
+                )
             try:
                 # Move arrays to the specified torch device
                 self._hnd_valid = torch.as_tensor(hnd_valid_np, device=self._device)
@@ -646,7 +657,7 @@ class data_hu(_core.base_data_binned):
         return self._hnd_bk
 
     @property
-    def hnd_valid(self) -> Union[NDArray, Ellipsis]:
+    def hnd_valid(self) -> Union[NDArray, Any]:
         """
         Gets the validity mask array indicating which bins passed all selections.
 
@@ -789,7 +800,7 @@ class data_hu(_core.base_data_binned):
     def center_dec(self) -> NDArray:
         """Calculates and returns the Declination bin centers for the loaded slice."""
         edges = self.edge_dec
-        if len(edges) < 2: return anp.array([], like=self._backend, device=self._device)
+        if len(edges) < 2: return anp.array([], like=self._backend, device=self._device) # Corrected like() usage
         return (edges[:-1] + edges[1:]) / 2
 
     @property
@@ -833,8 +844,8 @@ class data_hu(_core.base_data_binned):
             self._hnd_bk_err2 = anp.zeros_like(self._hnd_on)
             self._hnd_valid = anp.zeros_like(self._hnd_on, dtype=bool)
             self._ibins = [self._ibins[0], # Keep original energy indices? Or empty? Let's keep original for now.
-                           anp.array(empty_shape_spatial, dtype=anp.int64, like=self._backend, device=self._device),
-                           anp.array(empty_shape_spatial, dtype=anp.int64, like=self._backend, device=self._device)]
+                           anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device),
+                           anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device)]
             return self
 
         # --- Compress Spatial Dimensions ---
@@ -847,19 +858,19 @@ class data_hu(_core.base_data_binned):
              # Handle empty case similar to above
              empty_shape_erg = (len(self._ibins[0]), 0, 0)
              empty_shape_spatial = (0,)
-             self._hnd_on = anp.zeros(empty_shape_erg, like=self._backend, device=self._device)
+             self._hnd_on = anp.zeros(empty_shape_erg, like=self._backend, device=self._device) # Corrected like() usage
              self._hnd_bk = anp.zeros_like(self._hnd_on)
              self._hnd_bk_err2 = anp.zeros_like(self._hnd_on)
              self._hnd_valid = anp.zeros_like(self._hnd_on, dtype=bool)
              self._ibins = [self._ibins[0],
-                            anp.array(empty_shape_spatial, dtype=anp.int64, like=self._backend, device=self._device),
-                            anp.array(empty_shape_spatial, dtype=anp.int64, like=self._backend, device=self._device)]
+                            anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device), # Corrected like() usage
+                            anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device)] # Corrected like() usage
              return self
 
         # Apply spatial compression to data arrays
         # Indexing might require conversion for some backends (e.g., torch needs LongTensor)
-        valid_ra_indices_t = anp.asanyarray(valid_ra_indices, dtype=anp.int64, like=self._backend, device=self._device)
-        valid_dec_indices_t = anp.asanyarray(valid_dec_indices, dtype=anp.int64, like=self._backend, device=self._device)
+        valid_ra_indices_t = anp.asanyarray(valid_ra_indices, dtype=int, like=self._backend, device=self._device)
+        valid_dec_indices_t = anp.asanyarray(valid_dec_indices, dtype=int, like=self._backend, device=self._device)
 
         # Use advanced indexing (might be slow for large arrays)
         # Slice along RA first, then Dec
@@ -889,12 +900,12 @@ class data_hu(_core.base_data_binned):
             self._hnd_bk = anp.zeros_like(self._hnd_on)
             self._hnd_bk_err2 = anp.zeros_like(self._hnd_on)
             self._hnd_valid = anp.zeros_like(self._hnd_on, dtype=bool)
-            self._ibins = [anp.array([], dtype=anp.int64, like=self._backend, device=self._device),
+            self._ibins = [anp.array([], dtype=int, like=self._backend, device=self._device),
                            self._ibins[1], self._ibins[2]]
             return self
 
         # Apply energy compression
-        valid_erg_indices_t = anp.asanyarray(valid_erg_indices, dtype=anp.int64, like=self._backend, device=self._device)
+        valid_erg_indices_t = anp.asanyarray(valid_erg_indices, dtype=int, like=self._backend, device=self._device)
         self._hnd_on = self._hnd_on[valid_erg_indices_t, :, :]
         self._hnd_bk = self._hnd_bk[valid_erg_indices_t, :, :]
         self._hnd_bk_err2 = self._hnd_bk_err2[valid_erg_indices_t, :, :]
@@ -1044,7 +1055,7 @@ class data_hu(_core.base_data_binned):
             self._hnd_valid = anp.asanyarray(self._hnd_valid, like=backend, device=device, dtype=bool) # Ensure boolean type
         if self._ibins is not None:
             # Ensure indices are integer type (e.g., int64) for compatibility
-            self._ibins = [anp.asanyarray(item, like=backend, device=device, dtype=anp.int64) for item in self._ibins]
+            self._ibins = [anp.asanyarray(item, like=backend, device=device, dtype=int) for item in self._ibins]
 
         return self
 

@@ -6,7 +6,7 @@ astrophysical models and data. It includes classes for visualizing spectral ener
 distributions (SED), spatial distributions, and data points.
 """
 
-import ROOT
+import lazy_loader
 #ROOT.SetBatch(1)
 import matplotlib
 import matplotlib.pyplot as plt

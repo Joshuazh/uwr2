@@ -592,103 +592,103 @@ class model_expr(base_model):
         _keys (List[str]): Keys of keyword arguments passed during initialization.
     """
 
-    def __setattr__(self, __name: str, __value: Any) -> None:
-        """
-        Custom attribute setting.
+    # def __setattr__(self, __name: str, __value: Any) -> None:
+    #     """
+    #     Custom attribute setting.
 
-        If the attribute name corresponds to a keyword argument provided during
-        initialization (`_keys`), it attempts to set this attribute recursively
-        on all constituent `_elements`. Otherwise, it performs a standard attribute set
-        on the `model_expr` instance itself.
+    #     If the attribute name corresponds to a keyword argument provided during
+    #     initialization (`_keys`), it attempts to set this attribute recursively
+    #     on all constituent `_elements`. Otherwise, it performs a standard attribute set
+    #     on the `model_expr` instance itself.
 
-        This allows setting shared properties (like `epiv` or `unit`) across
-        all components of a composite model simultaneously.
+    #     This allows setting shared properties (like `epiv` or `unit`) across
+    #     all components of a composite model simultaneously.
 
-        Args:
-            __name: The name of the attribute to set.
-            __value: The value to set the attribute to.
-        """
-        # Helper function to recursively set attributes on elements
-        def set_v_through_k(eles: List[base_model], key: str, value: Any) -> None:
-            for ele in eles:
-                if isinstance(ele, base_model):
-                    # Use object.__setattr__ to bypass potential custom __setattr__ in elements
-                    object.__setattr__(ele, key, value)
-                elif isinstance(ele, model_expr):
-                    # Recursively call for nested model expressions
-                    set_v_through_k(object.__getattribute__(ele, "_elements"), key, value)
-                else:
-                    # Should not happen if _elements only contains models
-                    logger.error(f"Unexpected element type in model_expr: {type(ele)}")
-                    raise TypeError(
-                        f"Inner error: only base_model and model_expr are allowed in _elements, found {type(ele)}"
-                    )
+    #     Args:
+    #         __name: The name of the attribute to set.
+    #         __value: The value to set the attribute to.
+    #     """
+    #     # Helper function to recursively set attributes on elements
+    #     def set_v_through_k(eles: List[base_model], key: str, value: Any) -> None:
+    #         for ele in eles:
+    #             if isinstance(ele, base_model):
+    #                 # Use object.__setattr__ to bypass potential custom __setattr__ in elements
+    #                 object.__setattr__(ele, key, value)
+    #             elif isinstance(ele, model_expr):
+    #                 # Recursively call for nested model expressions
+    #                 set_v_through_k(object.__getattribute__(ele, "_elements"), key, value)
+    #             else:
+    #                 # Should not happen if _elements only contains models
+    #                 logger.error(f"Unexpected element type in model_expr: {type(ele)}")
+    #                 raise TypeError(
+    #                     f"Inner error: only base_model and model_expr are allowed in _elements, found {type(ele)}"
+    #                 )
 
         # Check if the attribute name is one of the keywords managed by this expression
         # Need to check if _keys exists first, as __setattr__ is called during __init__
-        if hasattr(self, "_keys") and __name in object.__getattribute__(self, "_keys"):
-            # If it's a managed key, propagate the setting to elements
-             set_v_through_k(object.__getattribute__(self, "_elements"), __name, __value)
-             # Also set it on the model_expr itself if needed (optional, depends on desired behavior)
-             # object.__setattr__(self, __name, __value)
-        else:
-            # Otherwise, set the attribute normally on the model_expr instance
-            object.__setattr__(self, __name, __value)
+        # if hasattr(self, "_keys") and __name in object.__getattribute__(self, "_keys"):
+        #     # If it's a managed key, propagate the setting to elements
+        #      set_v_through_k(object.__getattribute__(self, "_elements"), __name, __value)
+        #      # Also set it on the model_expr itself if needed (optional, depends on desired behavior)
+        #      # object.__setattr__(self, __name, __value)
+        # else:
+        #     # Otherwise, set the attribute normally on the model_expr instance
+        #     object.__setattr__(self, __name, __value)
 
 
-    def __getattribute__(self, __name: str) -> Any:
-        """
-        Custom attribute access.
+    # def __getattribute__(self, __name: str) -> Any:
+    #     """
+    #     Custom attribute access.
 
-        If the attribute name corresponds to a keyword argument (`_keys`), it
-        retrieves the attribute's value from all constituent `_elements` and
-        returns them in a dictionary, keyed by element name. Otherwise, it
-        performs standard attribute access on the `model_expr` instance.
+    #     If the attribute name corresponds to a keyword argument (`_keys`), it
+    #     retrieves the attribute's value from all constituent `_elements` and
+    #     returns them in a dictionary, keyed by element name. Otherwise, it
+    #     performs standard attribute access on the `model_expr` instance.
 
-        Args:
-            __name: The name of the attribute to get.
+    #     Args:
+    #         __name: The name of the attribute to get.
 
-        Returns:
-            The attribute value, or a dictionary of values if the attribute is
-            managed across elements.
-        """
-        # Helper function to recursively get attributes from elements
-        def get_v_from_k(eles: List[base_model], key: str) -> Dict[str, Any]:
-            vs = {}
-            for ele in eles:
-                v = None
-                ele_name = object.__getattribute__(ele, "name") # Get element name safely
-                if isinstance(ele, base_model):
-                    try:
-                        # Use object.__getattribute__ to bypass potential custom __getattribute__
-                        v = object.__getattribute__(ele, key)
-                    except AttributeError:
-                        v = None # Attribute might not exist on all elements
-                elif isinstance(ele, model_expr):
-                    # Recursively call for nested model expressions
-                    v = get_v_from_k(object.__getattribute__(ele, "_elements"), key)
-                else:
-                    logger.error(f"Unexpected element type in model_expr: {type(ele)}")
-                    raise TypeError(
-                        f"Inner error: only base_model and model_expr are allowed in _elements, found {type(ele)}"
-                    )
-                vs[ele_name] = v
-            return vs
+    #     Returns:
+    #         The attribute value, or a dictionary of values if the attribute is
+    #         managed across elements.
+    #     """
+    #     # Helper function to recursively get attributes from elements
+    #     def get_v_from_k(eles: List[base_model], key: str) -> Dict[str, Any]:
+    #         vs = {}
+    #         for ele in eles:
+    #             v = None
+    #             ele_name = object.__getattribute__(ele, "name") # Get element name safely
+    #             if isinstance(ele, base_model):
+    #                 try:
+    #                     # Use object.__getattribute__ to bypass potential custom __getattribute__
+    #                     v = object.__getattribute__(ele, key)
+    #                 except AttributeError:
+    #                     v = None # Attribute might not exist on all elements
+    #             elif isinstance(ele, model_expr):
+    #                 # Recursively call for nested model expressions
+    #                 v = get_v_from_k(object.__getattribute__(ele, "_elements"), key)
+    #             else:
+    #                 logger.error(f"Unexpected element type in model_expr: {type(ele)}")
+    #                 raise TypeError(
+    #                     f"Inner error: only base_model and model_expr are allowed in _elements, found {type(ele)}"
+    #                 )
+    #             vs[ele_name] = v
+    #         return vs
 
-        # Need to check for _keys existence first
-        try:
-            keys = object.__getattribute__(self, "_keys")
-            elements_exist = hasattr(self, "_elements") # Check if elements are initialized
-        except AttributeError:
-            # If _keys doesn't exist yet (during early __init__), perform standard access
-            return object.__getattribute__(self, __name)
+    #     # Need to check for _keys existence first
+    #     try:
+    #         keys = object.__getattribute__(self, "_keys")
+    #         elements_exist = hasattr(self, "_elements") # Check if elements are initialized
+    #     except AttributeError:
+    #         # If _keys doesn't exist yet (during early __init__), perform standard access
+    #         return object.__getattribute__(self, __name)
 
-        # If it's a managed key and elements exist, get values from elements
-        if elements_exist and __name in keys:
-            return get_v_from_k(object.__getattribute__(self, "_elements"), __name)
-        else:
-            # Otherwise, perform standard attribute access
-            return object.__getattribute__(self, __name)
+    #     # If it's a managed key and elements exist, get values from elements
+    #     if elements_exist and __name in keys:
+    #         return get_v_from_k(object.__getattribute__(self, "_elements"), __name)
+    #     else:
+    #         # Otherwise, perform standard attribute access
+    #         return object.__getattribute__(self, __name)
 
     @property
     def vas(self) -> base_variable.variable_expr:

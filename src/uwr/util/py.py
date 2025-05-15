@@ -40,4 +40,6 @@ def all_subclasses_leaf(cls):
         without applying it to a sequence.
     """
     classes = all_subclasses(cls)
-    return [filter(lambda item: len(item.__subclasses__()) == 0), classes]
+    return list(filter(lambda item: len(item.__subclasses__()) == 0, classes))
+
+

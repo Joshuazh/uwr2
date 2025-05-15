@@ -1,84 +1,41 @@
-[build-system]
-requires = ["setuptools>=61.0", "wheel>=0.40"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "uwr"
-version = "2.1.0b0"
+version = "2.1.0"
+description = "tool for LHAASO data analysis"
 authors = [
-  { name="Joshua", email="Joshua.zh@qq.com" },
+    {name = "huangyong", email = "huangyong96@ihep.ac.cn"},
 ]
-description = "Unified Wrapper for scientific modeling and analysis"
-readme = "README.md"
-requires-python = ">=3.8"
-license = { text = "GPL-3.0-or-later" }
-classifiers = [
-    "Programming Language :: Python :: 3",
-    "Operating System :: OS Independent",
-    "Topic :: Scientific/Engineering :: Physics",
-    "Intended Audience :: Science/Research",
-]
-
 dependencies = [
-    "numpy>=1.21",
-    "scipy>=1.7",
-    "matplotlib>=3.5",
-    "pandas>=1.3",
-    "astropy>=5.0",
-    "iminuit>=2.0; python_version >= '3.8'",
-    "IPython>=8.0",
+    "astropy",
     "autoray",
-    "numexpr",
-    "uproot",
-    "Babel>=2.9.0",
-    "fastapi>=0.109.1",
-    "uvicorn>=0.27.0",
-    "python-multipart>=0.0.6",
-    "pydantic>=2.6.4",
-    "websockets>=12.0",
+    "Cartopy",
+    "click",
+    "iminuit",
+    "ipython",
+    "ipywidgets",
+    "lazy_loader",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "PyYAML",
+    "rich",
+    "scipy",
+    "sympy",
+    "typer",
+    "uproot"
 ]
+requires-python = ">=3.12"
+readme = "README.md"
+license = {text = "no"}
 
 [project.optional-dependencies]
-dev = [
-    "pytest>=7.0", 
-    "coverage[toml]>=6.0",
-    "flake8>=4.0",
-    "pytest-cov>=3.0",
-    "black>=22.0"
-]
-docs = [
-    "sphinx>=5.0",
-    "nbsphinx>=0.8",
-    "sphinx-rtd-theme>=1.0",
-    "furo"
-]
-analysis = ["jupyterlab>=3.0", "seaborn>=0.11"]
+accelerated = ["cupy", "numexpr", "torch"]
 
-[project.scripts]
-uwr = "uwr.__main__:main"
-
-[tool.pytest.ini_options]
-addopts = "-v --cov=src.uwr --cov-report=term-missing"
-testpaths = ["tests"]
-python_files = "test_*.py"
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 
-
-[tool.setuptools]
-package-dir = {"" = "src"}
-
-[tool.setuptools.packages.find]
-# All the following settings are optional:
-where = ["src"]
-include=["uwr*"]
-exclude = ["uwr.util.src*"]  # empty by default
-
-[tool.setuptools.package-data]
-uwr = ["models/template_lib/*"]
-
-
-
-
-[project.urls]
-#Homepage = "https://code.ihep.ac.cn/wcda_yao/uwr"
-#Issues = "https://code.ihep.ac.cn/wcda_yao/uwr/-/issues"
+[tool.pdm]
+distribution = true
+installer = {backend = "uv"}

@@ -21,9 +21,6 @@ from autoray import numpy as anp
 logger = logging.getLogger(__name__)
 
 
-import ROOT
-ROOT.gROOT.SetBatch(True)
-
 #import uwr 
 from .. import models
 from .. import fitters

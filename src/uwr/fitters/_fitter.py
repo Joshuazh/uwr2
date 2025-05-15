@@ -33,6 +33,7 @@ import math
 import numpy as np
 import copy
 import logging
+import lazy_loader
 
 from iminuit import Minuit
 import scipy.special
@@ -42,6 +43,12 @@ from .. import responses
 from .. import models
 
 logger = logging.getLogger(__name__)
+try:
+    import torch
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+    torch = None
 
 
 class cost_base(object):
@@ -137,7 +144,6 @@ class cost(cost_base):
         # Set up gradient calculation if using PyTorch backend
         if self.r.data._backend == "torch":
             try:
-                import torch
 
                 def grad(paras):
                     """Calculates the gradient of the cost function using PyTorch autograd."""
@@ -211,7 +217,6 @@ class cost(cost_base):
         # Handle parameters based on the backend
         if self.r.data._backend == "torch":
             try:
-                import torch
                 # Convert parameters to a torch tensor (without gradient tracking for evaluation)
                 _paras = torch.tensor(paras, requires_grad=False, device=self.r.data.device)
                 self.r.model.parameters = _paras
@@ -312,7 +317,6 @@ class cost_sum(cost_base):
         # Set up combined gradient calculation if using PyTorch
         if self.cs and self.cs[0].r.data._backend == "torch":
             try:
-                import torch
 
                 def grad(paras):
                     """Calculates the gradient of the summed cost function."""
@@ -402,7 +406,6 @@ class cost_sum(cost_base):
         # Handle parameters and calculate sum based on the backend
         if self.cs[0].r.data._backend == "torch":
             try:
-                import torch
                 _paras = torch.tensor(
                     paras, requires_grad=False, device=self.cs[0].r.data.device
                 )
@@ -642,7 +645,6 @@ class cost_likelihood(cost):
         # This term depends only on the observed data and doesn't change during fitting.
         if self.r.data._backend == "torch":
             try:
-                import torch
                 # Use torch.xlogy for 0 * log(0) = 0 handling
                 self.offset = -(torch.xlogy(self.ons, self.ons) - self.ons).sum()
             except ImportError:
@@ -693,7 +695,6 @@ class cost_likelihood(cost):
         # Calculate the log-likelihood term: sum(on * log(exp) - exp)
         if self.r.data._backend == "torch":
             try:
-                import torch
                 # Use torch.xlogy for safe 0 * log(exp) calculation
                 logl_term = (torch.xlogy(self.ons, exps) - exps).sum()
             except ImportError:
@@ -776,13 +777,12 @@ class fitter(fitter_base):
                 value_init,
             )
         )
-
-        # Create the Minuit object, passing the cost function and initial values
-        m = Minuit(c, value_init)
-
-        # Configure Minuit parameters based on the cost function's variables
         names = vas.get_names()
-        m.parameters = names # Ensure parameter names match
+        # Create the Minuit object, passing the cost function and initial values
+
+        m = Minuit(c, value_init,name=names)
+
+        
 
         for name in names:
             var = vas[name] # Get the variable object by name

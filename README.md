@@ -16,6 +16,10 @@ This project uses `pyproject.toml` for dependency management. The recommended wa
     ```
 This command installs the package such that changes in the source code are immediately reflected without needing reinstallation.
 
+## 重要提示
+
+本项目依赖于 `ROOT` 软件包。请注意，`ROOT` 需要您手动进行安装。请参考 `ROOT` 的官方文档获取安装指南。
+
 
 # usage:
 
@@ -33,7 +37,6 @@ support any 3-d (enregy, ra, dec) function model
 # documents
 
 see ./docs/build/html/index.html, open it with browser
-
 
 
 env:

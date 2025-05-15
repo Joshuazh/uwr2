@@ -3,8 +3,9 @@
     "C_Cpp.default.compilerPath": "/usr/bin/gcc",
     "python.testing.pytestArgs": [
         "--rootdir",
-        "./uwr"
+        "./tests"
     ],
     "python.testing.unittestEnabled": false,
-    "python.testing.pytestEnabled": true
+    "python.testing.pytestEnabled": true,
+    "python.terminal.activateEnvironment": true
 }

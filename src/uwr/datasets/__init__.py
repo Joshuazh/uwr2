@@ -476,12 +476,12 @@ def load(name_dataset=None, **kw):
         The result of calling `load_dataset`.
     """
     # Issue a warning that this function is deprecated
-    warnings.warn(
-        "'load' function is deprecated and will be removed in a future version. "
-        "Use 'load_dataset' instead.",
-        DeprecationWarning,
-        stacklevel=2,  # Point the warning to the caller of load()
-    )
+    # warnings.warn(
+    #     "'load' function is deprecated and will be removed in a future version. "
+    #     "Use 'load_dataset' instead.",
+    #     DeprecationWarning,
+    #     stacklevel=2,  # Point the warning to the caller of load()
+    # )
     # Basic check for the required argument
     if name_dataset is None:
         logger.error("Identifier ('name_dataset') must be provided to the deprecated 'load' function.")

@@ -12,6 +12,7 @@ import numpy as np
 from autoray import numpy as anp
 import logging
 import math
+import lazy_loader
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +119,8 @@ class integrator(object):
             backend = autoray.infer_backend(axis[i])
             if backend == "torch":
                 # only support one ergest, ras_s, decs_s bin
-                import torch
+                if not HAS_TORCH:
+                    raise ImportError("torch is not available. Please install with: pip install uwr[accelerated]")
 
                 x = torch.linspace(
                     axis[i][..., 0].item(),

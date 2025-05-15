@@ -20,14 +20,14 @@ from abc import ABC, abstractmethod
 import pickle
 import os
 import copy
-from typing import Type, TypeVar, Optional, List, Union, Tuple, Callable, Literal
+from typing import Type, TypeVar, Optional, List, Union, Tuple, Callable, Literal, Any  # Added Any
 import numpy as np
 import logging
+import lazy_loader
 
 # Use try-except for optional torch import
 try:
     import torch
-
     _torch_available = True
 except ImportError:
     _torch_available = False
@@ -193,7 +193,7 @@ class base_data_binned(base_data):
     Attributes:
         _hnd_on (Optional[NDArray]): N-dimensional array of 'on' region counts.
         _hnd_bk (Optional[NDArray]): N-dimensional array of background counts.
-        _hnd_valid (Union[NDArray, Literal[Ellipsis], None]):
+        _hnd_valid (Union[NDArray, Any, None]):
             Boolean mask indicating valid bins. Shape must match `_hnd_on`.
             `Ellipsis (...)` indicates all bins are valid. `None` means unset.
         _hnd_bk_err2 (Optional[NDArray]): N-dimensional array of squared errors
@@ -221,8 +221,8 @@ class base_data_binned(base_data):
         # Data arrays, initialized to None
         self._hnd_on: Optional[NDArray] = None
         self._hnd_bk: Optional[NDArray] = None
-        self._hnd_valid: Union[NDArray, Literal[Ellipsis], None] = (
-            None  # Start as None, becomes Ellipsis or array upon setting
+        self._hnd_valid: Union[NDArray, Any, None] = (
+            None  # Start as None, becomes Ellipsis or array upon setting # Changed type(Ellipsis) to Any
         )
         self._hnd_bk_err2: Optional[NDArray] = None
 
@@ -271,7 +271,7 @@ class base_data_binned(base_data):
         return self._hnd_bk
 
     @property
-    def hnd_valid(self) -> Union[NDArray, Literal[Ellipsis]]:
+    def hnd_valid(self) -> Union[NDArray, Any]: # Changed type(Ellipsis) to Any
         """
         Gets the validity mask array or Ellipsis.
 
@@ -286,7 +286,7 @@ class base_data_binned(base_data):
         return self._hnd_valid
 
     @hnd_valid.setter
-    def hnd_valid(self, value: Union[NDArray, Literal[Ellipsis]]) -> None:
+    def hnd_valid(self, value: Union[NDArray, Any]) -> None: # Changed type(Ellipsis) to Any
         """
         Sets the validity mask and triggers data compression.
 

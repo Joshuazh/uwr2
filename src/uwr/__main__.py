@@ -8,6 +8,7 @@ placeholder commands. Finally, it defines the `main` function to launch the CLI 
 """
 import typer
 from uwr import _
+import sys
 
 # Attempt to import command functions from uwr.cli
 # These functions are typically defined in src/uwr/cli.py or src/uwr/cli/__init__.py

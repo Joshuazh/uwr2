@@ -1,3 +1,10 @@
+try:
+    import torch
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+    torch = None
+
 """
 Defines spatial models used in astrophysical source modeling.
 
@@ -19,7 +26,12 @@ import uproot # For reading ROOT files (used in template models)
 
 import copy
 import os
-import torch # PyTorch is used as a potential backend
+try:
+    import torch
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+    torch = None
 
 from .. import util # Utility functions, likely including coordinate transformations and math helpers
 
@@ -512,7 +524,8 @@ class disk(base_special):
 
         # Initialize result array
         if autoray.infer_backend(ras) == "torch":
-            import torch
+            if not HAS_TORCH:
+                raise ImportError("torch is required for this functionality")
             result = torch.zeros_like(ras) # Initialize with zeros
         else:
             result = anp.zeros_like(ras) # Initialize with zeros
@@ -569,7 +582,8 @@ class template(base, ABC):
         backend_orig = autoray.infer_backend(ras)
         if backend_orig != self.backend:
             if self.backend == "torch":
-                import torch
+                if not HAS_TORCH:
+                    raise ImportError("torch is not available. Please install with: pip install uwr[accelerated]")
                 try:
                     ras_in = torch.as_tensor(ras, device=self.device)
                     decs_in = torch.as_tensor(decs, device=self.device)
@@ -774,7 +788,8 @@ class template_special(template):
 
         # Convert to the target backend if needed
         if self.backend == "torch":
-            import torch
+            if not HAS_TORCH:
+                raise ImportError("torch is not available. Please install with: pip install uwr[accelerated]")
             try:
                 h2d_density_out = torch.as_tensor(h2d_density, device=self.device)
                 edge_ra_out = torch.as_tensor(edge_ra_sliced, device=self.device)

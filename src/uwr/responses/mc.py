@@ -1,3 +1,10 @@
+try:
+    import cupy as cp
+    HAS_CUPY = True
+except ImportError:
+    HAS_CUPY = False
+    cp = None
+
 """
 Module for handling Monte Carlo (MC) simulation data to generate instrument responses,
 particularly tailored for Gamma-Ray Burst (GRB) observations using existing MC datasets
@@ -70,7 +77,8 @@ class mc_grb_from_crab(object):
         for faster computation when using CUDA-enabled GPUs. This is particularly
         useful for large datasets or computationally intensive operations.
         """
-        import cupy as cp
+        if not HAS_CUPY:
+            raise ImportError("cupy is required for this functionality")
 
         for key in self.events.keys():
             self.events[key] = cp.array(self.events[key])
@@ -84,7 +92,8 @@ class mc_grb_from_crab(object):
         especially when the results need to be saved to disk or used with libraries
         that don't support GPU arrays.
         """
-        import cupy as cp
+        if not HAS_CUPY:
+            raise ImportError("cupy is required for this functionality")
 
         for key in self.events.keys():
             self.events[key] = cp.asnumpy(self.events[key])
@@ -321,7 +330,8 @@ class mc_grb_from_fullsky(object):
         for faster computation when using CUDA-enabled GPUs. This is particularly
         useful for large datasets or computationally intensive operations.
         """
-        import cupy as cp
+        if not HAS_CUPY:
+            raise ImportError("cupy is required for this functionality")
 
         for key in self.events.keys():
             self.events[key] = cp.array(self.events[key])

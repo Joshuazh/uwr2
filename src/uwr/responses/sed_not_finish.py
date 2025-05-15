@@ -5,6 +5,13 @@ for astronomical data analysis. It handles energy spectrum calculations,
 spatial integrations, and detector-specific responses.
 
 Note: This is an unfinished module as indicated by the filename.
+try:
+    import torch
+    HAS_TORCH = True
+except ImportError:
+    HAS_TORCH = False
+    torch = None
+
 """
 
 import functools
@@ -16,10 +23,8 @@ import os
 # import numexpr as ne
 from autoray import numpy as anp
 import numpy as np
-import ROOT
 import scipy
 import scipy.sparse
-import torch
 import uproot
 
 from .. import datasets
@@ -149,7 +154,8 @@ class sed(base):
             ms = [self.model]
 
         if self.data._backend == "torch":
-            import torch
+            if not HAS_TORCH:
+                raise ImportError("torch is required for this functionality")
 
             result = torch.zeros(size=self._resp_result_shape, device=self.data._device)
         else:
@@ -157,7 +163,8 @@ class sed(base):
 
         for m in ms:
             if self.data._backend == "torch":
-                import torch
+                if not HAS_TORCH:
+                    raise ImportError("torch is required for this functionality")
 
                 result_sed = torch.empty(
                     size=self._resp_result_iergest_shape, device=self.data._device
