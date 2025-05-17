@@ -35,6 +35,7 @@ import logging
 import pathlib # Changed from Path
 import json # Added
 import locale # Added for clarity, though it might be implicitly available
+import pickle # Moved from inside the elif block to avoid repeated imports
 # from typing import Any, Optional, Type, Union # Already imported
 
 # --- Configuration and Internationalization Setup ---
@@ -172,6 +173,7 @@ from . import interface
 
 # Model layer: Core model definitions and components
 from .models import (
+    variable,
     variable as v,          # Alias for convenience
     variable_expr,
     variable_func,
@@ -247,7 +249,7 @@ def list_datasets() -> list:
     return datasets.list_datasets()
 
 
-def load(infile: str, **kw: Any) -> Optional[Any]:
+def load(path: str, **kw: Any) -> Optional[Any]:
     """
     Reads an input file and attempts to load the corresponding object.
 
@@ -260,7 +262,7 @@ def load(infile: str, **kw: Any) -> Optional[Any]:
         3. As a fallback, attempts to unpickle a Python object.
 
     Args:
-        infile: The path to the input file.
+        path: The path to the input file.
         **kw: Additional keyword arguments passed down to the specific
               loading functions (e.g., `datasets.load`, `models.create`,
               `visualizer.create`).
@@ -269,83 +271,57 @@ def load(infile: str, **kw: Any) -> Optional[Any]:
         The loaded object (e.g., a dataset, model, visualizer instance)
         or None if loading fails or the file type is unsupported.
     """
-    out = None
+    
+    # 1. Try loading from JSON (Common format for models or visualizer configs)
+    if path.endswith(".json"):
+    
+        with open(path, "r") as f:
+            config = json.load(f)
 
-    # 1. Try loading as a dataset first. Datasets often have specific formats.
-    try:
-        out = datasets.load(infile, **kw)
-        if out is not None:
-            logger.debug(_("Successfully loaded '{file}' as a dataset.").format(file=infile))
-            return out
-    except Exception as e:
-        # Log dataset loading failure but continue, as it might be another type.
-        logger.debug(_("Failed to load '{file}' as dataset (will try other types): {error}").format(file=infile, error=e))
-
-    # Basic file existence and type check before proceeding
-    if not os.path.exists(infile):
-        logger.error(_("File not found: {file}").format(file=infile))
-        return None
-    if not os.path.isfile(infile):
-        logger.error(_("Input path is not a file: {file}").format(file=infile))
-        return None
-
-    # 2. Try loading from JSON (Common format for models or visualizer configs)
-    if infile.endswith(".json"):
-        logger.debug(_("Attempting to load '{file}' as JSON.").format(file=infile))
-        try:
-            with open(infile, "r") as f:
-                config = json.load(f)
-
-            # Try creating a model from the JSON config
-            # The 'noqa: F821' suppresses potential linter errors if 'models'
-            # is not recognized in this specific context due to import structure.
-            out = models.create(config, **kw) # noqa: F821
-            if out is not None:
-                logger.debug(_("Loaded '{file}' as a model from JSON.").format(file=infile))
-                return out
-
-            # If not a model, try creating a visualizer from the JSON config
-            out = visualizer.create(config, **kw)
-            if out is not None:
-                logger.debug(_("Loaded '{file}' as a visualizer from JSON.").format(file=infile))
-                return out
-
-            # If JSON loaded but didn't match known structures
-            logger.warning(_("JSON file '{file}' loaded but did not match known model or visualizer structure.").format(file=infile))
-
-        except json.JSONDecodeError as e:
-            logger.error(_("Failed to decode JSON from '{file}': {error}").format(file=infile, error=e))
+        header = config.get("header", None)
+        if header is None:
+            logger.warning(_("The 'header' key is missing in the JSON configuration."))
             return None
-        except Exception as e:
-            # Catch other errors during JSON processing (e.g., file read issues, creation errors)
-            logger.error(_("Error processing JSON file '{file}': {error}").format(file=infile, error=e))
-            return None
+        if header.lower() == "model":
+            return models.create(config, **kw)
+
+        elif header.lower() == "visualizer":
+            # If the header is "visualizer", try creating a visualizer
+            return visualizer.create(config, **kw)
+            
+            
+        # If JSON loaded but didn't match known structures
+        logger.warning(_("JSON file '{file}' loaded but did not match known model or visualizer structure.").format(file=path))
+
+    # 2
+    elif path.endswith(".dat"):
+        return datasets.load(path, **kw)
 
     # 3. Fallback: Try loading as a pickled Python object
-    else:
-        logger.debug(_("Attempting to load '{file}' as a pickled object (fallback).").format(file=infile))
-        # Import pickle only when needed to avoid unnecessary overhead
-        import pickle
+    elif path.endswith(".pkl") or path.endswith(".pickle"):
+        logger.debug(_("Attempting to load '{file}' as a pickled object (fallback).").format(file=path))
+        # Pickle is already imported at the top of the file
         try:
-            with open(infile, "rb") as f: # Read in binary mode for pickle
+            with open(path, "rb") as f: # Read in binary mode for pickle
                 out = pickle.load(f)
-            logger.debug(_("Successfully loaded pickled object from '{file}'.").format(file=infile))
+            logger.debug(_("Successfully loaded pickled object from '{file}'.").format(file=path))
             return out
         except pickle.UnpicklingError as e:
-            logger.error(_("Failed to unpickle object from '{file}': {error}").format(file=infile, error=e))
+            logger.error(_("Failed to unpickle object from '{file}': {error}").format(file=path, error=e))
             return None
-        except FileNotFoundError: # Should have been caught earlier, but good practice
-             logger.error(_("File not found during pickle load attempt: {file}").format(file=infile))
-             return None
         except Exception as e:
             # Catch other potential errors during file reading or unpickling
-            logger.error(_("Error loading pickled file '{file}': {error}").format(file=infile, error=e))
+            logger.error(_("Error loading pickled file '{file}': {error}").format(file=path, error=e))
             return None
 
-    # If all loading attempts failed
-    logger.error(_("Could not determine object type or failed to load '{file}' using available methods.").format(file=infile))
-    return None
 
+    # 4. Try loading as a dataset first. Datasets often have specific formats.
+    else:        
+        try:
+            return datasets.load(path, **kw)
+        except Exception as e:
+            logger.error(_("Failed to load file '{file}' using datasets.load: {error}").format(file=path, error=e))
+            return None
 
 def save(outfile: str, obj: Any, **kw: Any) -> Optional[str]:
     """
@@ -571,6 +547,8 @@ __all__ = [
     "plot",
 
     # Model variables and common model types (re-exported for convenience)
+    "variable",          # Variable definitions and operations
+    # Note: 'variable' is the main import from models, but 'v' is a common alias
     "v",                # Alias for models.variable
     "variable_expr",
     "variable_func",

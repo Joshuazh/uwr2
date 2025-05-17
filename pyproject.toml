@@ -9,7 +9,7 @@ dependencies = [
     "astropy",
     "autoray",
     "Cartopy",
-    "click",
+    "click==8.1.7",
     "iminuit",
     "ipython",
     "ipywidgets",

@@ -118,10 +118,7 @@ class integrator(object):
 
             backend = autoray.infer_backend(axis[i])
             if backend == "torch":
-                # only support one ergest, ras_s, decs_s bin
-                if not HAS_TORCH:
-                    raise ImportError("torch is not available. Please install with: pip install uwr[accelerated]")
-
+                import torch 
                 x = torch.linspace(
                     axis[i][..., 0].item(),
                     axis[i][..., 1].item(),

@@ -592,6 +592,13 @@ class model_expr(base_model):
         _keys (List[str]): Keys of keyword arguments passed during initialization.
     """
 
+    # def __setattr__(self, name, value):
+    #     if name in ["epiv","unit"]:
+    #         logger.error(f"Setting {name} directly on {self.__class__.__name__} is not allowed.")
+    #     else:
+    #         return super().__setattr__(name, value)
+    
+    
     # def __setattr__(self, __name: str, __value: Any) -> None:
     #     """
     #     Custom attribute setting.
@@ -624,16 +631,16 @@ class model_expr(base_model):
     #                     f"Inner error: only base_model and model_expr are allowed in _elements, found {type(ele)}"
     #                 )
 
-        # Check if the attribute name is one of the keywords managed by this expression
-        # Need to check if _keys exists first, as __setattr__ is called during __init__
-        # if hasattr(self, "_keys") and __name in object.__getattribute__(self, "_keys"):
-        #     # If it's a managed key, propagate the setting to elements
-        #      set_v_through_k(object.__getattribute__(self, "_elements"), __name, __value)
-        #      # Also set it on the model_expr itself if needed (optional, depends on desired behavior)
-        #      # object.__setattr__(self, __name, __value)
-        # else:
-        #     # Otherwise, set the attribute normally on the model_expr instance
-        #     object.__setattr__(self, __name, __value)
+    #     #Check if the attribute name is one of the keywords managed by this expression
+    #     #Need to check if _keys exists first, as __setattr__ is called during __init__
+    #     if hasattr(self, "_keys") and __name in object.__getattribute__(self, "_keys"):
+    #         # If it's a managed key, propagate the setting to elements
+    #          set_v_through_k(object.__getattribute__(self, "_elements"), __name, __value)
+    #          # Also set it on the model_expr itself if needed (optional, depends on desired behavior)
+    #          # object.__setattr__(self, __name, __value)
+    #     else:
+    #         # Otherwise, set the attribute normally on the model_expr instance
+    #         object.__setattr__(self, __name, __value)
 
 
     # def __getattribute__(self, __name: str) -> Any:
@@ -689,6 +696,7 @@ class model_expr(base_model):
     #     else:
     #         # Otherwise, perform standard attribute access
     #         return object.__getattribute__(self, __name)
+
 
     @property
     def vas(self) -> base_variable.variable_expr:
@@ -1415,6 +1423,58 @@ class sed_space(model_mul):
     # m_sed.flux(tevs=...) * m_space.flux(ras=..., decs=...)
     # This assumes the user provides all necessary args (tevs, ras, decs) when calling flux.
 
+
+# class source_sum(model_sum):
+#     """
+#     Represents a sum of source models.
+
+#     Inherits from `model_sum` to manage multiple source components.
+#     """
+#     def __init__(self, *models: base_model) -> None:
+#         """
+#         Initializes a source sum.
+
+#         Flattens any nested `source_sum` instances within the input `models`.
+
+#         Args:
+#             *models: The source models to be summed.
+#         """
+#         # Initialize the model_sum with the flattened list of models
+#         super().__init__(*models)
+#         # Set the name of the source sum to "source_sum" by default
+#         self._name = "source_sum"
+        
+#     @property
+#     def epiv(self) -> float:
+#         return [item.m_sed.epiv for item in self._elements]
+    
+#     @epiv.setter
+#     def epiv(self, value: float) -> None:
+#         """
+#         Sets the pivot energy for all source models in the sum.
+
+#         Args:
+#             value: The pivot energy (in TeV).
+#         """
+#         for item in self._elements:
+#             item.m_sed.epiv = value
+
+#     @property
+#     def unit(self) -> float:
+#         return [item.m_sed.unit for item in self._elements]
+#     @unit.setter
+#     def unit(self, value: float) -> None:
+#         """
+#         Sets the unit for all source models in the sum.
+
+#         Args:
+#             value: The unit scaling factor.
+#         """
+#         for item in self._elements:
+#             item.m_sed.unit = value
+
+
+    
 
 # Module-level docstring (alternative location)
 # __doc__ = """

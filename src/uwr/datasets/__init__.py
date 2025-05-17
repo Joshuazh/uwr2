@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 # Consider making this configurable, e.g., via environment variable or function argument
 DEFAULT_DATASET_LIB_DIRS = [
     # Point to the top-level 'data' directory relative to this file's location
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data"))
 ]
 
 # --- Known Dataset Types Mapping ---
@@ -431,7 +431,7 @@ def list_datasets(library_paths: Optional[List[str]] = None) -> Dict[str, str]:
     return DatasetLoader.list_datasets(library_paths)
 
 
-def load_dataset(
+def load(
     identifier: str, library_paths: Optional[List[str]] = None, **kwargs: Any
 ) -> Optional[base_data]:
     """
@@ -457,39 +457,6 @@ def load_dataset(
     return DatasetLoader.load(identifier, library_paths, **kwargs)
 
 
-# --- Compatibility Shim ---
-# Provides backward compatibility with a potentially older API.
-
-
-def load(name_dataset=None, **kw):
-    """
-    Deprecated alias for `load_dataset`.
-
-    This function is kept for backward compatibility. Please use `load_dataset`
-    in new code. It issues a `DeprecationWarning`.
-
-    Args:
-        name_dataset: The identifier (path or name) passed to `load_dataset`.
-        **kw: Additional keyword arguments passed to `load_dataset`.
-
-    Returns:
-        The result of calling `load_dataset`.
-    """
-    # Issue a warning that this function is deprecated
-    # warnings.warn(
-    #     "'load' function is deprecated and will be removed in a future version. "
-    #     "Use 'load_dataset' instead.",
-    #     DeprecationWarning,
-    #     stacklevel=2,  # Point the warning to the caller of load()
-    # )
-    # Basic check for the required argument
-    if name_dataset is None:
-        logger.error("Identifier ('name_dataset') must be provided to the deprecated 'load' function.")
-        return None
-    # Call the new function with the provided arguments
-    return load_dataset(identifier=name_dataset, **kw)
-
-
 # --- __all__ definition ---
 # Explicitly defines the public API of the uwr.datasets package when using
 # 'from uwr.datasets import *'. It helps control the namespace and documents
@@ -502,7 +469,6 @@ __all__ = [
     "data_hu",
     # Public API functions
     "list_datasets",
-    "load_dataset",
     # Deprecated function (kept for compatibility)
     "load",
 ]

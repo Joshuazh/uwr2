@@ -52,12 +52,14 @@ h3d_bk=data_wcda.hnd_bk.cpu()
 print(h3d_on.shape)
 print(h3d_bk.shape)
 
-plt.figure()
-uwr.vis.plot_space(anp.sum(h3d_on,axis=0),edge_ra[0],edge_ra[-1],edge_dec[0],edge_dec[-1])
-print("this ")
+extent=edge_ra[0],edge_ra[-1],edge_dec[0],edge_dec[-1]
 
 plt.figure()
-uwr.vis.plot_space(anp.sum(h3d_bk,axis=0),edge_ra[0],edge_ra[-1],edge_dec[0],edge_dec[-1])
+uwr.visualizer.vis.plot_space(anp.sum(h3d_on,axis=0),extent=extent)
+
+
+plt.figure()
+uwr.visualizer.vis.plot_space(anp.sum(h3d_bk,axis=0),extent=extent)
 
 # %% [markdown]
 # #### the same for km2a data

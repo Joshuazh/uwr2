@@ -9,7 +9,7 @@ The module consists of two main components:
 2. High-level visualization handlers in _draw.py for creating publication-quality plots
 """
 
-from ._vis import vis, points, powerlaw, powerecut, logparabola, plot
+from ._vis import vis, points, powerlaw, powerecut, logparabola, log10parabola,plot
 from ._draw import OutputVisualizer
 
 __all__ = [
@@ -18,6 +18,7 @@ __all__ = [
     'powerlaw',
     'powerecut',
     'logparabola',
+    "log10parabola",
     'plot',
     'OutputVisualizer'
 ]

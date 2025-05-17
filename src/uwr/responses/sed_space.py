@@ -521,8 +521,9 @@ class sed_space(base):
             else:
                 temp=anp.nonzero(h1d)[0]
             index0,index1=temp[0],temp[-1]+1
-            v=anp.array([edges_log10tev[index0],edges_log10tev[index1]],like=ras)
-            v=v.reshape(shape_temp)
+            log10tevmin=edges_log10tev[index0].item()
+            log10tevmax=edges_log10tev[index1].item()
+            v=anp.array([log10tevmin,log10tevmax],like=ras)
             list_edges_log10tev.append(v)
             list_ksed.append(int((index1-index0)*self.ksed))
 
@@ -737,7 +738,7 @@ class sed_space(base):
         edge_theta=edge_theta[indexes[0]:indexes[-1]+2]
         h3d=h3d[:,:,indexes[0]:indexes[-1]+1]
         
-        if self.data._detector=="wcda":    
+        if self.data._detector=="wcda": 
             ra0,dec0=self.model.get_center()
             if ra0 is None:
                 ra0,dec0=self.data.get_center()

@@ -291,10 +291,6 @@ class data_hu(_core.base_data_binned):
         self._is_selected: bool = False  # Has data matching current selectors been loaded?
         self._is_include_changed: bool = True  # Have selectors changed since last load? Start True.
 
-        # --- Backend Attributes (set by to_backend) ---
-        self._backend: Optional[str] = None
-        self._device: Optional[Any] = None
-
         # Load essential configuration on initialization
         self._load_config()
 
@@ -358,12 +354,14 @@ class data_hu(_core.base_data_binned):
                     logger.debug("Detected WCDA detector configuration.")
                 elif "header" in fin: # KM2A detector specific header info
                     self._detector = "km2a"
-                    # Calculate transit time in seconds (adjusting for sidereal day)
-                    # header value seems to be observation duration in days? Check format.
-                    obs_duration_days = float(fin["header"].values()[0])
-                    sidereal_day_sec = 86400 - 236 # Approx seconds in a sidereal day
-                    solar_day_sec = 86400
-                    self._detector_transit = obs_duration_days * solar_day_sec * (solar_day_sec / sidereal_day_sec) # Check this formula's origin/correctness
+                    self._detector_transit=float(fin["header"].values()[0])*86400/(86400-236)
+
+                    # # Calculate transit time in seconds (adjusting for sidereal day)
+                    # # header value seems to be observation duration in days? Check format.
+                    # obs_duration_days = float(fin["header"].values()[0])
+                    # sidereal_day_sec = 86400 - 236 # Approx seconds in a sidereal day
+                    # solar_day_sec = 86400
+                    # self._detector_transit = obs_duration_days * solar_day_sec * (solar_day_sec / sidereal_day_sec) # Check this formula's origin/correctness
                     logger.debug("Detected KM2A detector configuration.")
                 else:
                     self._detector = None # Unknown detector type
@@ -563,14 +561,14 @@ class data_hu(_core.base_data_binned):
                 logger.error(f"Error converting data to torch backend: {e}")
                 raise
         else: # Default to numpy or specified autoray backend
-            # Use autoray's asanyarray to handle numpy or other potential backends
-            self._hnd_valid = anp.asanyarray(hnd_valid_np, like=self._backend)
-            self._hnd_on = anp.asanyarray(hnd_on_np, like=self._backend)
-            self._hnd_bk = anp.asanyarray(hnd_bk_np, like=self._backend)
+            # Use autoray's asarray to handle numpy or other potential backends
+            self._hnd_valid = anp.asarray(hnd_valid_np, like=self._backend)
+            self._hnd_on = anp.asarray(hnd_on_np, like=self._backend)
+            self._hnd_bk = anp.asarray(hnd_bk_np, like=self._backend)
             alpha_bk = float(self._config.get("alpha_bk", 0.0))
             self._hnd_bk_err2 = alpha_bk * self._hnd_bk
             # Convert bin indices
-            self._ibins = [anp.asanyarray(item, like=self._backend) for item in ibins]
+            self._ibins = [anp.asarray(item, like=self._backend) for item in ibins]
 
         # --- Final Compression and State Update ---
         # Apply compression based on the final validity mask
@@ -869,8 +867,8 @@ class data_hu(_core.base_data_binned):
 
         # Apply spatial compression to data arrays
         # Indexing might require conversion for some backends (e.g., torch needs LongTensor)
-        valid_ra_indices_t = anp.asanyarray(valid_ra_indices, dtype=int, like=self._backend, device=self._device)
-        valid_dec_indices_t = anp.asanyarray(valid_dec_indices, dtype=int, like=self._backend, device=self._device)
+        valid_ra_indices_t = anp.asarray(valid_ra_indices, dtype=int, like=self._backend, device=self._device)
+        valid_dec_indices_t = anp.asarray(valid_dec_indices, dtype=int, like=self._backend, device=self._device)
 
         # Use advanced indexing (might be slow for large arrays)
         # Slice along RA first, then Dec
@@ -905,7 +903,7 @@ class data_hu(_core.base_data_binned):
             return self
 
         # Apply energy compression
-        valid_erg_indices_t = anp.asanyarray(valid_erg_indices, dtype=int, like=self._backend, device=self._device)
+        valid_erg_indices_t = anp.asarray(valid_erg_indices, dtype=int, like=self._backend, device=self._device)
         self._hnd_on = self._hnd_on[valid_erg_indices_t, :, :]
         self._hnd_bk = self._hnd_bk[valid_erg_indices_t, :, :]
         self._hnd_bk_err2 = self._hnd_bk_err2[valid_erg_indices_t, :, :]
@@ -981,6 +979,7 @@ class data_hu(_core.base_data_binned):
             # Ensure it's a list if not None
             iergest = list(iergest)
 
+        assert len(set(iergest)) == len(iergest), "Duplicate energy bin indices found in iergest."
         # Check if the selection actually changed
         if self._selectors["iergest_sel"] != iergest:
             self._selectors["iergest_sel"] = iergest
@@ -1046,16 +1045,16 @@ class data_hu(_core.base_data_binned):
 
         # Convert arrays if they exist
         if self._hnd_on is not None:
-            self._hnd_on = anp.asanyarray(self._hnd_on, like=backend, device=device)
+            self._hnd_on = anp.asarray(self._hnd_on, like=backend, device=device)
         if self._hnd_bk is not None:
-            self._hnd_bk = anp.asanyarray(self._hnd_bk, like=backend, device=device)
+            self._hnd_bk = anp.asarray(self._hnd_bk, like=backend, device=device)
         if self._hnd_bk_err2 is not None:
-            self._hnd_bk_err2 = anp.asanyarray(self._hnd_bk_err2, like=backend, device=device)
+            self._hnd_bk_err2 = anp.asarray(self._hnd_bk_err2, like=backend, device=device)
         if self._hnd_valid is not None and self._hnd_valid is not ...:
-            self._hnd_valid = anp.asanyarray(self._hnd_valid, like=backend, device=device, dtype=bool) # Ensure boolean type
+            self._hnd_valid = anp.asarray(self._hnd_valid, like=backend, device=device, dtype=bool) # Ensure boolean type
         if self._ibins is not None:
             # Ensure indices are integer type (e.g., int64) for compatibility
-            self._ibins = [anp.asanyarray(item, like=backend, device=device, dtype=int) for item in self._ibins]
+            self._ibins = [anp.asarray(item, like=backend, device=device, dtype=int) for item in self._ibins]
 
         return self
 
@@ -1079,3 +1078,10 @@ class data_hu(_core.base_data_binned):
     #     # energy, RA, Dec and potentially return a new data_hu object
     #     # or selected data arrays.
     #     raise NotImplementedError("__getitem__ is not yet implemented for data_hu")
+
+    def __getitem__(self, indexes):
+        self._compress()
+        return super().__getitem__(indexes) 
+
+    def get_center(self):
+        return self.center_ra.mean().item(),self.center_dec.mean().item()

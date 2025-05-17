@@ -16,32 +16,42 @@
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "f0_crab",
-                                    "value": 8.233612916722088,
-                                    "error": 0.08098800251099814,
-                                    "low": 0.0,
-                                    "up": Infinity
+                                    "value": 4.528104284981429e-07,
+                                    "error": null,
+                                    "low": 0,
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "alpha_crab",
-                                    "value": 2.908222760438924,
-                                    "error": 0.006920992055708448,
+                                    "value": -1.717021778113212,
+                                    "error": null,
                                     "low": -Infinity,
-                                    "up": Infinity
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "beta_crab",
-                                    "value": 0.08983571734195975,
-                                    "error": 0.0040170785417226185,
-                                    "low": -1.0,
-                                    "up": 1.0
+                                    "value": 0.9999999997420194,
+                                    "error": null,
+                                    "low": -1,
+                                    "up": 1,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 }
-                            ]
+                            ],
+                            "kw": {}
                         },
                         "_kw": {
                             "unit": 1e-14,
-                            "epiv": 10
+                            "epiv": 10.0
                         }
                     },
                     {
@@ -53,28 +63,38 @@
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "ra0_crab",
-                                    "value": 83.62235802157517,
-                                    "error": 0.0016065439916701507,
-                                    "low": 80.0,
-                                    "up": 86.0
+                                    "value": 83.62701940046209,
+                                    "error": null,
+                                    "low": 80,
+                                    "up": 86,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "dec0_crab",
-                                    "value": 22.01179038785751,
-                                    "error": 0.0014982537240904037,
-                                    "low": 20.0,
-                                    "up": 24.0
+                                    "value": 22.018523518034122,
+                                    "error": null,
+                                    "low": 20,
+                                    "up": 24,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "sigma_crab",
-                                    "value": 0.07521754055577935,
-                                    "error": 0.001165026828544303,
+                                    "value": -1.1368911067310487e-05,
+                                    "error": null,
                                     "low": -Infinity,
-                                    "up": Infinity
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 }
-                            ]
+                            ],
+                            "kw": {}
                         },
                         "_kw": {}
                     }
@@ -93,32 +113,42 @@
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "f0",
-                                    "value": 2.324916817955864,
-                                    "error": 0.22637514180473106,
-                                    "low": 0.0,
-                                    "up": Infinity
+                                    "value": 2342.2297763655374,
+                                    "error": null,
+                                    "low": 0,
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "alpha",
-                                    "value": 1.5628159121437857,
-                                    "error": 0.1482644400866675,
-                                    "low": 1.0,
-                                    "up": 5.0
+                                    "value": 1.0000000042283146,
+                                    "error": null,
+                                    "low": 1,
+                                    "up": 5,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "ecut",
-                                    "value": 30.805786690543187,
-                                    "error": 4.0747414804883455,
+                                    "value": 0.79314263851232,
+                                    "error": null,
                                     "low": 0.1,
-                                    "up": Infinity
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 }
-                            ]
+                            ],
+                            "kw": {}
                         },
                         "_kw": {
                             "unit": 1e-14,
-                            "epiv": 10
+                            "epiv": 10.0
                         }
                     },
                     {
@@ -130,28 +160,38 @@
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "ra0",
-                                    "value": 85.72998983226216,
-                                    "error": 0.06584430286050491,
-                                    "low": -180.0,
-                                    "up": 360.0
+                                    "value": 83.62495360273718,
+                                    "error": null,
+                                    "low": -180,
+                                    "up": 360,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "dec0",
-                                    "value": 23.22300338599088,
-                                    "error": 0.05597634515395811,
-                                    "low": -40.0,
-                                    "up": 90.0
+                                    "value": 22.009269028827994,
+                                    "error": null,
+                                    "low": -40,
+                                    "up": 90,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 },
                                 {
                                     "__class__.__name__": "variable",
                                     "name": "sigma",
-                                    "value": 0.9271124787410768,
-                                    "error": 0.04699436676764834,
-                                    "low": -10.0,
-                                    "up": 10.0
+                                    "value": -6.861657924249302e-06,
+                                    "error": null,
+                                    "low": -10,
+                                    "up": 10,
+                                    "kw": {
+                                        "fixed": false
+                                    }
                                 }
-                            ]
+                            ],
+                            "kw": {}
                         },
                         "_kw": {}
                     }

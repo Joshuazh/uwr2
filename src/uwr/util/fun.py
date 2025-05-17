@@ -65,9 +65,7 @@ class fun_hnd(object):
                 )
                 index_max = anp.max(edge_).item()
                 if backend == "torch":
-                    if not HAS_TORCH:
-                        raise ImportError("torch is not available. Please install with: pip install uwr[accelerated]")
-
+                    import torch 
                     ibin = torch.full(
                         size=(index_max + 1,),
                         fill_value=-10000,

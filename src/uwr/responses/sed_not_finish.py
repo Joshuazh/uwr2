@@ -154,18 +154,14 @@ class sed(base):
             ms = [self.model]
 
         if self.data._backend == "torch":
-            if not HAS_TORCH:
-                raise ImportError("torch is required for this functionality")
-
+            import torch 
             result = torch.zeros(size=self._resp_result_shape, device=self.data._device)
         else:
             result = anp.zeros(shape=self._resp_result_shape, like=ras)
 
         for m in ms:
             if self.data._backend == "torch":
-                if not HAS_TORCH:
-                    raise ImportError("torch is required for this functionality")
-
+                import torch 
                 result_sed = torch.empty(
                     size=self._resp_result_iergest_shape, device=self.data._device
                 )

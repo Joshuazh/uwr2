@@ -606,7 +606,7 @@ class curve(object):
         if not is_ax:
             ax=plt.gca()
             ax.set_xscale("log")
-            ax.set_yscale("log")
+            #ax.set_yscale("log")
             ax.grid(ls="--",axis="both",which="both")
 
             if tev_power ==2:
@@ -665,7 +665,6 @@ class curve_div(curve):
         self.elements=copy.deepcopy([sed1,sed2])
         self.name=f"{sed1.name}/{sed2.name}"
 
-
     def get_ys(self,xs):
         return self.elements[0].get_ys(xs)/self.elements[1].get_ys(xs)
 
@@ -687,7 +686,7 @@ class curve_div(curve):
 
 class curve_const(curve):
     def __init__(self,c):
-        if isinstance(c,models.base_variable):
+        if isinstance(c,models.base_variable.variable_base):
             self.c=c()
             self.err=c.error
             self.name=self.c.name

@@ -405,19 +405,19 @@ class cost_sum(cost_base):
 
         # Handle parameters and calculate sum based on the backend
         if self.cs[0].r.data._backend == "torch":
-            try:
-                _paras = torch.tensor(
-                    paras, requires_grad=False, device=self.cs[0].r.data.device
-                )
-                # Iterate through sub-costs, extract parameters, calculate cost, and sum
-                for i, c in enumerate(self.cs):
-                    item_paras = _paras[self.index_parameters[i]]
-                    c.r.model.parameters = item_paras
-                    total_cost = total_cost + c.chi2() # Summing tensor costs
-                total_cost = total_cost.item() # Convert final sum to Python float
-            except ImportError:
-                logger.error("PyTorch backend selected but torch is not installed for cost_sum.")
-                return np.inf
+        
+            _paras = torch.tensor(
+                paras, requires_grad=False, device=self.cs[0].r.data.device
+            )
+            # Iterate through sub-costs, extract parameters, calculate cost, and sum
+            for i, c in enumerate(self.cs):
+                item_paras = _paras[self.index_parameters[i]]
+                c.r.model.parameters = item_paras
+            
+                total_cost = total_cost + c.chi2() # Summing tensor costs
+            
+            total_cost = total_cost.item() # Convert final sum to Python float
+            
         else:
             _paras = anp.asanyarray(paras)
             # Iterate and sum costs using NumPy/autoray
@@ -694,22 +694,18 @@ class cost_likelihood(cost):
 
         # Calculate the log-likelihood term: sum(on * log(exp) - exp)
         if self.r.data._backend == "torch":
-            try:
-                # Use torch.xlogy for safe 0 * log(exp) calculation
-                logl_term = (torch.xlogy(self.ons, exps) - exps).sum()
-            except ImportError:
-                 logger.error("PyTorch backend selected but torch is not installed for likelihood calculation.")
-                 return np.inf
+            # Use torch.xlogy for safe 0 * log(exp) calculation
+            logl_term = (torch.xlogy(self.ons, exps) - exps).sum()
         else:
             # Use scipy.special.xlogy for NumPy backend
             logl_term = (scipy.special.xlogy(self.ons, exps) - exps).sum()
 
         # Combine with the pre-calculated offset
         logl = logl_term + self.offset
-
+        return -2*logl 
         # Return -2 * logL
         # Handle potential NaNs if logl calculation failed
-        return -2 * logl if not anp.isnan(logl) else np.inf
+        #return -2 * logl if not anp.isnan(logl) else np.inf
 
 
 class fitter_base(object):
@@ -782,8 +778,6 @@ class fitter(fitter_base):
 
         m = Minuit(c, value_init,name=names)
 
-        
-
         for name in names:
             var = vas[name] # Get the variable object by name
             # Set initial step size/error
@@ -798,19 +792,12 @@ class fitter(fitter_base):
             fixed = var.kw.get("fixed", False)
             m.fixed[name] = fixed
 
-        # Set Minuit's error definition level (1.0 for chi-squared/likelihood)
-        m.errordef = Minuit.LEAST_SQUARES if isinstance(c, cost_chi2) else Minuit.LIKELIHOOD # 1.0 for chi2, 0.5 for -2lnL
 
         # Configure Minuit behavior (e.g., handling NaNs)
         # Throwing NaN helps in debugging issues within the cost function
         m.throw_nan = True # Recommended setting
         if logger.isEnabledFor(logging.DEBUG):
             m.print_level = 1 # Print more info during fit if debugging
-
-        # Set gradient function if available from the cost object
-        if hasattr(c, 'grad') and c.grad is not None:
-            m.gradient = c.grad
-            logger.debug("Gradient function assigned to Minuit object.")
 
         return m
 
@@ -933,11 +920,7 @@ class fitter(fitter_base):
             for name in common_params:
                 # Update model variable value from optimizer result
                 vas[name].value = m.values[name]
-                # Update model variable error from optimizer result
-                if name in m.errors: # Check if error exists in Minuit object
-                    vas[name].error = m.errors[name]
-                else:
-                    vas[name].error = None # Or handle as appropriate if error is missing
+                vas[name].error = m.errors[name]
                 # Optionally update fixed status if needed, though usually not transferred back
                 # vas[name].kw['fixed'] = m.fixed[name]
             logger.debug(f"Transferred states for {len(common_params)} parameters from optimizer to model.")
