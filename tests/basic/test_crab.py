@@ -45,11 +45,11 @@ data_wcda
 
 # %%
 
-edge_ra=data_wcda.edge_ra.cpu()
-edge_dec=data_wcda.edge_dec.cpu()
+edge_ra=data_wcda.edge_ra
+edge_dec=data_wcda.edge_dec
 
-h3d_on=data_wcda.hnd_on.cpu()
-h3d_bk=data_wcda.hnd_bk.cpu()
+h3d_on=data_wcda.hnd_on
+h3d_bk=data_wcda.hnd_bk
 print(h3d_on.shape)
 print(h3d_bk.shape)
 
@@ -200,7 +200,7 @@ sed_science.plot_band(tev_min=tev_min,tev_max=tev_max,tev_power=tev_power)
 
 ps_crab_wcda.plot(tev_power=tev_power)
 ps_crab_km2a.plot(tev_power=tev_power)
-
+plt.semilogy()
 plt.legend()
 plt.savefig(outdir+"/sed_crab.png")
 

@@ -195,6 +195,25 @@ class _base_model(json.JSONDecodeError):
         """Returns a string representation of the model, including its name and variables."""
         return f"<{self.name} ({repr(self._vas)})>"
 
+    def _repr_html_(self) -> str:
+        """Returns an HTML representation of the model for Jupyter notebooks."""
+        params_html = "".join(
+            f"""<li style="color: #3498db;">
+                    <strong style="color: #2c3e50;">{name}:</strong>
+                    <span style="color: #e74c3c;">{self._vas[name].value:.4g}</span>
+                    <span style="color: #95a5a6;"></span>
+                </li>"""
+            for name in self._vas.get_names()
+        )
+        return f"""
+        <div style="border: 1px solid #ddd; padding: 10px; border-radius: 5px; background-color: #f9f9f9; margin-bottom: 10px;">
+            <h4 style="color: #2980b9; margin-top: 0;">{self.name} (<code style="color: #c0392b; background-color: #ecf0f1; padding: 2px 4px; border-radius: 3px;">{self.__class__.__name__}</code>)</h4>
+            <ul style="list-style-type: none; padding-left: 0;">
+                {params_html}
+            </ul>
+        </div>
+        """
+
 
 class base_model(_base_model):
     """
@@ -899,6 +918,27 @@ class model_expr(base_model):
         obj.name = instance_name # Set the name on the reconstructed expression
         return obj
 
+    def _repr_html_(self) -> str:
+        """Returns an HTML representation of the composite model for Jupyter notebooks."""
+        elements_html = ""
+        for ele in self._elements:
+            if hasattr(ele, '_repr_html_'):
+                elements_html += f"<li>{ele._repr_html_()}</li>"
+            else:
+                elements_html += f"<li>{repr(ele)}</li>"
+
+        return f"""
+        <div style="border: 1px solid #ddd; padding: 10px; border-radius: 5px; background-color: #f9f9f9; margin-bottom: 10px;">
+            <h4 style="color: #2980b9; margin-top: 0;">{self.name} (<code style="color: #c0392b; background-color: #ecf0f1; padding: 2px 4px; border-radius: 3px;">{self.__class__.__name__}</code>)</h4>
+            <details>
+                <summary style="cursor: pointer; color: #3498db; font-weight: bold;">Elements ({len(self._elements)})</summary>
+                <ul style="list-style-type: none; padding-left: 20px; border-left: 1px dashed #ccc; margin-top: 5px;">
+                    {elements_html}
+                </ul>
+            </details>
+        </div>
+        """
+
 
 class energy_density(base_model):
     """
@@ -951,7 +991,7 @@ class model_sum(model_expr):
 
     def __setattr__(self, __name: str, __value: Any) -> None:
         """Overrides __setattr__ to warn if 'epiv' is set directly on the sum."""
-        if __name == "epiv":
+        if (__name == "epiv"):
             # epiv is usually specific to SED models, setting it on the sum might be ambiguous
             logger.warning("Setting 'epiv' directly on model_sum is not bypassed to its elements. Set it on individual SED elements instead.")
         # Call the parent class's __setattr__ to handle propagation or normal setting

@@ -162,7 +162,7 @@ class sed_space(base):
         """
         self._ini_fit()
 
-        iergests = self.data.iergests
+        #iergests = self.data.iergests
         ras = self.data.center_ra
         decs = self.data.center_dec
 
@@ -171,38 +171,44 @@ class sed_space(base):
         else:
             ms = [self.model]
 
-        shape_sed = iergests.shape
-        shape_obs = iergests.shape + ras.shape + decs.shape
+        #shape_sed = iergests.shape
+        #shape_obs = iergests.shape + ras.shape + decs.shape
 
         result = 0
 
         for m in ms:
-            # Energy dimension integration
-            if self.data._backend == "torch":
-                result_sed = torch.empty(size=shape_sed, device=self.data._device)
-            else:
-                result_sed = anp.empty(shape_sed, like=self.data._backend)
 
-            for i in range(len(iergests)):
-                fun_integrate = functools.partial(
-                    self._fun_integrate_along_log10tev, m.m_sed.flux, iergests[i]
-                )
-                edges_log10tev = self._resp_list_edges_log10tev[i]
-                shape_temp = (1,) * len(shape_obs) + edges_log10tev.shape
-                edges_log10tev = edges_log10tev.reshape(shape_temp)
-                ksed = self._resp_list_ksed[i]
-                result_sed[i] = util.integrate.integrator.integrate(
-                    fun_integrate, edges_log10tev, ks=[ksed]
-                )
+            # Energy dimension integration
+            result_sed=self.sed_response(m.m_sed)
+
+            # if self.data._backend == "torch":
+            #     result_sed = torch.empty(size=shape_sed, device=self.data._device)
+            # else:
+            #     result_sed = anp.empty(shape_sed, like=self.data._backend)
+
+            
+            # for i in range(len(iergests)):
+            #     fun_integrate = functools.partial(
+            #         self._fun_integrate_along_log10tev, m.m_sed.flux, iergests[i]
+            #     )
+            #     edges_log10tev = self._resp_list_edges_log10tev[i]
+            #     shape_temp = (1,) * len(shape_obs) + edges_log10tev.shape
+            #     edges_log10tev = edges_log10tev.reshape(shape_temp)
+            #     ksed = self._resp_list_ksed[i]
+            #     result_sed[i] = util.integrate.integrator.integrate(
+            #         fun_integrate, edges_log10tev, ks=[ksed]
+            #     )
+            
 
             # Spatial dimension integration
             if not self.enable_psf:
                 result_space = m.m_space.flux(ras[:, None], decs[None, :])
             else:
-                if self.force_numeric:
-                    result_space = self._space_convolve_numeric(m.m_space)
-                else:
-                    result_space = self.space_convolve(m.m_space)
+                result_space = self.space_convolve(m.m_space)
+                # if self.force_numeric:
+                #     result_space = self._space_convolve_numeric(m.m_space)
+                # else:
+                #     result_space = self.space_convolve(m.m_space)
 
             # Combine energy and spatial responses
             result += result_sed[:, None, None] * result_space
@@ -445,7 +451,7 @@ class sed_space(base):
 
                 return out
 
-        name = m_space.name + str(id(m_space))
+        name ="space_convolve_"+ m_space.name + str(id(m_space))
 
         # Check backend and gradients
         requires_grad = False
@@ -467,17 +473,78 @@ class sed_space(base):
                 logger.debug(f"use cached result {name} for {m_space}")
                 return self._cache[name]["value"]
 
+
         # Perform the actual convolution
-        if isinstance(m_space, self.special_convolve_model):
-            out = self._space_special_convolve(m_space)
-        else:
+        if self.force_numeric:
             out = self._space_convolve_numeric(m_space)
+        else:
+            if isinstance(m_space, self.special_convolve_model):
+                out = self._space_special_convolve(m_space)
+            else:
+                out = self._space_convolve_numeric(m_space)
 
         # Cache the result
         input = m_space._vas.get_input()
         self._cache[name] = {"value": out, "input": input}
 
         return out
+
+
+    def sed_response(self,m_sed):
+        """Calculate the SED response for a given model.
+        This method integrates the SED model over the energy bins and caches the result.
+        Args:
+            m_sed: The SED model to calculate the response for.
+        Returns:
+            The integrated SED response array with shape matching the energy bins.
+        """
+
+        name= "sed_response_"+m_sed.name + str(id(m_sed))
+
+        requires_grad = False
+        if self.data._backend == "torch":
+            vs = m_sed._vas.get_input()
+            if len(vs) > 0:
+                requires_grad = getattr(vs[0], "requires_grad", False)
+
+        if not requires_grad and name in self._cache:
+            vs=m_sed._vas.get_input()
+            if all(
+                item1 == item2 for item1, item2 in zip(vs, self._cache[name]["input"])
+            ):
+                logger.debug(f"use cached result {name} for {m_sed}")
+                return self._cache[name]["value"]
+
+        
+        iergests=self.data.iergests 
+        shape_sed = iergests.shape
+        # Energy dimension integration
+        if self.data._backend == "torch":
+            result_sed = torch.empty(size=shape_sed, device=self.data._device)
+        else:
+            result_sed = anp.empty(shape_sed, like=self.data._backend)
+
+        for i in range(len(iergests)):
+            fun_integrate = functools.partial(
+                self._fun_integrate_along_log10tev, m_sed.flux, iergests[i]
+            )
+            edges_log10tev = self._resp_list_edges_log10tev[i]
+            #shape_temp = (1,) * len(shape_obs) + edges_log10tev.shape
+            #edges_log10tev = edges_log10tev.reshape(shape_temp)
+            ksed = self._resp_list_ksed[i]
+            result_sed[i] = util.integrate.integrator.integrate(
+                fun_integrate, edges_log10tev, ks=[ksed]
+            )
+
+        self._cache[name] = {
+            "value": result_sed,
+            "input": m_sed._vas.get_input(),
+        }
+        return result_sed
+        
+
+
+
 
     def _ini_fit(self):        
         if hasattr(self,"_is_ini_fit") and self._is_ini_fit:

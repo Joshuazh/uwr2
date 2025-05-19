@@ -854,6 +854,8 @@ class dust(template_special):
     # _load, _load_hist, flux are inherited
 
 
+
+
 class dust_local(dust):
     """
     A dust template model where emission within a specified radius around a

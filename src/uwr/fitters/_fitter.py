@@ -921,6 +921,10 @@ class fitter(fitter_base):
                 # Update model variable value from optimizer result
                 vas[name].value = m.values[name]
                 vas[name].error = m.errors[name]
+                m.limits[name] = (
+                    float(vas[name].low) if vas[name].low is not None else None,
+                    float(vas[name].up) if vas[name].up is not None else None,
+                )
                 # Optionally update fixed status if needed, though usually not transferred back
                 # vas[name].kw['fixed'] = m.fixed[name]
             logger.debug(f"Transferred states for {len(common_params)} parameters from optimizer to model.")
