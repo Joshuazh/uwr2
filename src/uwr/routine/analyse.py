@@ -26,9 +26,10 @@ from rich.progress import (
     TimeRemainingColumn
 )
 from . import config_hu  # Module containing analysis task implementations
+from ..util import setup_logger
 
 # Initialize module-level logger and console
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 console = Console()
 
 def analyse(model, datas, tasks_to_run, outdir):

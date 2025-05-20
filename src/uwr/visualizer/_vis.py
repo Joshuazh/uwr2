@@ -31,7 +31,7 @@ from .. import util
 from ..util import roottool
 from ..routine import fit_routine
 
-# Explicitly import model_sum and sed_space from their source file
+# Explicitmly import model_sum and sed_space from their source file
 from ..models import model_sum,sed_space
 
 
@@ -40,6 +40,8 @@ import logging
 from matplotlib.patches import Ellipse
 
 logger=logging.getLogger(__name__)
+# Prevent log messages from propagating to the root logger to avoid duplicate logs
+logger.propagate = False
 
 class vis(object):
     """
@@ -94,207 +96,23 @@ class vis(object):
         tevs,fs,fs_err=tool()
         return points(name=model.name+"_"+data.name,tevs=tevs,fs=fs,fs_err=fs_err)
     
-    @staticmethod
-    def plot_space(h2d, extent, h2d_valid=None, library="matplotlib", **kw):
-        '''
-        Plot a 2D spatial distribution map.
-        
-        Args:
-            h2d: 2D array representing the spatial distribution
-            extent: tuple (ramin, ramax, decmin, decmax) defining the coordinate boundaries
-            h2d_valid: Optional boolean mask indicating valid pixels in h2d
-            library: Plotting library to use, either "matplotlib" or "ROOT"
-            **kw: Additional keyword arguments for plotting
-            
-        Returns:
-            The matplotlib axes or ROOT pad object containing the plot
-            
-        Note:
-            For matplotlib, uses cartopy for proper celestial coordinate projection
-        '''
-        ramin, ramax, decmin, decmax = extent # Unpack extent
-        '''
-        library: "matplotlib"|"ROOT"
-        '''
-
-        import cartopy.crs as ccrs
-        
-        name=kw.pop("name","")
-        ax=kw.pop("ax",None)
-
-        h2d=autoray.to_numpy(h2d).astype(np.float64)
-        assert len(h2d.shape)==2, f"h2d must be 2D array, but got {h2d.shape}"
-        if h2d_valid is not None:
-            h2d_valid=autoray.to_numpy(h2d_valid)
-            h2d=np.ma.array(h2d,mask=~h2d_valid)
-
-        ramax=autoray.to_numpy(ramax).astype(np.float64)
-        ramin=autoray.to_numpy(ramin).astype(np.float64)
-        decmax=autoray.to_numpy(decmax).astype(np.float64)
-        decmin=autoray.to_numpy(decmin).astype(np.float64)
-
-        
-        if library not in ["matplotlib","ROOT"]:
-            logger.error(f"library {library} is unsupported, assumed to be matplotlib")
-            library="matplotlib"
-
-        if library=="matplotlib":  
-            class tick(matplotlib.ticker.Formatter ):
-                def __call__(self,x,pos=None):
-                    if x<0:
-                        x+=360
-                    return rf"${x:.1f} \degree $"
-            
-            def format_ra(ra):
-                if ra>=np.pi:
-                    ra=ra-2*np.pi
-                elif ra<=-np.pi:
-                    ra=ra+2*np.pi
-
-                return ra 
-            
-            ra0=(ramax+ramin)/2
-            dec0=(decmax+decmin)/2
-
-            xmin,xmax,ymin,ymax=ramin,ramax,decmin,decmax 
-
-
-            
-            if ymin*ymax<0:
-                ymin_plot,ymax_plot=ymin,ymax
-            else:
-                dra=abs(xmax-xmin)
-
-                ymore=(dra/2)*max(math.cos(ymin),math.cos(ymax))*(1/np.sin(dra/2)-1/np.tan(dra/2))+np.deg2rad(0.1)
-                if ymin>0:
-                    ymin_plot=ymin-ymore
-                    ymax_plot=ymax 
-                else:
-                    ymin_plot=ymin 
-                    ymax_plot=ymax+ymore
-
-
-            if ax is None:        
-                plt.clf()
-                ax = plt.axes(projection=ccrs.AzimuthalEquidistant(central_longitude=np.rad2deg(format_ra(ra0)),central_latitude=np.rad2deg(dec0)))
-
-            ax.set_extent([np.rad2deg(format_ra(xmin)),np.rad2deg(format_ra(xmax)),np.rad2deg(ymin_plot),np.rad2deg(ymax_plot)],crs=ccrs.PlateCarree())
-            pic=ax.imshow(h2d.T,extent=[np.rad2deg(format_ra(xmin)),np.rad2deg(format_ra(xmax)),np.rad2deg(ymin),np.rad2deg(ymax)],origin='lower',transform=ccrs.PlateCarree(),cmap='jet')
-
-            f=plt.gcf()
-            f.colorbar(pic)
-
-            ax.gridlines(draw_labels=True,xformatter=tick(),yformatter=tick())
-
-            ax.set_title(name, pad=20)
-            return ax
-
-
-
-            # ax.set_extent([np.rad2deg(xmin),np.rad2deg(xmax),np.rad2deg(ymin_plot),np.rad2deg(ymax_plot)],crs=ccrs.PlateCarree())
-            # pic=ax.imshow(h2d.T,extent=[np.rad2deg(xmin),np.rad2deg(xmax),np.rad2deg(ymin),np.rad2deg(ymax)],origin='lower',transform=ccrs.PlateCarree(),cmap='jet')##+++++++
-
-            # f=plt.gcf()
-            # f.colorbar(pic)
-
-            # ax.gridlines(draw_labels=True,xformatter=tick(),yformatter=tick())
-            # ax.set_title(name, pad=20)
-            # return ax 
-       
-        elif library=="ROOT":
-            h2=util.roottool.hist2th2d(h2d,np.linspace(ramin,ramax,h2d.shape[0]+1,endpoint=True),np.linspace(decmin,decmax,h2d.shape[1]+1,endpoint=True))
-            h2.SetStats(0)
-            h2.SetNameTitle(f"h2_{name}",name)
-
-            h2.GetXaxis().SetTitle("ra [deg]")
-            h2.GetYaxis().SetTitle("dec [deg]")
-            h2.Draw("colz")
-            ROOT.gPad.SetGrid(1,1)
-            ROOT.gPad.Draw()
-            return ROOT.gPad
-
-    
-    # @staticmethod
-    # def plot_model_sed(model,data=None,name_f0=None,tev_power=2,line=True,band=True,tev_min=None,tev_max=None,ax=None,library="matplotlib",**kw):
-    #     """Plots the Spectral Energy Distribution (SED) for a given model.
-    #     Optionally overlays data points derived from provided datasets onto the plot.
-    #     Args:
-    #         model: The model object for which to plot the SED.
-    #         datas (list, optional): A list of data objects. If provided,
-    #             points derived from these data using the model will be
-    #             calculated and plotted. Defaults to None.
-    #         tev_power (int, optional): The power of 10 for the energy axis
-    #             (e.g., E^`tev_power` * dN/dE). Defaults to 2.
-    #         line (bool, optional): Whether to plot the SED line. Defaults to True.
-    #         band (bool, optional): Whether to plot the SED uncertainty band.
-    #             Defaults to True.
-    #         tev_min (float, optional): Minimum energy (TeV) for the plot's x-axis.
-    #             If None and `datas` is provided, it's determined from the data points.
-    #             Otherwise, defaults are handled by the underlying plot function.
-    #             Defaults to None.
-    #         tev_max (float, optional): Maximum energy (TeV) for the plot's x-axis.
-    #             If None and `datas` is provided, it's determined from the data points.
-    #             Otherwise, defaults are handled by the underlying plot function.
-    #             Defaults to None.
-    #         ax (matplotlib.axes.Axes, optional): The matplotlib axes object to plot on.
-    #             If None, a new axes object is created. Defaults to None.
-    #         **kw: Additional keyword arguments passed to the plot functions
-    #             (`Points.plot` and `SED.plot`).
-    #     Returns:
-    #         matplotlib.axes.Axes: The matplotlib axes object containing the plot.
-    #     """
-    #     kw_points = kw.copy() # Use a copy for points plot
-    #     kw_points["label"]="" # Remove label from points plot
-        
-    #     point_color = None
-        
-    #     if (data is not None) and (name_f0 is not None):
-    #         if isinstance(model,models.sed_space):
-    #             ps=vis.get_points(model,data=data,name_f0=name_f0)
-    #             ps.name=model.name+"_"+data.name
-    #             # Plot points and capture the returned axes object
-    #             ax = ps.plot(tev_power=tev_power,ax=ax,**kw_points)
-    #             # Get the color of the last line plotted by errorbar
-    #             if ax.get_lines(): # Check if lines exist
-    #                 point_color = ax.get_lines()[-1].get_color()
-    #             else:
-    #                 point_color = None # Fallback if no lines were plotted
-
-    #             if tev_min is None:
-    #                 tev_min=ps.tevs[0]/3
-    #             if tev_max is None:
-    #                 tev_max=ps.tevs[-1]*3
-
-    #         else:
-    #             logger.warning(f"only sed_space is supported for point, but got {model}")
-
-    #     # Prepare kwargs for the SED plot
-    #     kw_sed = kw.copy() # Use a copy for SED plot
-    #     if point_color is not None:
-    #         # If points were plotted, force SED color to match
-    #         kw_sed['color'] = point_color
-
-    #     sed=vis.get_sed(model)
-    #     # Use the potentially modified kwargs for the SED plot
-    #     ax = sed.plot(tev_power=tev_power, line=line, band=band, tev_min=tev_min, tev_max=tev_max, ax=ax, **kw_sed)
-
-    #     return ax
-
 
     @staticmethod
-    def plot_space_marker(*mods):
+    def plot_space_marker(*mods, ax=None,center=None,**kw_plot):
         """
-        Plot spatial markers for model components on the current axes.
+        Plot spatial markers for model components on the current axes or a Cartopy projection axes.
         
         Visualizes the spatial components of models by adding markers and shapes
         to represent their positions and extents.
         
         Args:
             *mods: Variable number of model objects to visualize
-            
+            ax: Optional matplotlib or cartopy axes to plot on
+            center: Optional center coordinates for the plot (ra, dec)
+        
         Returns:
             The matplotlib axes object containing the plot
-            
+        
         Note:
             Supports different spatial model types:
             - point: Plots an X marker at the position
@@ -302,6 +120,7 @@ class vis(object):
             - ellipse: Plots an X marker with an ellipse representing the shape
             - disk: Plots an X marker with a circle representing the disk radius
         """
+        import cartopy.crs as ccrs
         ms=[]
         for item in mods:
             if isinstance(item,models.space.base):
@@ -318,52 +137,68 @@ class vis(object):
                 logger.warning(f"item {item} is not supported")
         if len(ms)==0:
             logger.warning("no model is supported")
-            return plt.gca()
-            
+            if ax is None:
+                import matplotlib.pyplot as plt
+                fig = plt.figure()
+                ax = fig.add_subplot(1, 1, 1)
+            return ax
         
+        if ax is None:
+            if center is None:
+                raise NotImplementedError("center is None, please provide a center")
+            ra0,dec0=center
+            ra0=autoray.to_numpy(ra0)
+            dec0=autoray.to_numpy(dec0)
+
+            from . import vis_util
+            ax=vis_util.create_axes(np.rad2deg(ra0),np.rad2deg(dec0))
+            
+
         for mod in ms:
             if isinstance(mod,models.point):
                 ra,dec=mod.vas.get_output()
                 ra=autoray.to_numpy(ra)
                 dec=autoray.to_numpy(dec)
-                plt.scatter(ra,dec,label=mod.name,marker="X")
+                ax.scatter(ra,dec,label=mod.name,marker="X",transform=ccrs.PlateCarree(), **kw_plot)
             elif isinstance(mod,models.gaus):
                 ra,dec,sigma=mod.vas.get_output()
                 ra,dec,sigma=list(map(autoray.to_numpy,[ra,dec,sigma]))
-                scatter_plot = plt.scatter(ra, dec, label=mod.name, marker="X")
-                # Get the color used by scatter
+                scatter_plot = ax.scatter(ra, dec, label=mod.name, marker="X",transform=ccrs.PlateCarree(), **kw_plot)
                 point_color = scatter_plot.get_facecolor()[0]
-                # Create the circle with the same color (using edgecolor as fill=False)
-                # 画一个圈,以ra,dec为中心。以sigma为半径,用Matplotlib里面的函数。
-                circle = plt.Circle((ra, dec), sigma, fill=False, edgecolor=point_color)
-                plt.gca().add_patch(circle)
+                from matplotlib.patches import Circle
+                # If edgecolor is in kw_plot, it will override the point_color from scatter
+                # If fill is in kw_plot, it will override fill=False
+                current_kw = {'fill': False, 'edgecolor': point_color, 'transform': ccrs.PlateCarree()}
+                current_kw.update(kw_plot)
+                circle = Circle((ra, dec), sigma, **current_kw)
+                ax.add_patch(circle)
             elif isinstance(mod,models.ellipse):
                 ra,dec,sigma1,sigma2,theta=mod.vas.get_output()
                 ra,dec,sigma1,sigma2,theta=list(map(autoray.to_numpy,[ra,dec,sigma1,sigma2,theta]))
-                
-                #用Matplotlib画一个椭圆。
-                scatter_plot = plt.scatter(ra, dec, marker="X",label=mod.name)
-                # Get the color used by scatter
+                scatter_plot = ax.scatter(ra, dec, marker="X",label=mod.name,transform=ccrs.PlateCarree(), **kw_plot)
                 point_color = scatter_plot.get_facecolor()[0]
-                # Create the ellipse with the same color (using edgecolor as fill=False)
-                ellipse = Ellipse((ra, dec), width=2*sigma1, height=2*sigma2, angle=np.rad2deg(theta), fill=False, edgecolor=point_color)
-                plt.gca().add_patch(ellipse)
-
+                from matplotlib.patches import Ellipse
+                # If edgecolor is in kw_plot, it will override the point_color from scatter
+                # If fill is in kw_plot, it will override fill=False
+                current_kw = {'fill': False, 'edgecolor': point_color, 'transform': ccrs.PlateCarree()}
+                current_kw.update(kw_plot)
+                ellipse = Ellipse((ra, dec), width=2*sigma1, height=2*sigma2, angle=np.rad2deg(theta), **current_kw)
+                ax.add_patch(ellipse)
             elif isinstance(mod,models.disk):
                 ra,dec,dr=mod.vas.get_output()
                 ra,dec,dr=list(map(autoray.to_numpy,[ra,dec,dr]))
-                
-                #用Matplotlib画一个圆。
-                scatter_plot = plt.scatter(ra, dec, label=mod.name, marker="X")
-                # Get the color used by scatter
+                scatter_plot = ax.scatter(ra, dec, label=mod.name, marker="X",transform=ccrs.PlateCarree(), **kw_plot)
                 point_color = scatter_plot.get_facecolor()[0]
-                # Create the circle with the same color (using edgecolor as fill=False)
-                circle = plt.Circle((ra, dec), dr, fill=False, edgecolor=point_color)
-                plt.gca().add_patch(circle)
+                from matplotlib.patches import Circle
+                # If edgecolor is in kw_plot, it will override the point_color from scatter
+                # If fill is in kw_plot, it will override fill=False
+                current_kw = {'fill': False, 'edgecolor': point_color, 'transform': ccrs.PlateCarree()}
+                current_kw.update(kw_plot)
+                circle = Circle((ra, dec), dr, **current_kw)
+                ax.add_patch(circle)
             else:
                 logger.warning(f"model {mod} is not supported")
-        
-        return plt.gca()
+        return ax
 
     
 class points_hu(object):

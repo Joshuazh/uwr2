@@ -1,4 +1,3 @@
-
 from typing import List, Optional
 from pathlib import Path
 import os
@@ -11,9 +10,9 @@ import yaml # Added for YAML support
 
 from .. import models
 from . import config_hu
+from ..util import setup_logger
 
-
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__, "logs/routine_io.log")
 
 def load_models_from_paths(infile_paths: List[Path]) -> List: # Added logger type hint
     """

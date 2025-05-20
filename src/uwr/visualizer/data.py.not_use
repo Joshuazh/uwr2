@@ -1,0 +1,53 @@
+from .. import datasets, util 
+
+from . import vis_util
+
+
+
+
+class datavisualizer(object):
+    def __init__(self, data):
+        self.data = data
+
+    
+    def plot_on(self,isegment,radius_smooth:int|str="auto",**kw_plot):
+        if radius_smooth=="auto":
+            radius_smooth=vis_util.get_radius_smooth(self.data)[isegment]
+        
+        h2d=self.data.hnd_on[isegment]
+        if self.data.hnd_valid is not ...:
+            h2d_valid=self.data.hnd_valid[isegment]
+            h2d[~h2d_valid]=0
+            
+        extent=[self.data.edge_ra[0],self.data.edge_ra[-1],self.data.edge_dec[0],self.data.edge_dec[-1]]
+        h2d=util.umath.smooth(h2d, extent=extent, radius=radius_smooth)
+        vis_util.plot_space(h2d, extent=extent, library="matplotlib", name="ON", h2d_valid=h2d_valid, **kw_plot)
+
+    def plot_bk(self,isegment,radius_smooth:int|str="auto",**kw_plot):
+        if radius_smooth=="auto":
+            radius_smooth=vis_util.get_radius_smooth(self.data)[isegment]
+        h2d=self.data.hnd_bk[isegment]
+        if self.data.hnd_valid is not ...:
+            h2d_valid=self.data.hnd_valid[isegment]
+            h2d[~h2d_valid]=0
+        extent=[self.data.edge_ra[0],self.data.edge_ra[-1],self.data.edge_dec[0],self.data.edge_dec[-1]]
+        h2d=util.umath.smooth(h2d, extent=extent, radius=radius_smooth)
+        vis_util.plot_space(h2d, extent=extent, library="matplotlib", name="BK", h2d_valid=h2d_valid, **kw_plot)
+
+    def plot_sig(self,isegment,alpha:int|str="auto",radius_smooth:int|str="auto",**kw_plot):
+        if alpha=="auto":
+            alpha=self.data.alpha
+        if radius_smooth=="auto":
+            radius_smooth=vis_util.get_radius_smooth(self.data)[isegment]
+        h2d_on=self.data.hnd_on[isegment]
+        h2d_bk=self.data.hnd_bk[isegment]
+        if self.data.hnd_valid is not ...:
+            h2d_valid=self.data.hnd_valid[isegment]
+            h2d_on[~h2d_valid]=0
+            h2d_bk[~h2d_valid]=0
+        extent=[self.data.edge_ra[0],self.data.edge_ra[-1],self.data.edge_dec[0],self.data.edge_dec[-1]]
+        h2d_sig=util.umath.calculate_significance(h2d_on, h2d_bk, alpha)
+        h2d_sig=util.umath.smooth(h2d_sig, extent=extent, radius=radius_smooth)
+        vis_util.plot_space(h2d_sig, extent=extent, library="matplotlib", name="Significance", h2d_valid=h2d_valid, **kw_plot)
+
+

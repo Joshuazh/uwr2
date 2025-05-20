@@ -829,7 +829,7 @@ class dust(template_special):
 
     Inherits from `template_special` and hardcodes the input file path.
     """
-    def __init__(self, **kw) -> None:
+    def __init__(self,**kw) -> None:
         """
         Initialize the dust template model.
 
@@ -842,9 +842,9 @@ class dust(template_special):
             os.path.dirname(__file__), # Directory of the current file (space.py)
             "template_lib/gll_dust_process_Eqm.root:hTemp_ana",
         )
-        # Ensure the hardcoded infile is used, potentially overriding user input
-        if "infile" in kw and kw["infile"] != infile:
-            logger.warning(f"Overriding provided infile '{kw['infile']}' with standard dust template '{infile}'")
+        # # Ensure the hardcoded infile is used, potentially overriding user input
+        # if "infile" in kw and kw["infile"] != infile:
+        #     logger.warning(f"Overriding provided infile '{kw['infile']}' with standard dust template '{infile}'")
         kw["infile"] = infile
 
         super().__init__(**kw)

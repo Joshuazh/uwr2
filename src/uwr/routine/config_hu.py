@@ -18,18 +18,14 @@ import autoray
 from autoray import numpy as anp
 
 
-logger = logging.getLogger(__name__)
-
-
-#import uwr 
 from .. import models
 from .. import fitters
 from .. import datasets
-
+from ..util import setup_logger
 
 from . import fit_routine 
 
-logger = logging.getLogger(__name__)
+logger = setup_logger(__name__)
 
 
 class config_data(object):

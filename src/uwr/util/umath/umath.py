@@ -15,11 +15,14 @@ import math
 logger = logging.getLogger(__name__)
 
 
-def calculate_significance(on_map, off_map, alpha):
+def calculate_significance(on_map, bk_map, alpha):
     """Basic significance calculation (Li & Ma formula 17). Needs verification."""
     # Ensure inputs are numpy arrays
     on_map = autoray.to_numpy(on_map).astype(np.float64)
-    off_map = autoray.to_numpy(off_map).astype(np.float64)
+    bk_map = autoray.to_numpy(bk_map).astype(np.float64)
+
+    off_map= bk_map / alpha
+    #off_map = autoray.to_numpy(off_map).astype(np.float64)
 
     # Avoid division by zero or log(0) issues
     on_safe = np.maximum(on_map, 1e-9)
@@ -105,6 +108,10 @@ def smooth(h2d, extent, radius, mode="uniform"):
 
     else:
         raise ValueError("mode should be gaus or boxcar")
+
+
+
+
 
 
 def integrate_gaus(sigma):

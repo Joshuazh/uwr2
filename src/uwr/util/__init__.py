@@ -14,3 +14,4 @@ from . import py
 from . import umath
 from . import integrate
 from . import fun
+from .logger import setup_logger

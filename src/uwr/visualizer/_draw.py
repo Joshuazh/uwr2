@@ -18,8 +18,11 @@ import autoray
 
 from .. import models, datasets, fitters, util
 from ._vis import vis
+from . import vis_util
 
 logger = logging.getLogger(__name__)
+# Prevent log messages from propagating to the root logger to avoid duplicate logs
+logger.propagate = False
 
 
 class OutputVisualizer:
@@ -121,40 +124,40 @@ class OutputVisualizer:
             outpre: Prefix for output plot filenames
             library: Plotting library to use (default: matplotlib)
         """
-        if isinstance(model,models.space.base):
-            # If mod is a space.base, plot the spatial distribution
+        if isinstance(model, models.space.base):
+            # If model is a space.base, plot the spatial distribution
             ras, decs = np.meshgrid(np.linspace(extent[0], extent[1], 101), np.linspace(extent[2], extent[3], 101), indexing="ij")
-            fs = mod.flux(ras,decs)
-            vis.plot_space(fs, extent, name=f"Spatial Model: {mod.name}", library=library)
-            vis.plot_space_marker(mod)
+            fs = model.flux(ras, decs)
+            vis_util.plot_space(fs, extent, name=f"Spatial Model: {model.name}", library=library)
+            vis.plot_space_marker(model)
 
             plt.legend()
-            plt.title(f"Spatial Model: {mod.name}")
-            filename = f"{outpre}_{mod.name}_space.png"
+            plt.title(f"Spatial Model: {model.name}")
+            filename = f"{outpre}_{model.name}_space.png"
             plt.savefig(filename)
             logger.info(f"Saved spatial plot to: {filename}")
             plt.close()
-        elif isinstance(mod,models.sed_space):
-            m_space=mod.m_space
-            OutputVisualizer.draw_model_space(m_space,extent=extent,outpre=outpre,library=library)
-        elif isinstance(mod,models.model_sum):
+        elif isinstance(model, models.sed_space):
+            m_space = model.m_space
+            OutputVisualizer.draw_model_space(m_space, extent=extent, outpre=outpre, library=library)
+        elif isinstance(model, models.model_sum):
             plt.figure()
-            vis.plot_space_marker(mod)
+            vis.plot_space_marker(model)
             plt.legend()
-            plt.title(f"Spatial Model: {mod.name}")
-            filename = f"{outpre}_{mod.name}_marker.png"
+            plt.title(f"Spatial Model: {model.name}")
+            filename = f"{outpre}_{model.name}_marker.png"
             plt.savefig(filename)
             logger.info(f"Saved spatial plot to: {filename}")
             plt.close()
 
-            # If mod is a model_sum, plot each component separately
-            for i, ele in enumerate(mod.elements):
-                if not isinstance(ele,models.sed_space):
+            # If model is a model_sum, plot each component separately
+            for i, ele in enumerate(model.elements):
+                if not isinstance(ele, models.sed_space):
                     logger.warning(f"Element {i} of model_sum is not a sed_space model: {type(ele)}")
                 else:
-                    OutputVisualizer.draw_model_space(ele,extent=extent,outpre=outpre,library=library)
+                    OutputVisualizer.draw_model_space(ele, extent=extent, outpre=outpre, library=library)
         else:
-            logger.error(f"Model type {type(mod)} is not supported by draw_model_space.")
+            logger.error(f"Model type {type(model)} is not supported by draw_model_space.")
             return None # Return None instead of raising error to allow pipeline continuation
 
 
@@ -262,7 +265,7 @@ class OutputVisualizer:
         ramin, ramax, decmin, decmax = ra_grid[0], ra_grid[-1], dec_grid[0], dec_grid[-1]
 
         # Default cmap if not provided
-        kw.setdefault('cmap', 'viridis')
+        kw.setdefault('cmap', 'jet')
 
         # Determine smoothing radii if not provided
         if radius_smooth is None:
@@ -307,7 +310,7 @@ class OutputVisualizer:
             # 1. Plot ON map
             plt.figure(figsize=(10, 8))
             on_title = f"{plot_title_base} - ON Map ({radius_deg_str})"
-            vis.plot_space(hnd_on_plot, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=on_title, **kw)
+            vis_util.plot_space(hnd_on_plot, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=on_title, **kw)
             plt.title(on_title) # Ensure title is set correctly
             filename = f"{base_output_path}_on_{smooth_suffix_file}.png"
             plt.savefig(filename)
@@ -317,7 +320,7 @@ class OutputVisualizer:
             # 2. Plot BK map
             plt.figure(figsize=(10, 8))
             bk_title = f"{plot_title_base} - Background Map ({radius_deg_str})"
-            vis.plot_space(hnd_bk_plot, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=bk_title, **kw)
+            vis_util.plot_space(hnd_bk_plot, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=bk_title, **kw)
             plt.title(bk_title)
             filename = f"{base_output_path}_bk_{smooth_suffix_file}.png"
             plt.savefig(filename)
@@ -325,13 +328,13 @@ class OutputVisualizer:
             logger.info(f"Saved {smooth_log_suffix} Background map plot to: {filename}")
 
             # 3. Plot Standard Significance map (Li & Ma)
-            sig_map = util.umath.calculate_significance(hnd_on_plot, hnd_bk_plot / alpha, alpha=alpha)
+            sig_map = util.umath.calculate_significance(hnd_on_plot, hnd_bk_plot , alpha=alpha)
             plt.figure(figsize=(10, 8))
             sig_title = f"{plot_title_base} - Significance (Li&Ma, alpha={alpha:.3f}, {radius_deg_str})"
             # Use a diverging colormap for significance
             sig_kw = kw.copy()
             sig_kw['cmap'] = kw.get('cmap_sig', 'coolwarm') # Allow overriding significance cmap
-            vis.plot_space(sig_map, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=sig_title, **sig_kw)
+            vis_util.plot_space(sig_map, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=sig_title, **sig_kw)
             plt.title(sig_title)
             filename = f"{base_output_path}_significance_{smooth_suffix_file}.png"
             plt.savefig(filename)
@@ -364,44 +367,53 @@ class OutputVisualizer:
             logger.info(f"Saved {smooth_log_suffix} Significance histogram plot to: {filename}")
 
 
-    # @staticmethod
-    # def draw_residual_with_elements(model,data,outpre,alpha=0.003,**kw):
-    #     """
-    #     Args:
-    #         model: The fitted model object.
-    #         data: The dataset object (e.g., data_hu).
-    #         outpre (str): Prefix for the output plot file names.
-    #         alpha (float): Background scaling factor for significance calculation.
-    #         **kw: Additional keyword arguments passed to plot_space.
-    #     """
-    #     # logger.info(f"Generating model-data comparison plots for model {model.name} and data {data.name} with prefix {outpre}")
-    #     if not isinstance(model,models.model_sum):
-    #         logger.error(f"Model {model.name} is not a model_sum. Cannot draw residuals with elements.")
-    #         return 
+    @staticmethod
+    def draw_residual_with_elements(model, data, outpre, alpha=0.003, **kw):
+        """
+        Plots model-related residual maps with elements for model components.
         
-    #     # Default cmap if not provided
-    #     kw.setdefault('cmap', 'viridis')
-    #     kw.setdefault('cmap_res', 'coolwarm')
-    #     for i, ele in enumerate(model.elements):
-    #         if not isinstance(ele,models.sed_space):
-    #             logger.warning(f"Element {i} of model_sum is not a sed_space model: {type(ele)}")
-    #             continue
-    #         model_bk=sum(model.elements[:i]+model.elements[i+1:])
-    #         c=fitters.cost_likelihood(model_bk,data)
-    #         m=fitters.get_minuit(c)
-    #         try:
-    #             m.migrad()
-    #         except Exception as e:
-    #             logger.error(f"Failed to fit model {model.name} with element {i}: {e}")
-    #             continue
-    #         if not m.valid:
-    #             logger.error(f"Model {model.name} with element {i} is not valid after fitting.")
-    #             continue
+        Args:
+            model: The fitted model object.
+            data: The dataset object (e.g., data_hu).
+            outpre (str): Prefix for the output plot file names.
+            alpha (float): Background scaling factor for significance calculation.
+            **kw: Additional keyword arguments passed to plot_space.
+        """
+        logger.info(f"Generating model elements residual plots for model {model.name} and data {data.name} with prefix {outpre}")
+        if not isinstance(model, models.model_sum):
+            logger.error(f"Model {model.name} is not a model_sum. Cannot draw residuals with elements.")
+            return 
+        
+        # Default cmap if not provided
+        kw.setdefault('cmap', 'jet')
+        
+        for i, ele in enumerate(model.elements):
+            if not isinstance(ele, models.sed_space):
+                logger.warning(f"Element {i} of model_sum is not a sed_space model: {type(ele)}")
+                continue
+                
+            model_bk = sum(model.elements[:i] + model.elements[i+1:])
+            c = fitters.cost_likelihood(model_bk, data)
+            m = fitters.get_minuit(c)
+            
+            try:
+                m.migrad()
+            except Exception as e:
+                logger.error(f"Failed to fit model {model.name} with element {i}: {e}")
+                continue
+                
+            if not m.valid:
+                logger.warning(f"Model {model.name} with element {i} is not valid after fitting.")
+                continue
 
-    #         fitters.vas_transfer(model_bk,m)
+            fitters.vas_transfer(model_bk, m)
 
-    #         outpre_item=f"{outpre}_{ele.name}"
-    #         output.draw_residual_with_segments(model=model,data=data,outpre=outpre_item,alpha=alpha,**kw)
+            outpre_item = f"{outpre}_{ele.name}"
+            # 没有必要为每个元素再次输出日志，因为draw_residual_with_segments会输出
+            # 我们在这里传递silent=True标志来表示这是从elements调用的
+            kw_copy = kw.copy()
+            kw_copy['_from_elements'] = True
+            OutputVisualizer.draw_residual_with_segments(model=model, data=data, outpre=outpre_item, alpha=alpha, **kw_copy)
                 
             
 
@@ -419,7 +431,12 @@ class OutputVisualizer:
             alpha (float): Background scaling factor for significance calculation.
             **kw: Additional keyword arguments passed to plot_space.
         """
-        logger.info(f"Generating model-data comparison plots for model {model.name} and data {data.name} with prefix {outpre}")
+        # 检查是否是从elements调用的
+        from_elements = kw.pop('_from_elements', False)
+        
+        # 如果不是从elements调用的，才输出主信息日志
+        if not from_elements:
+            logger.info(f"Generating model-data comparison plots for model {model.name} and data {data.name} with prefix {outpre}")
 
         # Get 3D data maps
         hnd_on = data.hnd_on
@@ -442,55 +459,8 @@ class OutputVisualizer:
         radiuss= OutputVisualizer.get_radius_smooth(data)
         hnd_excess=fitters.cost_likelihood(model,data).r.resp()
 
-
-        # if model_bk is not None:
-        #     r=fitters.cost_likelihood(model_bk,data).r 
-        #     hnd_bk_from_model=r.resp()
-        #     del r
-        # else:
-        #     hnd_bk_from_model=0 
-        
-        # hnd_bk= hnd_bk_from_model + hnd_bk
-
-        # Calculate expected excess counts from model and smoothing radii
-        # radiuss = []
-        # try:
-        #     r = fitters.cost_likelihood(model, data).r
-        #     psf_func = r._load_space()
-        #     _, dec0 = data.get_center()
-        #     hnd_excess = r.resp() # Expected counts from model convolved with PSF/detector response
-        #     if data.hnd_valid is not ...:
-        #         hnd_excess = hnd_excess * data.hnd_valid # Apply validity mask
-
-        #     hnd_excess_np = autoray.to_numpy(hnd_excess)
-
-        #     # Determine smoothing radius based on PSF type for each energy bin
-        #     if isinstance(psf_func, util.fun.fun_psf_wcda):
-        #         zs = autoray.to_numpy(psf_func._zs)
-        #         sigmas = autoray.to_numpy(psf_func._sigmas)
-        #         # Use the sigma corresponding to the larger z value (typically better PSF estimate)
-        #         radius_all = np.where(zs[:, 0] > zs[:, 1], sigmas[:, 0], sigmas[:, 1])
-        #         radius_all *= 1.51 # Standard factor for containment radius (e.g., 68%)
-        #         for ie in data.iergests:
-        #             radiuss.append(radius_all[ie])
-
-        #     elif isinstance(psf_func, util.fun.fun_psf_km2a):
-        #         for ie in data.iergests:
-        #             sigma2 = psf_func._fun_sigma2(ie, dec0)
-        #             sigma2 = autoray.to_numpy(sigma2)
-        #             temp = anp.sqrt(sigma2) * 1.51
-        #             radiuss.append(temp)
-        #     else:
-        #             logger.warning(f"Unsupported PSF function type: {type(psf_func)}. No smoothing will be applied.")
-        #             radiuss = [0.0] * len(data.iergests) # Fallback to no smoothing
-
-        # except Exception as e:
-        #     logger.error(f"Failed to calculate model response or PSF: {e}. Cannot generate model-data plots.")
-        #     return
-
         # Default cmap if not provided
-        kw.setdefault('cmap', 'viridis') # Default for general maps
-        kw.setdefault('cmap_res', 'coolwarm') # Default for residual/significance maps
+        kw.setdefault('cmap', 'jet') # Default for general maps
 
         for i, ie in enumerate(data.iergests):
             plot_title_base = f"{data.name}_segment{ie}_model_{model.name}"
@@ -521,7 +491,7 @@ class OutputVisualizer:
             # Use the general colormap for excess counts
             excess_kw = kw.copy()
             excess_kw['cmap'] = kw['cmap'] # Use the general cmap specified in kw
-            vis.plot_space(h2d_excess_smooth, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=excess_title, **excess_kw)
+            vis_util.plot_space(h2d_excess_smooth, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=excess_title, **excess_kw)
             plt.title(excess_title) # Set title explicitly
             filename = f"{base_output_path}_model_excess.png" # Consistent filename structure
             plt.savefig(filename)
@@ -541,8 +511,7 @@ class OutputVisualizer:
                 finite_residuals = np.random.choice(finite_residuals, size=10000, replace=False)
             
             res_kw = kw.copy()
-            res_kw['cmap'] = kw['cmap_res']
-            vis.plot_space(h2d_residual, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=res_title, **res_kw)
+            vis_util.plot_space(h2d_residual, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=res_title, **res_kw)
             plt.title(res_title) # Set title explicitly
             filename = f"{base_output_path}_residual.png" # Removed smoothing info from filename
             plt.savefig(filename)
@@ -550,12 +519,11 @@ class OutputVisualizer:
             logger.info(f"Saved Residual map plot ({radius_deg_str}) to: {filename}")
 
             # 2. Plot Residual Significance Map (using smoothed or unsmoothed maps)
-            resid_sig_map = util.umath.calculate_significance(h2d_on_smooth, (h2d_bk_smooth+h2d_excess_smooth) / alpha, alpha=alpha)
+            resid_sig_map = util.umath.calculate_significance(h2d_on_smooth, (h2d_bk_smooth+h2d_excess_smooth) , alpha=alpha)
             plt.figure(figsize=(10, 8))
             res_sig_title = f"{plot_title_base} - Residual Significance ({radius_deg_str})"
             sig_kw = kw.copy()
-            sig_kw['cmap'] = kw['cmap_res']
-            vis.plot_space(resid_sig_map, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=res_sig_title, **sig_kw)
+            vis_util.plot_space(resid_sig_map, (ramin, ramax, decmin, decmax), h2d_valid=h2d_valid_slice, name=res_sig_title, **sig_kw)
             plt.title(res_sig_title) # Set title explicitly
             filename = f"{base_output_path}_residual_significance.png" # Removed smoothing info from filename
             plt.savefig(filename)

@@ -30,6 +30,8 @@ from ._core import base_data, base_data_binned  # Base classes for all datasets
 from ._data_hu import data_hu  # Specific dataset implementation
 
 logger = logging.getLogger(__name__)
+# Reduce the logging level for non-critical messages to minimize verbosity.
+logger.setLevel(logging.WARNING)
 
 # --- Default Dataset Library Paths ---
 # Defines standard locations where the framework looks for dataset directories.

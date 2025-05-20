@@ -1430,7 +1430,7 @@ class sed_space(model_mul):
             raise TypeError("sed_space arguments must be one base_sed and one base_space instance.")
 
         # Ensure combined vas is correctly set up (might be redundant if model_mul handles it)
-        self.vas = self.m_sed._vas | self.m_space._vas
+        #self.vas = self.m_sed._vas | self.m_space._vas
 
 
     # --- Properties to access SED-specific attributes ---

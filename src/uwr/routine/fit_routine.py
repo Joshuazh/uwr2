@@ -14,7 +14,9 @@ import autoray
 from autoray import numpy as anp
 import scipy
 
-logger = logging.getLogger(__name__)
+from ..util import setup_logger
+
+logger = setup_logger(__name__, "logs/routine_fit_routine.log")
 
 
 from .. import datasets, models, fitters, responses, util
