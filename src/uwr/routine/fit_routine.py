@@ -120,7 +120,11 @@ class point_calculator(object):
         # vs=np.empty_like(tevs)
         # verrs=np.empty_like(tevs)
         iergests = data.iergests  # Energy bin indices
-        model_total = model + model_other  # Combined model
+        if (model_other is not None )and model_other != 0:
+            model_total = model + model_other  # Combined model
+        else:
+            model_total = model
+            
         for ibin in range(len(iergests)):
             data_iter = data[ibin, ...]  # Get data for specific energy bin
             

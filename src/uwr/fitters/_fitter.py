@@ -128,7 +128,7 @@ class cost(cost_base):
         self.r = r_class(model, data, **kw)
 
         # Calculate response from the background model if provided
-        if model_bk is not None:
+        if model_bk is not None and model_bk!=0:
             r_class_bk = responses.get_response(model_bk, data)
             assert r_class_bk is not None, (
                 f"No response class found for the background model-data pair: {model_bk}, {data}"

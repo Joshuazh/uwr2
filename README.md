@@ -1,5 +1,16 @@
 # uwr
 
+## IHEP cluster
+
+begin with
+
+```
+source ~lasimu/env/uwr 
+mkdir /path/to/workdir
+pushd /path/to/workdir
+ln -s ~lasimu/data_uwr/data .
+```
+
 
 # Installation for Local Development
 

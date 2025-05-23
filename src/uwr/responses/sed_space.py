@@ -260,7 +260,7 @@ class sed_space(base):
                     like=iergests,
                 )
                 temps.append(temp)
-            edges_log10tev = torch.stack(temps, axis=1)
+            edges_log10tev = anp.stack(temps, axis=1)
 
         # shape ( ntev, nergest)
         width_log10tev = anp.diff(edges_log10tev, axis=0)
@@ -271,9 +271,8 @@ class sed_space(base):
             if self.data._backend == "torch":
                 result_sed = torch.empty_like(log10tevs, device=self.data._device)
             else:
-                result_sed = anp.empty(log10tevs)
-
-            result_sed = anp.empty_like(log10tevs)
+                result_sed = anp.empty_like(log10tevs)
+                #result_sed = anp.empty_like(log10tevs)
             for i in range(len(iergests)):
                 result_sed[:, i] = (
                     self._fun_integrate_along_log10tev(
