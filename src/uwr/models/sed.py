@@ -51,7 +51,7 @@ class const_sed(base):
             f0 = base_variable.variable("f0", 1, None, 0, np.inf)
 
         super().__init__(f0, **kw)
-        self._name = "cost_sed" # Model identifier
+        #self._name = "const_sed" # Model identifier
 
     # def flux_inte(self, edge_tevs=None, **kw):
     #     """Calculate the integrated flux over energy bins."""
@@ -109,7 +109,7 @@ class powerlaw(base):
             alpha = base_variable.variable("alpha", 2.5, None, 0, 5)
 
         super().__init__(f0, alpha, **kw)
-        self._name = "powerlaw" # Model identifier
+        #self._name = "powerlaw" # Model identifier
 
     # def flux(self,*,edge_tevs=None,tevs=None,**kw):
     #     if edge_tevs is not None:
@@ -229,7 +229,7 @@ class logparabola(base):
             beta = base_variable.variable("beta", 0.1, None, 0, 1)
 
         super().__init__(f0, alpha, beta, **kw)
-        self._name = "logparabola" # Model identifier
+        #self._name = "logparabola" # Model identifier
 
     # def flux(self,*,tevs=None,edge_tevs=None ,**kw):
     #     if edge_tevs is not None:
@@ -453,7 +453,7 @@ class powerecut(base):
 
         super().__init__(f0, alpha, ecut, **kw)
 
-        self._name = "powerecut" # Model identifier
+        #self._name = "powerecut" # Model identifier
         self.tevs = None # Placeholder for potential optimization during fitting
         self.is_in_fit = False # Flag for fitting state
 

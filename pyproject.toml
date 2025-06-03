@@ -1,6 +1,6 @@
 [project]
 name = "uwr"
-version = "2.2.1"
+version = "2.2.2"
 description = "tool for LHAASO data analysis"
 authors = [
     {name = "huangyong", email = "huangyong96@ihep.ac.cn"},
