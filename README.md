@@ -23,7 +23,8 @@ This project uses `pyproject.toml` for dependency management. The recommended wa
     ```
 3.  **Install the package in editable mode:** Navigate to the project root directory (`/home/normal/code/uwr2`) in your terminal and run:
     ```bash
-    pip install -e .
+    pip install git+ssh://git@code.ihep.ac.cn:wcda_yao/uwr2.git    # usually
+    pip install -e . # dev
     ```
 This command installs the package such that changes in the source code are immediately reflected without needing reinstallation.
 
