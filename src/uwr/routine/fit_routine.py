@@ -84,7 +84,6 @@ class point_calculator(object):
         return ms
 
 
-
     def _fit_f0_sed_space(self, outpre=None, **kw):
         """
         Fit flux normalization parameter for each energy bin in spectral-spatial model.
@@ -127,12 +126,14 @@ class point_calculator(object):
             
         for ibin in range(len(iergests)):
             data_iter = data[ibin, ...]  # Get data for specific energy bin
-            
+            model_iter=copy.deepcopy(model)
+
             # Calculate the characteristic energy for this bin (median energy)
-            c_temp = fitters.cost_likelihood(model, data_iter, model_bk=model_other)
+            c_temp = fitters.cost_likelihood(model_iter, data_iter, model_bk=model_other)
             tev = c_temp.r.tev_percent(0.5)[0]  # Get median energy in TeV
-            
-            logger.info(f"fit {model.name} with {data.name}, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
+            del c_temp 
+
+            logger.info(f"fit {model_iter.name} with {data.name}, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
 
             # Create likelihood cost function with combined model
             c_iter = fitters.cost_likelihood(model_total, data_iter)
@@ -142,13 +143,19 @@ class point_calculator(object):
             m.print_level = print_level
             m.fixed = True  # Fix all parameters
             m.fixed[name_f0] = False  # Free only the flux normalization parameter
+            
+            # easy to converge
+            # f_emedian_temp=model.m_sed.flux(tevs=autoray.to_numpy(tev).reshape(-1))[0]
+            # f_epiv_temp=model.m_sed.flux(tevs=autoray.to_numpy(model.epiv).reshape(-1))[0]
+            # ratio=f_emedian_temp/f_epiv_temp 
+            # m.values[name_f0]=m.values[name_f0]*ratio
 
             try:
                 # Run minimization
                 m.migrad(**kw)
             except RuntimeError as e:
                 # Handle fit failures
-                logger.error(f"fit failed {model} {data_iter}, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
+                logger.error(f"fit failed {model_iter} {data_iter}, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
                 logger.error(e)
                 tevs.append(float(tev))
                 vs.append(float("nan"))
@@ -163,13 +170,19 @@ class point_calculator(object):
 
             if m.valid:
                 # Extract fitted value and error
-                v, verr = m.values[name_f0], m.errors[name_f0]
-                
+                #v, verr = m.values[name_f0], m.errors[name_f0]
                 # Convert to physical flux units at the current energy
                 # Calculate ratio between flux at current energy and pivot energy
-                ratio = (model.m_sed.flux(tevs=autoray.to_numpy(tev).reshape(-1))/model.m_sed.flux(tevs=autoray.to_numpy([model.epiv])))[0]
-                v = float(v * ratio * model.unit)
-                verr = float(verr * ratio * model.unit)
+                
+                fitters.vas_transfer(m,model_iter)
+                
+                f_emedian= model_iter.m_sed.flux(tevs=autoray.to_numpy(tev).reshape(-1))[0]
+                f_emidian_err=model_iter.m_sed.flux_error(tevs=autoray.to_numpy(tev).reshape(-1))[0]
+
+                v=float(f_emedian)
+                verr=float(f_emidian_err)
+                # v = float(f_emedian_now * ratio * model.unit)
+                # verr = float(f_emidian_now_err * ratio * model.unit)
 
             else:
                 logger.error(f"fit not valid, bin {iergests[ibin].item()} @ {tev:.3f} TeV")
@@ -181,6 +194,7 @@ class point_calculator(object):
             verrs.append(verr)
         
         return tevs, vs, verrs
+
 
     def __call__(self, outpre=None, **kw):
         """

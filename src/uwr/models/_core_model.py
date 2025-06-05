@@ -106,46 +106,47 @@ class _base_model(json.JSONDecodeError):
         """
         return self._vas.set_input(values)
 
-    @property
-    def _cache_parameters(self) -> List[Union[int, float]]:
-        r"""
-        Gets the current values of the model's input parameters (cached implementation).
+    # will cause bug in model fitters
+    # @property
+    # def _cache_parameters(self) -> List[Union[int, float]]:
+    #     r"""
+    #     Gets the current values of the model's input parameters (cached implementation).
 
-        This property is intended for potential speedup in specific backends (like
-        those without automatic differentiation) by caching results. It checks if
-        the parameters have changed before recalculating.
-        Note: Standard backends like PyTorch might not benefit significantly.
-        """
-        return self._vas.get_input()
+    #     This property is intended for potential speedup in specific backends (like
+    #     those without automatic differentiation) by caching results. It checks if
+    #     the parameters have changed before recalculating.
+    #     Note: Standard backends like PyTorch might not benefit significantly.
+    #     """
+    #     return self._vas.get_input()
 
-    @_cache_parameters.setter
-    def _cache_parameters(self, values: np.ndarray) -> None:
-        r"""
-        Sets the model's input parameters with caching logic.
+    # @_cache_parameters.setter
+    # def _cache_parameters(self, values: np.ndarray) -> None:
+    #     r"""
+    #     Sets the model's input parameters with caching logic.
 
-        If the new values are the same as the current ones, it returns early
-        to avoid unnecessary updates and cache invalidation. Otherwise, it updates
-        the parameters and clears the flux cache (`_cachedv_flux`). It also ensures
-        that parameters of any sub-elements (in composite models) are refreshed.
+    #     If the new values are the same as the current ones, it returns early
+    #     to avoid unnecessary updates and cache invalidation. Otherwise, it updates
+    #     the parameters and clears the flux cache (`_cachedv_flux`). It also ensures
+    #     that parameters of any sub-elements (in composite models) are refreshed.
 
-        Args:
-            values: A NumPy array of numerical values for the parameters.
-        """
-        temp = self._vas.get_input()
-        # Check if parameters actually changed to potentially skip updates
-        if all(item1 == item2 for item1, item2 in zip(temp, values)):
-            # Speedup for optimization algorithms like migrad that might set the same parameters repeatedly
-            return
-        else:
-            self._vas.set_input(values)
-            # Invalidate cached flux value if parameters change
-            self._cachedv_flux = None
+    #     Args:
+    #         values: A NumPy array of numerical values for the parameters.
+    #     """
+    #     temp = self._vas.get_input()
+    #     # Check if parameters actually changed to potentially skip updates
+    #     if all(item1 == item2 for item1, item2 in zip(temp, values)):
+    #         # Speedup for optimization algorithms like migrad that might set the same parameters repeatedly
+    #         return
+    #     else:
+    #         self._vas.set_input(values)
+    #         # Invalidate cached flux value if parameters change
+    #         self._cachedv_flux = None
 
-            # Ensure parameters of composite elements are also updated (if applicable)
-            if hasattr(self, "_elements"):
-                for i in range(len(self._elements)):
-                    # Recursively set parameters for sub-models
-                    self._elements[i].parameters = self._elements[i]._vas.get_input()
+    #         # Ensure parameters of composite elements are also updated (if applicable)
+    #         if hasattr(self, "_elements"):
+    #             for i in range(len(self._elements)):
+    #                 # Recursively set parameters for sub-models
+    #                 self._elements[i].parameters = self._elements[i]._vas.get_input()
 
     @abstractmethod
     def flux(self, *args, **kw) -> Union[float, np.ndarray]:
@@ -170,26 +171,26 @@ class _base_model(json.JSONDecodeError):
         raise NotImplementedError
         # return NotImplemented # This line is unreachable due to raise
 
-    def _cache_flux(self, **kw) -> Union[float, np.ndarray]:
-        """
-        Internal method to get the cached flux value.
+    # def _cache_flux(self, **kw) -> Union[float, np.ndarray]:
+    #     """
+    #     Internal method to get the cached flux value.
 
-        If the cache (`_cachedv_flux`) is empty, it calls the actual `flux`
-        calculation method (likely intended to be `self.flux`, though written
-        as `self._cache_flux` recursively here, which seems incorrect)
-        and stores the result.
+    #     If the cache (`_cachedv_flux`) is empty, it calls the actual `flux`
+    #     calculation method (likely intended to be `self.flux`, though written
+    #     as `self._cache_flux` recursively here, which seems incorrect)
+    #     and stores the result.
 
-        Args:
-            **kw: Keyword arguments passed to the flux calculation.
+    #     Args:
+    #         **kw: Keyword arguments passed to the flux calculation.
 
-        Returns:
-            The cached flux value. Does not return a copy.
-        """
-        # Potential bug: Recursively calls itself instead of self.flux(**kw)
-        if self._cachedv_flux is None:
-            self._cachedv_flux = self.flux(**kw) # Corrected to call self.flux
+    #     Returns:
+    #         The cached flux value. Does not return a copy.
+    #     """
+    #     # Potential bug: Recursively calls itself instead of self.flux(**kw)
+    #     if self._cachedv_flux is None:
+    #         self._cachedv_flux = self.flux(**kw) # Corrected to call self.flux
 
-        return self._cachedv_flux
+    #     return self._cachedv_flux
 
     def __repr__(self) -> str:
         """Returns a string representation of the model, including its name and variables."""
