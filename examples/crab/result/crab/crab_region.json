@@ -1,0 +1,202 @@
+{
+    "header": "model",
+    "info": {
+        "__class__.__name__": "model_sum",
+        "elements": [
+            {
+                "__class__.__name__": "sed_space",
+                "name": "crab",
+                "elements": [
+                    {
+                        "__class__.__name__": "logparabola",
+                        "name": null,
+                        "vas": {
+                            "__class__.__name__": "variable_expr",
+                            "elements": [
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "f0_crab",
+                                    "value": 8.03812468086256,
+                                    "error": 0.07999639649291934,
+                                    "low": 0.0,
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                },
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "alpha_crab",
+                                    "value": 2.9059715238414476,
+                                    "error": 0.007183290495991307,
+                                    "low": -Infinity,
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                },
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "beta_crab",
+                                    "value": 0.0883241166960002,
+                                    "error": 0.004124882328225908,
+                                    "low": -1.0,
+                                    "up": 1.0,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                }
+                            ],
+                            "kw": {}
+                        },
+                        "_kw": {
+                            "unit": 1e-14,
+                            "epiv": 10
+                        }
+                    },
+                    {
+                        "__class__.__name__": "gaus",
+                        "name": "gaus",
+                        "vas": {
+                            "__class__.__name__": "variable_expr",
+                            "elements": [
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "ra0_crab",
+                                    "value": 83.62247716152667,
+                                    "error": 0.0015443442327196522,
+                                    "low": 80.0,
+                                    "up": 86.0,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                },
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "dec0_crab",
+                                    "value": 22.012831166097904,
+                                    "error": 0.0014378372277885632,
+                                    "low": 20.0,
+                                    "up": 24.0,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                },
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "sigma_crab",
+                                    "value": -2.0678317050558178e-05,
+                                    "error": 0.009448241318655782,
+                                    "low": -Infinity,
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                }
+                            ],
+                            "kw": {}
+                        },
+                        "_kw": {}
+                    }
+                ]
+            },
+            {
+                "__class__.__name__": "sed_space",
+                "name": "halo",
+                "elements": [
+                    {
+                        "__class__.__name__": "powerecut",
+                        "name": null,
+                        "vas": {
+                            "__class__.__name__": "variable_expr",
+                            "elements": [
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "f0",
+                                    "value": 2.4701266652698797,
+                                    "error": 0.237405801765044,
+                                    "low": 0.0,
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                },
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "alpha",
+                                    "value": 1.6137677120873533,
+                                    "error": 0.1370674940726686,
+                                    "low": 1.0,
+                                    "up": 5.0,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                },
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "ecut",
+                                    "value": 31.845776058443057,
+                                    "error": 4.148872183702521,
+                                    "low": 0.1,
+                                    "up": Infinity,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                }
+                            ],
+                            "kw": {}
+                        },
+                        "_kw": {
+                            "unit": 1e-14,
+                            "epiv": 10
+                        }
+                    },
+                    {
+                        "__class__.__name__": "gaus",
+                        "name": "gaus",
+                        "vas": {
+                            "__class__.__name__": "variable_expr",
+                            "elements": [
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "ra0",
+                                    "value": 85.6943981056037,
+                                    "error": 0.06817084453633981,
+                                    "low": -180.0,
+                                    "up": 360.0,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                },
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "dec0",
+                                    "value": 23.195831326980947,
+                                    "error": 0.05781368386011465,
+                                    "low": -40.0,
+                                    "up": 90.0,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                },
+                                {
+                                    "__class__.__name__": "variable",
+                                    "name": "sigma",
+                                    "value": 0.9675601265731187,
+                                    "error": 0.0509257203677797,
+                                    "low": -10.0,
+                                    "up": 10.0,
+                                    "kw": {
+                                        "fixed": false
+                                    }
+                                }
+                            ],
+                            "kw": {}
+                        },
+                        "_kw": {}
+                    }
+                ]
+            }
+        ]
+    }
+}

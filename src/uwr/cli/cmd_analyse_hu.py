@@ -218,27 +218,19 @@ def cmd_analyse_hu(
     ),
 ):
     """
-    Main command function for the 'analyse_hu' workflow.
-
-    This command orchestrates the analysis process by:
-    1. Setting up logging (console and file).
-    2. Validating input parameters and handling mutual exclusions.
-    3. Determining the data source (pickle, existing dataset paths, or generation).
-    4. Loading or generating the WCDA and/or KM2A datasets.
-    5. Loading the sky model from the specified file (JSON or YAML).
-    6. Loading the analysis task configuration.
-    7. Executing the core analysis routine (`uwr.routine.analyse.analyse`).
-    8. Handling errors gracefully and providing informative output.
-    
-    The 'analyse_hu' workflow is specifically designed for analyzing data from
-    the LHAASO experiment, supporting both WCDA (Water Cherenkov Detector Array)
-    and KM2A (KiloMetre Square Array) detector types. It provides more flexible
-    data handling options compared to the standard 'analyse' command, including
-    the ability to generate datasets on-the-fly from configuration files.
-    
-    Results of the analysis are saved to the specified output directory, including
-    model fitting results, flux points, significance maps, and other analysis products.
+    Analyze data using Hu's format models and datasets.
     """
+    # Convert verbose string to logging level
+    verbose_level = getattr(logging, verbose.upper(), logging.INFO)
+    
+    # Configure logging with file output
+    log_file_path = outdir / "analyse.log"
+    from .. import configure_logging
+    configure_logging(level=verbose_level, log_file=log_file_path)
+    
+    # Get logger for this module
+    logger = logging.getLogger(__name__)
+    
     # Note: Validation logic moved inside the function for better context
     try:
         # --- Setup: Logging, Console ---

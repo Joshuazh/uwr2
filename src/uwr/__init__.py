@@ -207,33 +207,55 @@ from .fitters import fitter, cost_likelihood, cost_chi2
 logger = logging.getLogger(__name__) # Get a logger instance specific to this module
 
 # --- Initialization and Configuration ---
-def configure_logging(level: int = logging.INFO) -> None:
+def configure_logging(level: int = logging.INFO, log_file: Optional[pathlib.Path] = None) -> None:
     """
     Configures package-level logging.
-
+    
     Sets up a stream handler with a specific format for log messages
     and adds it to the package's root logger (`uwr`). This ensures
     consistent logging across the package.
-
+    
     Args:
         level: The logging level threshold (e.g., logging.INFO, logging.DEBUG).
                Messages below this level will be ignored. Defaults to logging.INFO.
+        log_file: Optional path to a log file. If provided, logs will also be written to this file.
     """
-    # Avoid adding multiple handlers if this function is called more than once.
-    if not logger.handlers:
-        handler = logging.StreamHandler()
-        formatter = logging.Formatter(
-            _("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
-        )
-        handler.setFormatter(formatter)
-        logger.addHandler(handler)
-        logger.setLevel(level)
-        logger.debug(_("Logging handler added with level {level_name}.").format(level_name=logging.getLevelName(level)))
-    else:
-        # If handlers already exist, just update the level.
-        logger.setLevel(level)
-        logger.debug(_("Logging level updated to {level_name}.").format(level_name=logging.getLevelName(level)))
+    # Get the root logger
+    root_logger = logging.getLogger()
+    
+    # Clear existing handlers
+    for handler in root_logger.handlers[:]:
+        root_logger.removeHandler(handler)
+    
+    # Set the logging level
+    root_logger.setLevel(level)
+    
+    # Create and configure console handler
+    console_handler = logging.StreamHandler()
+    console_formatter = logging.Formatter(
+        "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    )
+    console_handler.setFormatter(console_formatter)
+    root_logger.addHandler(console_handler)
+    
+    # Add file handler if log_file is provided
+    if log_file:
+        try:
+            log_file.parent.mkdir(parents=True, exist_ok=True)
+            file_handler = logging.FileHandler(log_file)
+            file_formatter = logging.Formatter(
+                "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+            )
+            file_handler.setFormatter(file_formatter)
+            root_logger.addHandler(file_handler)
+            logger.info(f"Logging configured to write to file: {log_file}")
+        except Exception as e:
+            logger.error(f"Failed to set up file logging: {e}", exc_info=True)
+    
+    logger.debug(f"Logging configured with level {logging.getLevelName(level)}")
 
+# Configure default logging when package is imported
+configure_logging()
 
 # --- Core Public Functions ---
 def list_datasets() -> list:

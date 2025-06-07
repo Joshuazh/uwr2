@@ -911,7 +911,7 @@ class fitter(fitter_base):
             opt_params = set(list(m.parameters))
             model_params = set(vas.get_names())
             if opt_params != model_params:
-                logger.warning(f"Parameter name mismatch between optimizer and model: "
+                logger.debug(f"Parameter name mismatch between optimizer and model: "
                                f"Optimizer only: {opt_params - model_params}, "
                                f"Model only: {model_params - opt_params}")
 

@@ -12,7 +12,7 @@ from .. import models
 from . import config_hu
 from ..util import setup_logger
 
-logger = setup_logger(__name__, "logs/routine_io.log")
+logger = setup_logger(__name__)
 
 def load_models_from_paths(infile_paths: List[Path]) -> List: # Added logger type hint
     """

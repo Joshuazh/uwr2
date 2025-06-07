@@ -39,7 +39,8 @@ from ..models import model_sum,sed_space
 import logging
 from matplotlib.patches import Ellipse
 
-logger=logging.getLogger(__name__)
+# Get logger for this module
+logger = logging.getLogger(__name__)
 # Prevent log messages from propagating to the root logger to avoid duplicate logs
 logger.propagate = False
 

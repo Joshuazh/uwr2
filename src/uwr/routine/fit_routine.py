@@ -16,7 +16,7 @@ import scipy
 
 from ..util import setup_logger
 
-logger = setup_logger(__name__, "logs/routine_fit_routine.log")
+logger = setup_logger(__name__)
 
 
 from .. import datasets, models, fitters, responses, util
@@ -175,9 +175,15 @@ class point_calculator(object):
                 # Calculate ratio between flux at current energy and pivot energy
                 
                 fitters.vas_transfer(m,model_iter)
-                
+                names=model_iter.vas.get_names()
+                for name in names:
+                    if name !=name_f0:
+                        model_iter.vas[name].error=0
+
                 f_emedian= model_iter.m_sed.flux(tevs=autoray.to_numpy(tev).reshape(-1))[0]
                 f_emidian_err=model_iter.m_sed.flux_error(tevs=autoray.to_numpy(tev).reshape(-1))[0]
+
+                del  model_iter
 
                 v=float(f_emedian)
                 verr=float(f_emidian_err)

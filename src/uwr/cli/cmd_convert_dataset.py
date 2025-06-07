@@ -509,37 +509,25 @@ def cmd_convert_dataset(
     ),
 ):
     """
-    Generates a uwr-compatible dataset directory from a YAML configuration file.
-
-    This command takes a YAML file defining data sources (Mapfile, Responsefile)
-    and creates a structured directory containing a config.json manifest and
-    links/copies of the data files, ready for use with the uwr analysis tools.
-    
-    The command handles both WCDA (Water Cherenkov Detector Array) and KM2A (KiloMetre
-    Square Array) detector types, automatically detecting the type from the configuration
-    and applying appropriate processing rules. It also calculates energy bin edges
-    based on detector-specific parameters and validates the existence of required files.
+    Convert dataset from Hu's format to UWR format.
     """
-    # Setup logger level based on verbose flag
-    # Get the specific logger for this module, or configure the root logger
-    current_logger = logging.getLogger(__name__) # Or logging.getLogger() for root
+    # Configure logging
     log_level = logging.DEBUG if verbose else logging.INFO
-    current_logger.setLevel(log_level)
-    # Ensure handlers are set up if not already configured by a parent application
-    if not current_logger.hasHandlers():
-        handler = logging.StreamHandler()
-        formatter = logging.Formatter("%(levelname)s: %(message)s")
-        handler.setFormatter(formatter)
-        current_logger.addHandler(handler)
-
+    log_file = output_dir / "convert.log"
+    from .. import configure_logging
+    configure_logging(level=log_level, log_file=log_file)
+    
+    # Get logger for this module
+    logger = logging.getLogger(__name__)
+    
     if verbose:
-        current_logger.info(_("Verbose mode enabled."))
-        current_logger.debug(f"Input YAML: {infile_yml}")
-        current_logger.debug(f"Output Directory: {output_dir}")
-        current_logger.debug(f"Copy files: {copy}")
-        current_logger.debug(f"Force overwrite: {force}")
-        current_logger.debug(f"Ignore missing files: {ignore_missing}")
-
+        logger.info(_("Verbose mode enabled."))
+        logger.debug(f"Input YAML: {infile_yml}")
+        logger.debug(f"Output Directory: {output_dir}")
+        logger.debug(f"Copy files: {copy}")
+        logger.debug(f"Force overwrite: {force}")
+        logger.debug(f"Ignore missing files: {ignore_missing}")
+    
     try:
         # Load configuration - infile_yml is already a resolved Path object
         config = load_yaml_config(str(infile_yml)) # Pass as string if function expects str
