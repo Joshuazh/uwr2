@@ -7,6 +7,7 @@
 /others 
 /experiments
 /src/uwr/data
+/research
 
 # Python 编译文件
 *.py[cod]

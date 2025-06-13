@@ -7,7 +7,7 @@ astrophysical data analysis where both energy and positional information are imp
 
 import logging
 
-import scipy.sparse
+#import scipy.sparse
 import scipy.stats
 import os
 import numpy as np
@@ -98,6 +98,11 @@ class sed_space(base):
         kw.setdefault(
             "ksed", 1
         )  # make the integration through energy more precise, but more expensive, float or int
+
+        kw["ksed"] = int(kw["ksed"])
+        if kw["ksed"]%2==0:
+            logger.warning("ksed must be odd number, so that the integration can be correct, ksed is set to ksed+1")
+            kw["ksed"] += 1  # ksed must be odd number, so that the integration can be correct 
 
         kw.setdefault("force_numeric", False)
 
@@ -572,13 +577,15 @@ class sed_space(base):
 
 
         if self.data._backend=="torch":
-            edges_log10tev=anp.linspace(-2,4,71,like=ras,device=self.data._device)
+            edges_log10tev=anp.linspace(-1,4,51,like=ras,device=self.data._device)
         else:
-            edges_log10tev=anp.linspace(-2,4,71,like=ras)
+            edges_log10tev=anp.linspace(-1,4,51,like=ras)
 
         log10tevs=(edges_log10tev[:-1]+edges_log10tev[1:])/2
         list_edges_log10tev=[]
         list_ksed=[]
+        # ksed must be odd number, and each bin should have same sample points
+        # <---   even number between edge_low,edge_high
         for ierg in iergests.flatten():      
             iergs=anp.full_like(log10tevs,fill_value=ierg,dtype=int)
             h1d=self._response_energy(iergs,log10tevs)
@@ -586,12 +593,24 @@ class sed_space(base):
                 temp=anp.nonzero(h1d,as_tuple=True)[0]# torch is different
             else:
                 temp=anp.nonzero(h1d)[0]
-            index0,index1=temp[0],temp[-1]+1
+            index0,index1=temp[0],temp[-1]
+
+            if (index1-index0)%2==0:
+                index0-=1
+            ksed=index1-index0
+            # self.ksed must be odd number, so ksed must be odd number
+            ksed= ksed*7*int(self.ksed)
+
             log10tevmin=edges_log10tev[index0].item()
-            log10tevmax=edges_log10tev[index1].item()
+            log10tevmax=edges_log10tev[index1+1].item()
+            width=(log10tevmax-log10tevmin)/(ksed)
+            log10tevmin+=width/2
+            log10tevmax-=width/2
             v=anp.array([log10tevmin,log10tevmax],like=ras)
+
             list_edges_log10tev.append(v)
-            list_ksed.append(int((index1-index0)*self.ksed))
+            list_ksed.append(ksed)
+            
 
 
         if self.data._backend=="torch":
