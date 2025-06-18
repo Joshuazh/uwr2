@@ -457,31 +457,31 @@ class disk(base_special):
         ra0, dec0 = map(np.deg2rad, [ra0, dec0])
         return ra0, dec0
 
-    def is_source_region(self, ras, decs):
-        """
-        Check if given coordinates are within the disk radius.
+    # def is_source_region(self, ras, decs):
+    #     """
+    #     Check if given coordinates are within the disk radius.
 
-        Args:
-            ras (NDArray): Right Ascension coordinates (in radians).
-            decs (NDArray): Declination coordinates (in radians).
+    #     Args:
+    #         ras (NDArray): Right Ascension coordinates (in radians).
+    #         decs (NDArray): Declination coordinates (in radians).
 
-        Returns:
-            NDArray[bool]: Boolean array indicating if points are inside the disk.
-        """
-        ra0, dec0, dr = self._vas.get_output() # Get parameters
-        # Convert degrees to radians
-        ra0 = ra0 / 180 * math.pi
-        dec0 = dec0 / 180 * math.pi
-        dr = dr / 180 * math.pi
+    #     Returns:
+    #         NDArray[bool]: Boolean array indicating if points are inside the disk.
+    #     """
+    #     ra0, dec0, dr = self._vas.get_output() # Get parameters
+    #     # Convert degrees to radians
+    #     ra0 = ra0 / 180 * math.pi
+    #     dec0 = dec0 / 180 * math.pi
+    #     dr = dr / 180 * math.pi
 
-        # Use absolute value of radius
-        dr = anp.abs(dr)
+    #     # Use absolute value of radius
+    #     dr = anp.abs(dr)
 
-        # Calculate angular distance from the center
-        drs = util.umath.distance(ras, decs, ra0, dec0)
+    #     # Calculate angular distance from the center
+    #     drs = util.umath.distance(ras, decs, ra0, dec0)
 
-        # Return True if distance is less than the radius
-        return drs < dr
+    #     # Return True if distance is less than the radius
+    #     return drs < dr
 
     def flux(self, ras=None, decs=None, **kw):
         """

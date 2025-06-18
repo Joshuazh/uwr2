@@ -481,7 +481,8 @@ class data_hu(_core.base_data_binned):
         hnd_on_np = np.empty(shape_to_load, dtype=float)
         hnd_bk_np = np.empty_like(hnd_on_np)
         # Start with all bins in the loaded slice as potentially valid
-        hnd_valid_np = np.ones_like(hnd_on_np, dtype=bool)
+        hnd_valid_np=np.repeat(spatial_sel_mask[slice_ra, slice_dec][None,:,:],len(ibins[0]),axis=0)  # This is a boolean mask
+        #hnd_valid_np = np.ones_like(hnd_on_np, dtype=bool)
 
         # Load histograms from the ROOT file
         data_file = os.path.join(self._path, "data.root")
@@ -514,30 +515,33 @@ class data_hu(_core.base_data_binned):
             raise
 
         # --- Apply Functional Selector and Final Masking ---
-        # Get centers corresponding to the *loaded* slice
-        loaded_ras = full_ras[final_ibins_ra]
-        loaded_decs = full_decs[final_ibins_dec]
+       
 
         # Apply functional selector if provided
         if self._selectors["func_sel"] is not None:
-            try:
-                # The function needs energy index, RA, Dec. Broadcast arrays for evaluation.
-                func_sel_mask = self._selectors["func_sel"](
-                    ibins[0][:, None, None],    # Energy indices (Nerg, 1, 1)
-                    loaded_ras[None, :, None],  # RA centers (1, Nra, 1)
-                    loaded_decs[None, None, :]  # Dec centers (1, 1, Ndec)
-                )
-                if func_sel_mask.shape != shape_to_load:
-                    raise ValueError(f"Selector function returned mask with incorrect shape {func_sel_mask.shape}, expected {shape_to_load}")
-                hnd_valid_np = hnd_valid_np & func_sel_mask # Combine with existing validity
-            except Exception as e:
-                logger.error(f"Error applying selector function: {e}")
-                raise
+            
+            # Get centers corresponding to the *loaded* slice
+            loaded_ras = full_ras[final_ibins_ra]
+            loaded_decs = full_decs[final_ibins_dec]
+            
+            # The function needs energy index, RA, Dec. Broadcast arrays for evaluation.
+            func_sel_mask = self._selectors["func_sel"](
+                ibins[0][:, None, None],    # Energy indices (Nerg, 1, 1)
+                loaded_ras[None, :, None],  # RA centers (1, Nra, 1)
+                loaded_decs[None, None, :]  # Dec centers (1, 1, Ndec)
+            )
+            # Ensure the returned mask has the correct shape
+            shape= (len(ibins[0]), len(loaded_ras), len(loaded_decs))  # Shape to match loaded data
+            
+            if func_sel_mask.shape != shape:
+                raise ValueError(f"Selector function returned mask with incorrect shape {func_sel_mask.shape}, expected {shape}")
+            hnd_valid_np = hnd_valid_np & func_sel_mask # Combine with existing validity
+            
 
         # Re-apply spatial mask (necessary if func_sel was used, ensures consistency)
         # This mask is relative to the *loaded* slice now
-        spatial_mask_loaded = spatial_sel_mask[slice_ra, slice_dec]
-        hnd_valid_np = hnd_valid_np & spatial_mask_loaded[None, :, :] # Broadcast to (Nerg, Nra, Ndec)
+        # spatial_mask_loaded = spatial_sel_mask[slice_ra, slice_dec]
+        # hnd_valid_np = hnd_valid_np & spatial_mask_loaded[None, :, :] # Broadcast to (Nerg, Nra, Ndec)
 
         # --- Convert to Target Backend and Store ---
         if self._backend == "torch":
@@ -812,110 +816,112 @@ class data_hu(_core.base_data_binned):
         return copy.deepcopy(self._ibins[0])
 
     def _compress(self) -> "data_hu":
-        """
-        Compresses the data arrays by removing bins where the validity mask is False.
+        return super()._compress()
+    
+        # """
+        # Compresses the data arrays by removing bins where the validity mask is False.
 
-        Modifies `_hnd_on`, `_hnd_bk`, `_hnd_bk_err2`, `_hnd_valid`, and `_ibins`
-        in place to only include data from valid bins. This is typically called
-        at the end of `_load_data`.
+        # Modifies `_hnd_on`, `_hnd_bk`, `_hnd_bk_err2`, `_hnd_valid`, and `_ibins`
+        # in place to only include data from valid bins. This is typically called
+        # at the end of `_load_data`.
 
-        Returns:
-            The instance itself (self) after modification.
-        """
-        if self._hnd_valid is ... or self._hnd_valid is None:
-            # No validity mask applied yet or loading failed
-            logger.debug("Skipping compression: No validity mask available.")
-            return self
+        # Returns:
+        #     The instance itself (self) after modification.
+        # """
+        # if self._hnd_valid is ... or self._hnd_valid is None:
+        #     # No validity mask applied yet or loading failed
+        #     logger.debug("Skipping compression: No validity mask available.")
+        #     return self
 
-        # Find indices where the mask is True across all energy bins (or per bin?)
-        # Current implementation seems to compress based on the mask directly.
-        # Let's assume we want to keep bins valid in *any* energy bin for spatial dims,
-        # and keep energy bins if they have *any* valid spatial bin.
+        # # Find indices where the mask is True across all energy bins (or per bin?)
+        # # Current implementation seems to compress based on the mask directly.
+        # # Let's assume we want to keep bins valid in *any* energy bin for spatial dims,
+        # # and keep energy bins if they have *any* valid spatial bin.
 
-        # Check if any bins are valid at all
-        if not anp.any(self._hnd_valid):
-            logger.warning("No valid bins found after selection. Data arrays will be empty.")
-            empty_shape_erg = (len(self._ibins[0]), 0, 0)
-            empty_shape_spatial = (0,)
-            self._hnd_on = anp.zeros(empty_shape_erg, like=self._backend, device=self._device)
-            self._hnd_bk = anp.zeros_like(self._hnd_on)
-            self._hnd_bk_err2 = anp.zeros_like(self._hnd_on)
-            self._hnd_valid = anp.zeros_like(self._hnd_on, dtype=bool)
-            self._ibins = [self._ibins[0], # Keep original energy indices? Or empty? Let's keep original for now.
-                           anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device),
-                           anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device)]
-            return self
+        # # Check if any bins are valid at all
+        # if not anp.any(self._hnd_valid):
+        #     logger.warning("No valid bins found after selection. Data arrays will be empty.")
+        #     empty_shape_erg = (len(self._ibins[0]), 0, 0)
+        #     empty_shape_spatial = (0,)
+        #     self._hnd_on = anp.zeros(empty_shape_erg, like=self._backend, device=self._device)
+        #     self._hnd_bk = anp.zeros_like(self._hnd_on)
+        #     self._hnd_bk_err2 = anp.zeros_like(self._hnd_on)
+        #     self._hnd_valid = anp.zeros_like(self._hnd_on, dtype=bool)
+        #     self._ibins = [self._ibins[0], # Keep original energy indices? Or empty? Let's keep original for now.
+        #                    anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device),
+        #                    anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device)]
+        #     return self
 
-        # --- Compress Spatial Dimensions ---
-        # Find RA/Dec indices that are valid in *at least one* energy bin
-        valid_ra_indices = anp.where(anp.any(self._hnd_valid, axis=(0, 2)))[0] # Valid if true for any erg, dec
-        valid_dec_indices = anp.where(anp.any(self._hnd_valid, axis=(0, 1)))[0] # Valid if true for any erg, ra
+        # # --- Compress Spatial Dimensions ---
+        # # Find RA/Dec indices that are valid in *at least one* energy bin
+        # valid_ra_indices = anp.where(anp.any(self._hnd_valid, axis=(0, 2)))[0] # Valid if true for any erg, dec
+        # valid_dec_indices = anp.where(anp.any(self._hnd_valid, axis=(0, 1)))[0] # Valid if true for any erg, ra
 
-        if len(valid_ra_indices) == 0 or len(valid_dec_indices) == 0:
-             logger.warning("No valid spatial bins found after projecting validity. Data arrays will be empty.")
-             # Handle empty case similar to above
-             empty_shape_erg = (len(self._ibins[0]), 0, 0)
-             empty_shape_spatial = (0,)
-             self._hnd_on = anp.zeros(empty_shape_erg, like=self._backend, device=self._device) # Corrected like() usage
-             self._hnd_bk = anp.zeros_like(self._hnd_on)
-             self._hnd_bk_err2 = anp.zeros_like(self._hnd_on)
-             self._hnd_valid = anp.zeros_like(self._hnd_on, dtype=bool)
-             self._ibins = [self._ibins[0],
-                            anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device), # Corrected like() usage
-                            anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device)] # Corrected like() usage
-             return self
+        # if len(valid_ra_indices) == 0 or len(valid_dec_indices) == 0:
+        #      logger.warning("No valid spatial bins found after projecting validity. Data arrays will be empty.")
+        #      # Handle empty case similar to above
+        #      empty_shape_erg = (len(self._ibins[0]), 0, 0)
+        #      empty_shape_spatial = (0,)
+        #      self._hnd_on = anp.zeros(empty_shape_erg, like=self._backend, device=self._device) # Corrected like() usage
+        #      self._hnd_bk = anp.zeros_like(self._hnd_on)
+        #      self._hnd_bk_err2 = anp.zeros_like(self._hnd_on)
+        #      self._hnd_valid = anp.zeros_like(self._hnd_on, dtype=bool)
+        #      self._ibins = [self._ibins[0],
+        #                     anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device), # Corrected like() usage
+        #                     anp.array(empty_shape_spatial, dtype=int, like=self._backend, device=self._device)] # Corrected like() usage
+        #      return self
 
-        # Apply spatial compression to data arrays
-        # Indexing might require conversion for some backends (e.g., torch needs LongTensor)
-        valid_ra_indices_t = anp.asarray(valid_ra_indices, dtype=int, like=self._backend, device=self._device)
-        valid_dec_indices_t = anp.asarray(valid_dec_indices, dtype=int, like=self._backend, device=self._device)
+        # # Apply spatial compression to data arrays
+        # # Indexing might require conversion for some backends (e.g., torch needs LongTensor)
+        # valid_ra_indices_t = anp.asarray(valid_ra_indices, dtype=int, like=self._backend, device=self._device)
+        # valid_dec_indices_t = anp.asarray(valid_dec_indices, dtype=int, like=self._backend, device=self._device)
 
-        # Use advanced indexing (might be slow for large arrays)
-        # Slice along RA first, then Dec
-        self._hnd_on = self._hnd_on[:, valid_ra_indices_t, :]
-        self._hnd_on = self._hnd_on[:, :, valid_dec_indices_t]
-        self._hnd_bk = self._hnd_bk[:, valid_ra_indices_t, :]
-        self._hnd_bk = self._hnd_bk[:, :, valid_dec_indices_t]
-        self._hnd_bk_err2 = self._hnd_bk_err2[:, valid_ra_indices_t, :]
-        self._hnd_bk_err2 = self._hnd_bk_err2[:, :, valid_dec_indices_t]
-        self._hnd_valid = self._hnd_valid[:, valid_ra_indices_t, :]
-        self._hnd_valid = self._hnd_valid[:, :, valid_dec_indices_t]
+        # # Use advanced indexing (might be slow for large arrays)
+        # # Slice along RA first, then Dec
+        # self._hnd_on = self._hnd_on[:, valid_ra_indices_t, :]
+        # self._hnd_on = self._hnd_on[:, :, valid_dec_indices_t]
+        # self._hnd_bk = self._hnd_bk[:, valid_ra_indices_t, :]
+        # self._hnd_bk = self._hnd_bk[:, :, valid_dec_indices_t]
+        # self._hnd_bk_err2 = self._hnd_bk_err2[:, valid_ra_indices_t, :]
+        # self._hnd_bk_err2 = self._hnd_bk_err2[:, :, valid_dec_indices_t]
+        # self._hnd_valid = self._hnd_valid[:, valid_ra_indices_t, :]
+        # self._hnd_valid = self._hnd_valid[:, :, valid_dec_indices_t]
 
-        # Update the stored RA/Dec *original* indices
-        self._ibins[1] = self._ibins[1][valid_ra_indices_t]
-        self._ibins[2] = self._ibins[2][valid_dec_indices_t]
+        # # Update the stored RA/Dec *original* indices
+        # self._ibins[1] = self._ibins[1][valid_ra_indices_t]
+        # self._ibins[2] = self._ibins[2][valid_dec_indices_t]
 
-        # --- Compress Energy Dimension ---
-        # Find energy bins that have *at least one* valid spatial bin remaining
-        valid_erg_indices = anp.where(anp.any(self._hnd_valid, axis=(1, 2)))[0] # Valid if true for any ra, dec
+        # # --- Compress Energy Dimension ---
+        # # Find energy bins that have *at least one* valid spatial bin remaining
+        # valid_erg_indices = anp.where(anp.any(self._hnd_valid, axis=(1, 2)))[0] # Valid if true for any ra, dec
 
-        if len(valid_erg_indices) == 0:
-            logger.warning("No valid energy bins found after projecting validity. Data arrays will be empty.")
-            # Handle empty case
-            empty_shape_spatial = (len(self._ibins[1]), len(self._ibins[2]))
-            empty_shape_erg = (0,) + empty_shape_spatial
-            self._hnd_on = anp.zeros(empty_shape_erg, like=self._backend, device=self._device)
-            self._hnd_bk = anp.zeros_like(self._hnd_on)
-            self._hnd_bk_err2 = anp.zeros_like(self._hnd_on)
-            self._hnd_valid = anp.zeros_like(self._hnd_on, dtype=bool)
-            self._ibins = [anp.array([], dtype=int, like=self._backend, device=self._device),
-                           self._ibins[1], self._ibins[2]]
-            return self
+        # if len(valid_erg_indices) == 0:
+        #     logger.warning("No valid energy bins found after projecting validity. Data arrays will be empty.")
+        #     # Handle empty case
+        #     empty_shape_spatial = (len(self._ibins[1]), len(self._ibins[2]))
+        #     empty_shape_erg = (0,) + empty_shape_spatial
+        #     self._hnd_on = anp.zeros(empty_shape_erg, like=self._backend, device=self._device)
+        #     self._hnd_bk = anp.zeros_like(self._hnd_on)
+        #     self._hnd_bk_err2 = anp.zeros_like(self._hnd_on)
+        #     self._hnd_valid = anp.zeros_like(self._hnd_on, dtype=bool)
+        #     self._ibins = [anp.array([], dtype=int, like=self._backend, device=self._device),
+        #                    self._ibins[1], self._ibins[2]]
+        #     return self
 
-        # Apply energy compression
-        valid_erg_indices_t = anp.asarray(valid_erg_indices, dtype=int, like=self._backend, device=self._device)
-        self._hnd_on = self._hnd_on[valid_erg_indices_t, :, :]
-        self._hnd_bk = self._hnd_bk[valid_erg_indices_t, :, :]
-        self._hnd_bk_err2 = self._hnd_bk_err2[valid_erg_indices_t, :, :]
-        self._hnd_valid = self._hnd_valid[valid_erg_indices_t, :, :]
+        # # Apply energy compression
+        # valid_erg_indices_t = anp.asarray(valid_erg_indices, dtype=int, like=self._backend, device=self._device)
+        # self._hnd_on = self._hnd_on[valid_erg_indices_t, :, :]
+        # self._hnd_bk = self._hnd_bk[valid_erg_indices_t, :, :]
+        # self._hnd_bk_err2 = self._hnd_bk_err2[valid_erg_indices_t, :, :]
+        # self._hnd_valid = self._hnd_valid[valid_erg_indices_t, :, :]
 
-        # Update stored energy indices
-        self._ibins[0] = self._ibins[0][valid_erg_indices_t]
+        # # Update stored energy indices
+        # self._ibins[0] = self._ibins[0][valid_erg_indices_t]
 
-        logger.debug(f"Compression complete. Final shape: {self._hnd_on.shape}")
-        logger.debug(f"Final indices: Energy={len(self._ibins[0])}, RA={len(self._ibins[1])}, Dec={len(self._ibins[2])}")
+        # logger.debug(f"Compression complete. Final shape: {self._hnd_on.shape}")
+        # logger.debug(f"Final indices: Energy={len(self._ibins[0])}, RA={len(self._ibins[1])}, Dec={len(self._ibins[2])}")
 
-        return self
+        # return self
 
     # --- Selection Methods ---
     # Note: These methods modify selectors and trigger reload on next data access

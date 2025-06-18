@@ -169,7 +169,7 @@ from .util import constants, py
 
 # Data layer: Basic modules related to data handling
 from . import datasets
-from . import interface
+
 
 # Model layer: Core model definitions and components
 from .models import (
@@ -187,9 +187,10 @@ from .models import (
     _core_model             # Import base_model for type hinting and internal checks
 )
 
+from . import responses
+
 # Service layer: High-level functional modules implementing core logic
 from . import fitters
-from . import responses
 from . import visualizer
 
 # Utility layer: Additional utilities (e.g., geo-related, imported last)
@@ -595,7 +596,6 @@ __all__ = [
     "visualizer",
     "util",
     "responses",
-    "interface",
 
     # Core utility constants/functions (re-exported)
     "constants",

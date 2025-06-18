@@ -121,26 +121,6 @@ class powerlaw(base):
 
     def flux(self, tevs, **kw):
         """
-        Calculate the differential flux at given energies using the power-law model.
-
-        Parameters
-        ----------
-        tevs : array_like
-            Energies (in TeV) at which to calculate the flux.
-        **kw : dict
-            Additional keyword arguments (ignored).
-
-        Returns
-        -------
-        array_like
-            The differential flux at the given energies.
-        """
-        f0, alpha = self._vas.get_output() # Get current parameter values
-        return self.eval(tevs, f0, alpha) # Call the evaluation function
-
-    # @functools.partial(ar.backend("jax").jit,static_argnums=(0,))
-    def eval(self, tevs, *args):
-        """
         Evaluate the power-law function.
 
         F(E) = f0 * (E / epiv)^(-alpha)
@@ -157,40 +137,41 @@ class powerlaw(base):
         array_like
             The calculated flux values.
         """
-        f0, alpha = args
+        f0, alpha = self._vas.get_output() # Get current parameter values
+        #f0, alpha = args
         f0 = self.unit * f0 # Apply flux unit scaling
         # Calculate power-law flux
         return f0 * (tevs / self.epiv) ** (-alpha)
 
-    def flux_inte(self, edge_tevs, **kw):
-        """
-        Calculate the integrated flux over energy bins using the power-law model.
+    # def flux_inte(self, edge_tevs, **kw):
+    #     """
+    #     Calculate the integrated flux over energy bins using the power-law model.
 
-        Integral of F(E) dE = f0 * epiv^alpha * [E^(1-alpha) / (1-alpha)]
+    #     Integral of F(E) dE = f0 * epiv^alpha * [E^(1-alpha) / (1-alpha)]
 
-        Parameters
-        ----------
-        edge_tevs : array_like, shape (N, 2)
-            Array of energy bin edges (in TeV). Each row contains [E_min, E_max].
-        **kw : dict
-            Additional keyword arguments (ignored).
+    #     Parameters
+    #     ----------
+    #     edge_tevs : array_like, shape (N, 2)
+    #         Array of energy bin edges (in TeV). Each row contains [E_min, E_max].
+    #     **kw : dict
+    #         Additional keyword arguments (ignored).
 
-        Returns
-        -------
-        array_like, shape (N,)
-            The integrated flux within each energy bin.
-        """
-        f0, alpha = self._vas.get_output() # Get current parameter values
-        f0 = self.unit * f0 # Apply flux unit scaling
-        edge_r = edge_tevs / self.epiv # Normalize energy edges by pivot energy
+    #     Returns
+    #     -------
+    #     array_like, shape (N,)
+    #         The integrated flux within each energy bin.
+    #     """
+    #     f0, alpha = self._vas.get_output() # Get current parameter values
+    #     f0 = self.unit * f0 # Apply flux unit scaling
+    #     edge_r = edge_tevs / self.epiv # Normalize energy edges by pivot energy
 
-        xp = anp.infer_backend(edge_tevs) # Infer backend (numpy, cupy, etc.)
-        # Calculate the difference of the integrated function at the bin edges
-        # Integral[E^(-alpha)] = E^(1-alpha) / (1-alpha)
-        vs = xp.diff(edge_r ** (1 - alpha), axis=-1)
-        # Apply normalization constants
-        vs = vs * (self.epiv / (1 - alpha) * f0)
-        return vs
+    #     xp = anp.infer_backend(edge_tevs) # Infer backend (numpy, cupy, etc.)
+    #     # Calculate the difference of the integrated function at the bin edges
+    #     # Integral[E^(-alpha)] = E^(1-alpha) / (1-alpha)
+    #     vs = xp.diff(edge_r ** (1 - alpha), axis=-1)
+    #     # Apply normalization constants
+    #     vs = vs * (self.epiv / (1 - alpha) * f0)
+    #     return vs
 
 
 class logparabola(base):
@@ -241,30 +222,6 @@ class logparabola(base):
 
     def flux(self, tevs, **kw):
         """
-        Calculate the differential flux at given energies using the log-parabola model.
-
-        Parameters
-        ----------
-        tevs : array_like
-            Energies (in TeV) at which to calculate the flux.
-        **kw : dict
-            Additional keyword arguments (ignored).
-
-        Returns
-        -------
-        array_like
-            The differential flux at the given energies.
-        """
-        f0, alpha, beta = self._vas.get_output() # Get current parameter values
-        return self.eval(tevs, f0, alpha, beta) # Call the evaluation function
-
-        # f0=self.unit*f0
-        #
-        # tevs_normal=tevs/self.epiv
-        # return f0*(tevs_normal)**(-alpha-beta*np.log(tevs_normal))
-
-    def eval(self, tevs, *args):
-        """
         Evaluate the log-parabola function.
 
         F(E) = f0 * (E / epiv)^(-alpha - beta * log(E / epiv))
@@ -281,137 +238,137 @@ class logparabola(base):
         array_like
             The calculated flux values.
         """
-        f0, alpha, beta = args
+        f0, alpha, beta = self._vas.get_output() # Get current parameter values
         f0 = self.unit * f0 # Apply flux unit scaling
         tevs_normal = tevs / self.epiv # Normalize energy by pivot energy
         # Calculate log-parabola flux
         return f0 * (tevs_normal) ** (-alpha - beta * anp.log(tevs_normal))
 
-    def flux_inte(self, edge_tevs, **kw):
-        """
-        Calculate the integrated flux over energy bins using the log-parabola model.
+    # def flux_inte(self, edge_tevs, **kw):
+    #     """
+    #     Calculate the integrated flux over energy bins using the log-parabola model.
 
-        Uses analytical integration involving special functions (erfcx, dawsn).
+    #     Uses analytical integration involving special functions (erfcx, dawsn).
 
-        Parameters
-        ----------
-        edge_tevs : array_like, shape (N, 2)
-            Array of energy bin edges (in TeV). Each row contains [E_min, E_max].
-        **kw : dict
-            Additional keyword arguments (ignored).
+    #     Parameters
+    #     ----------
+    #     edge_tevs : array_like, shape (N, 2)
+    #         Array of energy bin edges (in TeV). Each row contains [E_min, E_max].
+    #     **kw : dict
+    #         Additional keyword arguments (ignored).
 
-        Returns
-        -------
-        array_like, shape (N,)
-            The integrated flux within each energy bin.
-        """
-        f0, alpha, beta = self._vas.get_output() # Get current parameter values
+    #     Returns
+    #     -------
+    #     array_like, shape (N,)
+    #         The integrated flux within each energy bin.
+    #     """
+    #     f0, alpha, beta = self._vas.get_output() # Get current parameter values
 
-        f0_scale = self.unit * f0 # Apply flux unit scaling
-        edge_tev_temp = edge_tevs / self.epiv # Normalize energy edges by pivot energy
-        # edge_tev_temp=self.data_set.edge_tev/self.epiv_tev
+    #     f0_scale = self.unit * f0 # Apply flux unit scaling
+    #     edge_tev_temp = edge_tevs / self.epiv # Normalize energy edges by pivot energy
+    #     # edge_tev_temp=self.data_set.edge_tev/self.epiv_tev
 
-        # Analytical integration method (Method 0)
-        # This method uses special functions for precise integration.
-        if beta > 0:
-            # Integration formula for beta > 0 using erfcx (scaled complementary error function)
-            temp1 = (
-                -f0_scale
-                * edge_tevs
-                * np.sqrt(math.pi)
-                * (edge_tev_temp) ** (-alpha - beta * np.log(edge_tev_temp))
-                / (2 * np.sqrt(beta))
-            )
-            temp2 = scipy.special.erfcx(
-                (-1 + alpha + 2 * beta * np.log(edge_tev_temp)) / (2 * np.sqrt(beta))
-            )
-            temp = temp1 * temp2
-        elif beta < 0:
-            # Integration formula for beta < 0 using Dawson's function
-            temp1 = (
-                -f0_scale
-                * edge_tevs
-                * (edge_tev_temp) ** (-alpha - beta * np.log(edge_tev_temp))
-                / (math.sqrt(-beta))
-            )
+    #     # Analytical integration method (Method 0)
+    #     # This method uses special functions for precise integration.
+    #     if beta > 0:
+    #         # Integration formula for beta > 0 using erfcx (scaled complementary error function)
+    #         temp1 = (
+    #             -f0_scale
+    #             * edge_tevs
+    #             * np.sqrt(math.pi)
+    #             * (edge_tev_temp) ** (-alpha - beta * np.log(edge_tev_temp))
+    #             / (2 * np.sqrt(beta))
+    #         )
+    #         temp2 = scipy.special.erfcx(
+    #             (-1 + alpha + 2 * beta * np.log(edge_tev_temp)) / (2 * np.sqrt(beta))
+    #         )
+    #         temp = temp1 * temp2
+    #     elif beta < 0:
+    #         # Integration formula for beta < 0 using Dawson's function
+    #         temp1 = (
+    #             -f0_scale
+    #             * edge_tevs
+    #             * (edge_tev_temp) ** (-alpha - beta * np.log(edge_tev_temp))
+    #             / (math.sqrt(-beta))
+    #         )
 
-            xp = anp.infer_backend(edge_tevs) # Infer backend
-            if xp is np: # Use scipy's dawsn for numpy backend
-                temp2 = scipy.special.dawsn(
-                    (-1 + alpha + 2 * beta * np.log(edge_tev_temp))
-                    / (2 * math.sqrt(-beta))
-                )
-            else: # Use scipy's dawsn and convert back for other backends (e.g., cupy)
-                # Note: Assumes dawsn is available in scipy even if using cupy array
-                temp2 = xp.array(
-                    scipy.special.dawsn(
-                        (-1 + alpha + 2 * beta * np.log(edge_tev_temp.get())) # .get() for cupy
-                        / (2 * math.sqrt(-beta))
-                    )
-                )
+    #         xp = anp.infer_backend(edge_tevs) # Infer backend
+    #         if xp is np: # Use scipy's dawsn for numpy backend
+    #             temp2 = scipy.special.dawsn(
+    #                 (-1 + alpha + 2 * beta * np.log(edge_tev_temp))
+    #                 / (2 * math.sqrt(-beta))
+    #             )
+    #         else: # Use scipy's dawsn and convert back for other backends (e.g., cupy)
+    #             # Note: Assumes dawsn is available in scipy even if using cupy array
+    #             temp2 = xp.array(
+    #                 scipy.special.dawsn(
+    #                     (-1 + alpha + 2 * beta * np.log(edge_tev_temp.get())) # .get() for cupy
+    #                     / (2 * math.sqrt(-beta))
+    #                 )
+    #             )
 
-            temp = temp1 * temp2
-        else: # beta == 0: Reduces to power-law integration
-            temp = edge_tevs * (edge_tev_temp) ** (-alpha) / (1 - alpha) * f0_scale
+    #         temp = temp1 * temp2
+    #     else: # beta == 0: Reduces to power-law integration
+    #         temp = edge_tevs * (edge_tev_temp) ** (-alpha) / (1 - alpha) * f0_scale
 
-        # Calculate the difference of the integrated function at the bin edges
-        excess = np.diff(temp, axis=-1)
+    #     # Calculate the difference of the integrated function at the bin edges
+    #     excess = np.diff(temp, axis=-1)
 
-        """
-        #method 1  useful, fast, less precise (Numerical integration via sampling)
-        n_sample=10000
-        temp=cp.linspace(cp.log10(self.data_set.edge_tev[0]),cp.log10(self.data_set.edge_tev[-1]),(n_sample)*(len(self.data_set.edge_tev)-1)+1)
-        width_sample=cp.diff(cp.power(10,temp))
-        center_sample=cp.power(10,cp.diff(temp)/2+temp[:-1])
-        values_integral=f0*(center_sample/self.epiv_tev)**(-alpha-beta*cp.log(center_sample/self.epiv_tev))*width_sample
-        excess,_=cp.histogram(center_sample,weights=values_integral,bins=self.data_set.edge_tev)
-        """
+    #     """
+    #     #method 1  useful, fast, less precise (Numerical integration via sampling)
+    #     n_sample=10000
+    #     temp=cp.linspace(cp.log10(self.data_set.edge_tev[0]),cp.log10(self.data_set.edge_tev[-1]),(n_sample)*(len(self.data_set.edge_tev)-1)+1)
+    #     width_sample=cp.diff(cp.power(10,temp))
+    #     center_sample=cp.power(10,cp.diff(temp)/2+temp[:-1])
+    #     values_integral=f0*(center_sample/self.epiv_tev)**(-alpha-beta*cp.log(center_sample/self.epiv_tev))*width_sample
+    #     excess,_=cp.histogram(center_sample,weights=values_integral,bins=self.data_set.edge_tev)
+    #     """
 
-        """
-        #method 2 (Alternative analytical form, potentially using cupyx)
-        if True:
-            temp1=(alpha-1)**2/(4*beta)
-            temp2=cp.log(f0*self.epiv_tev*cp.sqrt(cp.pi)/(2*cp.sqrt(beta)))+temp1
-            temp2=cp.exp(temp2)
-            temp3=-cupyx.scipy.special.erfc((-1+alpha+2*beta*cp.log(self.data_set.edge_tev/self.epiv_tev))/(2*cp.sqrt(beta)))
-            temp4=temp2*temp3
-            excess=(temp4[1:]-temp4[:-1])
-        """
+    #     """
+    #     #method 2 (Alternative analytical form, potentially using cupyx)
+    #     if True:
+    #         temp1=(alpha-1)**2/(4*beta)
+    #         temp2=cp.log(f0*self.epiv_tev*cp.sqrt(cp.pi)/(2*cp.sqrt(beta)))+temp1
+    #         temp2=cp.exp(temp2)
+    #         temp3=-cupyx.scipy.special.erfc((-1+alpha+2*beta*cp.log(self.data_set.edge_tev/self.epiv_tev))/(2*cp.sqrt(beta)))
+    #         temp4=temp2*temp3
+    #         excess=(temp4[1:]-temp4[:-1])
+    #     """
 
-        """
-        #method 3,  too slow to finish job!!!!! (Symbolic integration using sympy)
+    #     """
+    #     #method 3,  too slow to finish job!!!!! (Symbolic integration using sympy)
         
-        temp4=[]
-        temp=sympy.sympify("f0*exp((alpha+1)**2/(4*beta))*epiv*sqrt(pi)/(2*sqrt(beta))*(-erfc((-1+alpha+2*beta*log(e/epiv))/(2*sqrt(beta))))",locals={"beta":sympy.symbols("beta")})
-        for i in range(len(self.data_set.edge_tev)):
-            e=float(self.data_set.edge_tev[i].get())
-            temp4.append(temp.evalf(subs={"f0":f0,"alpha":alpha,"beta":beta,"epiv":3,"e":e},n=30))
+    #     temp4=[]
+    #     temp=sympy.sympify("f0*exp((alpha+1)**2/(4*beta))*epiv*sqrt(pi)/(2*sqrt(beta))*(-erfc((-1+alpha+2*beta*log(e/epiv))/(2*sqrt(beta))))",locals={"beta":sympy.symbols("beta")})
+    #     for i in range(len(self.data_set.edge_tev)):
+    #         e=float(self.data_set.edge_tev[i].get())
+    #         temp4.append(temp.evalf(subs={"f0":f0,"alpha":alpha,"beta":beta,"epiv":3,"e":e},n=30))
 
-        excess=cp.empty(shape=(len(self.data_set.edge_tev)-1,))
-        for i in range(len(excess)):
-            excess[i]=float(sympy.re(temp4[i+1]-temp4[i]))
-        """
+    #     excess=cp.empty(shape=(len(self.data_set.edge_tev)-1,))
+    #     for i in range(len(excess)):
+    #         excess[i]=float(sympy.re(temp4[i+1]-temp4[i]))
+    #     """
 
-        """
-        #method 4   useful (Numerical integration using ROOT TF1)
-        f1=ROOT.TF1("f1","[f0]*(x/[epiv])**(-[alpha]-[beta]*log(x/[epiv]))")
-        f1.SetParameter("f0",f0)
-        f1.SetParameter("alpha",alpha)
-        f1.SetParameter("beta",beta)
-        f1.SetParameter("epiv",self.epiv_tev)
-        excess=cp.empty(shape=(len(self.data_set.edge_tev)-1,))
-        for i in range(len(self.data_set.edge_tev)-1):
-            excess[i]=f1.Integral(self.data_set.edge_tev[i],self.data_set.edge_tev[i+1])
-        """
+    #     """
+    #     #method 4   useful (Numerical integration using ROOT TF1)
+    #     f1=ROOT.TF1("f1","[f0]*(x/[epiv])**(-[alpha]-[beta]*log(x/[epiv]))")
+    #     f1.SetParameter("f0",f0)
+    #     f1.SetParameter("alpha",alpha)
+    #     f1.SetParameter("beta",beta)
+    #     f1.SetParameter("epiv",self.epiv_tev)
+    #     excess=cp.empty(shape=(len(self.data_set.edge_tev)-1,))
+    #     for i in range(len(self.data_set.edge_tev)-1):
+    #         excess[i]=f1.Integral(self.data_set.edge_tev[i],self.data_set.edge_tev[i+1])
+    #     """
 
-        # np.nan_to_num(excess,copy=False,nan=np.inf,posinf=None,neginf=None)
+    #     # np.nan_to_num(excess,copy=False,nan=np.inf,posinf=None,neginf=None)
 
-        # self.f0_last=f0
-        # self.alpha_last=alpha
-        # self.beta_last=beta
-        # self.excess_energy_last=excess
+    #     # self.f0_last=f0
+    #     # self.alpha_last=alpha
+    #     # self.beta_last=beta
+    #     # self.excess_energy_last=excess
 
-        return excess
+    #     return excess
 
 
 class powerecut(base):

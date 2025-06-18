@@ -743,12 +743,59 @@ class variable_expr(variable_base):
         """Provides a concise representation of the expression."""
         # Shorten class name for brevity (e.g., variable_sum -> sum)
         class_name_short = self.__class__.__name__.replace("variable_", "")
-        # Join names of unique underlying variables safely
+        # Join the names of unique underlying variables safely
         element_names = ",".join([getattr(item, 'name', '?') for item in self._elements])
 
         return f"<{class_name_short}({element_names})>"
 
     # name property removed as it defaulted to repr() which is now handled in __init__
+
+
+    def _repr_html_(self) -> str:
+        """
+        Returns HTML representation for Jupyter notebook display.
+        
+        Returns:
+            Complete HTML string for displaying the variable expression in notebooks.
+        """
+        
+        # Build as a styled list
+        html = f"""
+    <ul style="border: 1px solid #bdc3c7; border-radius: 5px; padding: 10px; margin: 5px 0; background-color: #f8f9fa; list-style: none;">
+        {self._get_params_html()}
+    </ul>
+    """
+        return html
+
+    def _get_params_html(self) -> str:
+        """
+        Returns HTML representation of parameters for this variable expression.
+        
+        This method can be overridden by subclasses to customize parameter display.
+        
+        Returns:
+            HTML string representing the expression's underlying parameters.
+        """
+        params_html = ""
+        for var in self._elements:
+            if hasattr(var, 'name') and hasattr(var, 'value'):
+                name = var.name
+                value = var.value
+                error = getattr(var, 'error', None)
+                
+                if error is not None and not np.isnan(error):
+                    error_str = f" ± {error:.4g}"
+                    error_color = "#27ae60"  # Green for valid error
+                else:
+                    error_str = " (no error)"
+                    error_color = "#95a5a6"  # Gray for no error
+                
+                params_html += f"""<li style="color: #3498db;">
+                        <strong style="color: #2c3e50;">{name}:</strong>
+                        <span style="color: #e74c3c;">{value:.4g}</span>
+                        <span style="color: {error_color};">{error_str}</span>
+                    </li>"""
+        return params_html
 
 
 class variable_func(variable_expr):

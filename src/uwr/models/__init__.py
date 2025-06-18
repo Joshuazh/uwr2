@@ -15,7 +15,7 @@ making essential elements easily accessible via `from uwr.models import ...`.
 from . import _core_model
 from . import sed
 from . import space
-from . import grb
+#from . import grb
 from . import base_variable  # Module defining model variables and expressions
 from . import predefined  # Module containing predefined composite mod18589724678els
 

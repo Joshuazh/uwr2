@@ -198,22 +198,31 @@ class _base_model(json.JSONDecodeError):
 
     def _repr_html_(self) -> str:
         """Returns an HTML representation of the model for Jupyter notebooks."""
-        params_html = "".join(
-            f"""<li style="color: #3498db;">
-                    <strong style="color: #2c3e50;">{name}:</strong>
-                    <span style="color: #e74c3c;">{self._vas[name].value:.4g}</span>
-                    <span style="color: #95a5a6;"></span>
-                </li>"""
-            for name in self._vas.get_names()
-        )
+        # Reuse the HTML representation from variable_expr
+        vas_html = self._vas._repr_html_() if hasattr(self._vas, '_repr_html_') else str(self._vas)
+        
+        # Get additional header content (can be overridden by subclasses)
+        header_content = self._get_header_content() if hasattr(self, '_get_header_content') else ""
+        
         return f"""
         <div style="border: 1px solid #ddd; padding: 10px; border-radius: 5px; background-color: #f9f9f9; margin-bottom: 10px;">
             <h4 style="color: #2980b9; margin-top: 0;">{self.name} (<code style="color: #c0392b; background-color: #ecf0f1; padding: 2px 4px; border-radius: 3px;">{self.__class__.__name__}</code>)</h4>
-            <ul style="list-style-type: none; padding-left: 0;">
-                {params_html}
-            </ul>
+            {header_content}
+            {vas_html}
         </div>
         """
+
+    def _get_header_content(self) -> str:
+        """
+        Returns additional content to be inserted after the name/class header.
+        
+        This method can be overridden by subclasses to add custom information
+        (e.g., unit, epiv for SED models).
+        
+        Returns:
+            HTML string with additional header content, or empty string.
+        """
+        return ""
 
 
 class base_model(_base_model):
@@ -808,36 +817,36 @@ class model_expr(base_model):
         # Setting via combined _vas automatically propagates to elements if vas.setter worked correctly
         return self._vas.set_input(values)
 
-    @property
-    def _cache_parameters(self) -> List[Union[int, float]]:
-        """Gets input parameters with caching logic (using combined vas)."""
-        return self._vas.get_input()
+    # @property
+    # def _cache_parameters(self) -> List[Union[int, float]]:
+    #     """Gets input parameters with caching logic (using combined vas)."""
+    #     return self._vas.get_input()
 
-    @_cache_parameters.setter
-    def _cache_parameters(self, values: np.ndarray) -> None:
-        """Sets input parameters with caching logic (using combined vas)."""
-        temp = self._vas.get_input()
-        if all(item1 == item2 for item1, item2 in zip(temp, values)):
-            return
-        else:
-            self._vas.set_input(values)
-            # Invalidate flux caches (assuming flux depends on parameters)
-            self._flux = None
-            self._flux_inte = None
-            self._cachedv_flux = None # Also clear the other cache if used
+    # @_cache_parameters.setter
+    # def _cache_parameters(self, values: np.ndarray) -> None:
+    #     """Sets input parameters with caching logic (using combined vas)."""
+    #     temp = self._vas.get_input()
+    #     if all(item1 == item2 for item1, item2 in zip(temp, values)):
+    #         return
+    #     else:
+    #         self._vas.set_input(values)
+    #         # Invalidate flux caches (assuming flux depends on parameters)
+    #         self._flux = None
+    #         self._flux_inte = None
+    #         self._cachedv_flux = None # Also clear the other cache if used
 
-            # Explicitly update parameters in elements using their own setters
-            # This might seem redundant if vas setter works perfectly, but adds robustness.
-            # It ensures element-specific logic in their parameter setters is triggered.
-            # This assumes the parameter order in 'values' matches the combined vas input order.
-            # We need to correctly slice 'values' for each element.
-            current_idx = 0
-            for i in range(len(self._elements)):
-                 num_params_element = len(self._elements[i].parameters) # Get number of params for this element
-                 element_params = values[current_idx : current_idx + num_params_element]
-                 # Use the element's own parameter setter (could be standard or cached version)
-                 self._elements[i].parameters = element_params # Or _cache_parameters if that's intended
-                 current_idx += num_params_element
+    #         # Explicitly update parameters in elements using their own setters
+    #         # This might seem redundant if vas setter works perfectly, but adds robustness.
+    #         # It ensures element-specific logic in their parameter setters is triggered.
+    #         # This assumes the parameter order in 'values' matches the combined vas input order.
+    #         # We need to correctly slice 'values' for each element.
+    #         current_idx = 0
+    #         for i in range(len(self._elements)):
+    #              num_params_element = len(self._elements[i].parameters) # Get number of params for this element
+    #              element_params = values[current_idx : current_idx + num_params_element]
+    #              # Use the element's own parameter setter (could be standard or cached version)
+    #              self._elements[i].parameters = element_params # Or _cache_parameters if that's intended
+    #              current_idx += num_params_element
 
 
     def __deepcopy__(self, memo: Dict) -> 'model_expr':
@@ -1204,23 +1213,23 @@ class base_sed(energy_density):
         tevs_safe = np.maximum(tevs, 1e-10) # Avoid division by zero or log(0) issues if used later
         return self.flux(tevs=tevs_safe) * tevs_safe**2
 
-    def flux_inte(self, edge_tevs: np.ndarray, **kw: Any) -> np.ndarray:
-        """
-        Calculates the integrated flux within energy bins defined by `edge_tevs`.
+    # def flux_inte(self, edge_tevs: np.ndarray, **kw: Any) -> np.ndarray:
+    #     """
+    #     Calculates the integrated flux within energy bins defined by `edge_tevs`.
 
-        Uses numerical integration (`util.integrate_sed.quad`) by default.
+    #     Uses numerical integration (`util.integrate_sed.quad`) by default.
 
-        Args:
-            edge_tevs: Array of energy bin edges (in TeV). Must have length N+1 for N bins.
-            **kw: Additional keyword arguments passed to the integration tool (if any).
+    #     Args:
+    #         edge_tevs: Array of energy bin edges (in TeV). Must have length N+1 for N bins.
+    #         **kw: Additional keyword arguments passed to the integration tool (if any).
 
-        Returns:
-            Array of integrated flux values for each bin (length N).
-        """
-        # Use a numerical integration helper
-        integrator = util.integrate_sed.quad(self) # Pass the model instance itself
-        integrator.set_ps(edge_tevs=edge_tevs) # Set the integration limits
-        return integrator.eval() # Perform the integration
+    #     Returns:
+    #         Array of integrated flux values for each bin (length N).
+    #     """
+    #     # Use a numerical integration helper
+    #     integrator = util.integrate_sed.quad(self) # Pass the model instance itself
+    #     integrator.set_ps(edge_tevs=edge_tevs) # Set the integration limits
+    #     return integrator.eval() # Perform the integration
 
     def flux_error(self, tevs: np.ndarray, **kw: Any) -> np.ndarray:
         """
@@ -1273,6 +1282,24 @@ class base_sed(energy_density):
         # Combine errors in quadrature (sqrt of sum of squares)
         total_error_sq = np.sum(diff * diff, axis=0)
         return np.sqrt(total_error_sq)
+    
+    def _get_header_content(self) -> str:
+        """
+        Returns additional HTML content to be inserted after the name/class header.
+        
+        Provides SED-specific information like unit, epiv, and dim.
+        
+        Returns:
+            HTML string with SED-specific header content.
+        """
+        return f"""
+            <p style="margin: 5px 0; font-size: 0.9em; color: #666;">
+                <strong>Unit:</strong> {self.unit} | 
+                <strong>Pivot Energy:</strong> {self.epiv} TeV
+            </p>
+        """
+    
+    
 
 
 # --- Spatial Models ---
@@ -1321,23 +1348,23 @@ class base_space(base_model):
         # Default implementation returns None, subclasses should provide actual center
         return None, None
 
-    def is_source_region(self, ras: np.ndarray, decs: np.ndarray) -> Union[bool, np.ndarray]:
-        """
-        Checks if given coordinates are within the source's defined region.
+    # def is_source_region(self, ras: np.ndarray, decs: np.ndarray) -> Union[bool, np.ndarray]:
+    #     """
+    #     Checks if given coordinates are within the source's defined region.
 
-        Useful for optimization, e.g., skipping calculations outside the source extent.
-        Default implementation assumes the source covers all points.
+    #     Useful for optimization, e.g., skipping calculations outside the source extent.
+    #     Default implementation assumes the source covers all points.
 
-        Args:
-            ras: Array of Right Ascension values (in radians).
-            decs: Array of Declination values (in radians).
+    #     Args:
+    #         ras: Array of Right Ascension values (in radians).
+    #         decs: Array of Declination values (in radians).
 
-        Returns:
-            A boolean or a boolean array indicating if each coordinate pair is
-            within the source region. Defaults to True.
-        """
-        # Subclasses (like Disk, Box) can implement specific checks
-        return True
+    #     Returns:
+    #         A boolean or a boolean array indicating if each coordinate pair is
+    #         within the source region. Defaults to True.
+    #     """
+    #     # Subclasses (like Disk, Box) can implement specific checks
+    #     return True
 
     @abstractmethod
     def flux(self, *, ras: np.ndarray, decs: np.ndarray) -> np.ndarray:
@@ -1355,6 +1382,8 @@ class base_space(base_model):
             Array of normalized spatial density values corresponding to the input coordinates.
         """
         raise NotImplementedError # Subclasses must define the spatial shape
+
+
 
 
 # --- Combined SED and Spatial Model ---

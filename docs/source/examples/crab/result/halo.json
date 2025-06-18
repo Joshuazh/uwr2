@@ -1,0 +1,100 @@
+{
+    "header": "model",
+    "info": {
+        "__class__.__name__": "sed_space",
+        "name": "halo",
+        "elements": [
+            {
+                "__class__.__name__": "powerecut",
+                "name": null,
+                "vas": {
+                    "__class__.__name__": "variable_expr",
+                    "elements": [
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "f0",
+                            "value": 2.8546402203836343,
+                            "error": 0.285677154672485,
+                            "low": 0.0,
+                            "up": Infinity,
+                            "kw": {
+                                "fixed": false
+                            }
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "alpha",
+                            "value": 1.5431566907494951,
+                            "error": 0.13647358755555017,
+                            "low": 1.0,
+                            "up": 5.0,
+                            "kw": {
+                                "fixed": false
+                            }
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "ecut",
+                            "value": 28.581760877088094,
+                            "error": 3.739798914115722,
+                            "low": 0.1,
+                            "up": Infinity,
+                            "kw": {
+                                "fixed": false
+                            }
+                        }
+                    ],
+                    "kw": {}
+                },
+                "_kw": {
+                    "unit": 1e-14,
+                    "epiv": 10
+                }
+            },
+            {
+                "__class__.__name__": "gaus",
+                "name": "gaus",
+                "vas": {
+                    "__class__.__name__": "variable_expr",
+                    "elements": [
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "ra0",
+                            "value": 85.692022264203,
+                            "error": 0.06924092073349186,
+                            "low": -180.0,
+                            "up": 360.0,
+                            "kw": {
+                                "fixed": false
+                            }
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "dec0",
+                            "value": 23.18479901909601,
+                            "error": 0.0583330373927069,
+                            "low": -40.0,
+                            "up": 90.0,
+                            "kw": {
+                                "fixed": false
+                            }
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "sigma",
+                            "value": 0.9931355350766989,
+                            "error": 0.05219113249408347,
+                            "low": -10.0,
+                            "up": 10.0,
+                            "kw": {
+                                "fixed": false
+                            }
+                        }
+                    ],
+                    "kw": {}
+                },
+                "_kw": {}
+            }
+        ]
+    }
+}

@@ -541,47 +541,53 @@ class base_data_binned(base_data):
             RuntimeError: If compression fails due to dimension mismatches or
                           other processing errors.
         """
-        logger.debug(f"Starting compression for data object '{self.name}'...")
+        
 
-        # --- Pre-checks ---
-        if self._hnd_valid is ...:
-            logger.debug("Compression skipped: hnd_valid is Ellipsis (all valid).")
-            # Ensure ibins reflects the full range if it's None or inconsistent
-            if self._ibins is None and self._hnd_on is not None:
-                 self._ibins = [anp.arange(s, like=self._backend, device=self._device) for s in self._hnd_on.shape]
-                 logger.debug("Initialized _ibins for uncompressed data.")
-            return self
-        if self._hnd_valid is None:
-            logger.warning("Compression skipped: hnd_valid is None. Cannot determine valid bins.")
-            return self
-        # ibins should ideally be set before or during the first compression
-        # If hnd_on exists but ibins doesn't, initialize ibins before compressing
-        if self._ibins is None and self._hnd_on is not None:
-             self._ibins = [anp.arange(s, like=self._backend, device=self._device) for s in self._hnd_on.shape]
-             logger.debug("Initialized _ibins before compression.")
-        elif self._ibins is None:
-             logger.warning("Compression skipped: _ibins is None and shape information unavailable.")
-             return self
+        # logger.debug(f"Starting compression for data object '{self.name}'...")
+
+        # # --- Pre-checks ---
+        # if self._hnd_valid is ...:
+        #     logger.debug("Compression skipped: hnd_valid is Ellipsis (all valid).")
+        #     # Ensure ibins reflects the full range if it's None or inconsistent
+        #     if self._ibins is None and self._hnd_on is not None:
+        #          self._ibins = [anp.arange(s, like=self._backend, device=self._device) for s in self._hnd_on.shape]
+        #          logger.debug("Initialized _ibins for uncompressed data.")
+        #     return self
+        # if self._hnd_valid is None:
+        #     logger.warning("Compression skipped: hnd_valid is None. Cannot determine valid bins.")
+        #     return self
+        # # ibins should ideally be set before or during the first compression
+        # # If hnd_on exists but ibins doesn't, initialize ibins before compressing
+        # if self._ibins is None and self._hnd_on is not None:
+        #      self._ibins = [anp.arange(s, like=self._backend, device=self._device) for s in self._hnd_on.shape]
+        #      logger.debug("Initialized _ibins before compression.")
+        # elif self._ibins is None:
+        #      logger.warning("Compression skipped: _ibins is None and shape information unavailable.")
+        #      return self
 
 
         # Ensure hnd_valid is a boolean array on the correct backend/device
-        try:
-            hnd_valid_bool = anp.asarray(self._hnd_valid, dtype=bool, like=self._backend)
-            if self._backend == "torch":
-                hnd_valid_bool = hnd_valid_bool.to(self._device)
-        except Exception as e:
-            logger.error(
-                f"Could not convert _hnd_valid to boolean array for compression: {e}"
-            )
-            raise RuntimeError("Failed to prepare validity mask for compression") from e
+        # try:
+        #     hnd_valid_bool = anp.asarray(self._hnd_valid, dtype=bool, like=self._backend)
+        #     if self._backend == "torch":
+        #         hnd_valid_bool = hnd_valid_bool.to(self._device)
+        # except Exception as e:
+        #     logger.error(
+        #         f"Could not convert _hnd_valid to boolean array for compression: {e}"
+        #     )
+        #     raise RuntimeError("Failed to prepare validity mask for compression") from e
 
         # Check if there are any valid bins at all
-        if not anp.any(hnd_valid_bool):
+        if self._hnd_valid is None or self._hnd_valid is ...:
+            return self 
+        
+        hnd_valid=self._hnd_valid
+        if not anp.any(hnd_valid):
             logger.warning(
                 f"No valid data bins found for '{self.name}' during compression. Data arrays will become empty."
             )
             # Handle the case of no valid bins: create empty arrays with correct ndim
-            original_ndim = hnd_valid_bool.ndim
+            original_ndim = hnd_valid.ndim
             empty_shape = (0,) * original_ndim
             empty_array_float = anp.zeros(empty_shape, dtype=float, like=self._backend, device=self._device) # Assuming float for counts/errors
             empty_array_bool = anp.zeros(empty_shape, dtype=bool, like=self._backend, device=self._device)
@@ -600,88 +606,38 @@ class base_data_binned(base_data):
             logger.info(f"Data arrays and ibins for '{self.name}' cleared due to no valid bins.")
             return self
 
+        
         # --- Calculate Slices and New Indices ---
+        ndim = hnd_valid.ndim
         slice_sel = [] # Will store slices for indexing the main arrays
-        new_ibins = [] # Will store the updated index arrays for _ibins
-        ndim = hnd_valid_bool.ndim
+        
+        for i in range(ndim):
+            # Axes to sum over (all except the current one)
+            axis_to_sum = tuple(j for j in range(ndim) if j != i)
+            # Project validity onto the current axis: check if any bin along other axes is valid for each slice in this dim
+            h1d_valid = anp.sum(hnd_valid, axis=axis_to_sum) > 0
 
-        if len(self._ibins) != ndim:
-             logger.error(
-                 f"Dimension mismatch: _hnd_valid ({ndim}D) vs _ibins ({len(self._ibins)} axes). Cannot compress."
-             )
-             raise RuntimeError("Dimension mismatch prevents compression.")
+            # Get the indices where the projected validity is True
+            if self._backend == "torch":
+                # nonzero returns a tuple of tensors, one for each dimension
+                valid_indices_axis = anp.nonzero(h1d_valid, as_tuple=True)[0]
+            else:  # numpy/cupy
+                valid_indices_axis = anp.nonzero(h1d_valid)[0]
 
-        try:
-            for i in range(ndim):
-                # Axes to sum over (all except the current one)
-                axis_to_sum = tuple(j for j in range(ndim) if j != i)
-                # Project validity onto the current axis: check if any bin along other axes is valid for each slice in this dim
-                h1d_valid = anp.sum(hnd_valid_bool, axis=axis_to_sum) > 0
-
-                # Get the indices where the projected validity is True
-                if self._backend == "torch":
-                    # nonzero returns a tuple of tensors, one for each dimension
-                    valid_indices_axis = anp.nonzero(h1d_valid, as_tuple=True)[0]
-                else:  # numpy/cupy
-                    valid_indices_axis = anp.nonzero(h1d_valid)[0]
-
-                if len(valid_indices_axis) == 0:
-                    # This case should be caught by the anp.any(hnd_valid_bool) check earlier,
-                    # but handle defensively.
-                    logger.warning(f"Axis {i} has no valid bins after projection during compression for '{self.name}'. This might indicate an issue.")
-                    # Create an empty slice/indices for this dimension
-                    slice_sel.append(slice(0, 0)) # Empty slice
-                    new_ibins.append(anp.array([], dtype=int, like=self._backend, device=self._device))
-                    continue # Proceed to next dimension
-
-                # Store the slice corresponding to the valid indices for this dimension
-                # Note: Using advanced indexing with the boolean array `h1d_valid` directly
-                # might be more efficient than creating slices if non-contiguous.
-                # However, for simplicity and potential slicing later, we find min/max
-                # ONLY IF the valid indices are contiguous. Otherwise, use boolean mask.
-
-                # Check for contiguity (more complex than just min/max)
-                # Let's use the boolean mask `h1d_valid` directly for indexing this axis.
-                # This handles non-contiguous selections correctly.
-                slice_sel.append(h1d_valid) # Use the boolean mask for selection
-
-                # Update the corresponding ibins array
-                original_ibin_axis = self._ibins[i]
-                if original_ibin_axis is None:
-                     logger.error(f"Cannot compress: _ibins[{i}] is None for '{self.name}'.")
-                     raise RuntimeError(f"Missing original index information for axis {i}")
-                # Select the original indices that correspond to the valid bins
-                new_ibin_axis = original_ibin_axis[h1d_valid]
-                new_ibins.append(new_ibin_axis)
-
-            # --- Apply Compression ---
-            selection_tuple = tuple(slice_sel)
-
-            # Apply the selection to data arrays
-            if self._hnd_on is not None:
-                self._hnd_on = self._hnd_on[selection_tuple]
-            if self._hnd_bk is not None:
-                self._hnd_bk = self._hnd_bk[selection_tuple]
-            if self._hnd_bk_err2 is not None:
-                self._hnd_bk_err2 = self._hnd_bk_err2[selection_tuple]
-
-            # Apply the selection to the validity mask itself
-            self._hnd_valid = hnd_valid_bool[selection_tuple]
-
-            # Update the ibins list
-            self._ibins = new_ibins
-
-            # Check if the resulting validity mask is now all True
-            if anp.all(self._hnd_valid):
-                logger.debug(f"All remaining bins are valid for '{self.name}'. Setting hnd_valid to Ellipsis.")
-                self._hnd_valid = ... # Replace with Ellipsis if all true
-
-            logger.info(f"Compression applied successfully to '{self.name}'. New shape (if applicable): {self._hnd_on.shape if self._hnd_on is not None else 'N/A'}")
-
-        except Exception as e:
-            logger.error(f"Error during compression calculation or application for '{self.name}': {e}")
-            # Consider reverting changes or raising
-            raise RuntimeError("Failed to apply compression") from e
+            i0=valid_indices_axis[0] 
+            i1=valid_indices_axis[-1] + 1 # +1 because numpy slicing is exclusive at the end
+            slice_sel.append(slice(i0, i1)) # Create a slice object for this axis
+            
+        
+        # --- Apply Compression ---
+        selection_tuple = tuple(slice_sel)
+        self._hnd_on=copy.deepcopy(self._hnd_on[selection_tuple])
+        self._hnd_bk=copy.deepcopy(self._hnd_bk[selection_tuple])
+        self._hnd_valid=copy.deepcopy(self._hnd_valid[selection_tuple])
+        if self._hnd_bk_err2 is not None:
+            self._hnd_bk_err2 = copy.deepcopy(self._hnd_bk_err2[selection_tuple])
+        
+        self._ibins=[copy.deepcopy(item[slice_item]) for item, slice_item in zip(self._ibins, selection_tuple)]
 
         return self
 

@@ -11,19 +11,23 @@ Welcome to uwr's documentation!
    :caption: Contents:
 
    beginner/index
-   
+
    guide/index
 
-   example/index
+   examples/index
 
    modules/index
 
+         
+
+.. modules/index
 
 
 
-Indices and tables
-==================
 
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+.. Indices and tables
+.. ==================
+
+.. * :ref:`genindex`
+.. * :ref:`modindex`
+.. * :ref:`search`

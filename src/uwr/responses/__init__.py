@@ -11,7 +11,7 @@ import logging
 # Import utility functions from the parent package
 from .. import util
 # Import specific response implementations
-from .m3d import m3d
+#from .m3d import m3d
 from .sed_space import sed_space
 
 # Set up a logger for this module
@@ -27,7 +27,7 @@ def get_responses():
     Returns:
         list: A list containing the available response class objects.
     """
-    return [sed_space, m3d]
+    return [sed_space]
 
 
 def get_response(model, data):

@@ -472,5 +472,5 @@ __all__ = [
     # Public API functions
     "list_datasets",
     # Deprecated function (kept for compatibility)
-    "load",
+    # "load",  # Removed from __all__ as it is deprecated
 ]

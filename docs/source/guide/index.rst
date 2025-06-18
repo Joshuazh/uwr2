@@ -1,10 +1,9 @@
-User Guide
-###################
+Guide
+=====
 
-.. toctree:: 
+.. toctree::
+   :maxdepth: 2
 
-    overview
-
-    dataset 
-
-    work_from_hu
+   overview
+   dataset
+   work_from_hu

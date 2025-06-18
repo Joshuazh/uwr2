@@ -1,0 +1,100 @@
+{
+    "header": "model",
+    "info": {
+        "__class__.__name__": "sed_space",
+        "name": "crab",
+        "elements": [
+            {
+                "__class__.__name__": "logparabola",
+                "name": null,
+                "vas": {
+                    "__class__.__name__": "variable_expr",
+                    "elements": [
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "f0_crab",
+                            "value": 8.139713610904643,
+                            "error": 0.08238033624316365,
+                            "low": 0.0,
+                            "up": Infinity,
+                            "kw": {
+                                "fixed": false
+                            }
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "alpha_crab",
+                            "value": 2.885548917033959,
+                            "error": 0.00705195972967724,
+                            "low": -Infinity,
+                            "up": Infinity,
+                            "kw": {
+                                "fixed": false
+                            }
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "beta_crab",
+                            "value": 0.08023731973843692,
+                            "error": 0.004225336565725962,
+                            "low": -1.0,
+                            "up": 1.0,
+                            "kw": {
+                                "fixed": false
+                            }
+                        }
+                    ],
+                    "kw": {}
+                },
+                "_kw": {
+                    "unit": 1e-14,
+                    "epiv": 10
+                }
+            },
+            {
+                "__class__.__name__": "gaus",
+                "name": "gaus",
+                "vas": {
+                    "__class__.__name__": "variable_expr",
+                    "elements": [
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "ra0_crab",
+                            "value": 83.62236651451434,
+                            "error": 0.0015389283035673884,
+                            "low": 80.0,
+                            "up": 86.0,
+                            "kw": {
+                                "fixed": false
+                            }
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "dec0_crab",
+                            "value": 22.012782392318165,
+                            "error": 0.0014365818025936505,
+                            "low": 20.0,
+                            "up": 24.0,
+                            "kw": {
+                                "fixed": false
+                            }
+                        },
+                        {
+                            "__class__.__name__": "variable",
+                            "name": "sigma_crab",
+                            "value": 7.373817855903475e-05,
+                            "error": 0.009961259522845154,
+                            "low": -Infinity,
+                            "up": Infinity,
+                            "kw": {
+                                "fixed": false
+                            }
+                        }
+                    ],
+                    "kw": {}
+                },
+                "_kw": {}
+            }
+        ]
+    }
+}
